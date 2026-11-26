@@ -51,11 +51,15 @@ describe("safe chat media", () => {
     "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     "https://m.youtube.com/shorts/dQw4w9WgXcQ",
     "https://youtube.com/live/dQw4w9WgXcQ",
-  ])("creates only trusted YouTube embed for %s", value =>
-    expect(chatVideoForUrl(value)?.embedUrl).toBe(
-      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
-    )
-  );
+  ])("creates only a trusted tap-to-watch YouTube link for %s", value => {
+    const video = chatVideoForUrl(value);
+    expect(video?.kind).toBe("youtube");
+    expect(video?.embedUrl).toBeUndefined();
+    expect(video?.youtube?.id).toBe("dQw4w9WgXcQ");
+    expect(video?.url).toBe(value.includes("/shorts/")
+      ? "https://www.youtube.com/shorts/dQw4w9WgXcQ"
+      : "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  });
   it("sets vertical Shorts ratio and rejects impersonating hosts", () => {
     expect(
       chatVideoForUrl("https://youtube.com/shorts/dQw4w9WgXcQ")?.vertical

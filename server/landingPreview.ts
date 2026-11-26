@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
-import { posts, users } from "../drizzle/schema";
+import { contentReports, posts, users } from "../drizzle/schema";
 import { getDb } from "./db";
 import { LANDING_PREVIEW_LIMIT, safePreviewImageUrl, type LandingPreviewPost } from "../shared/landingPreview";
 
@@ -49,11 +49,14 @@ export async function getLandingPreviewPosts(): Promise<LandingPreviewPost[]> {
   const db = await getDb();
   if (!db) return [];
   const now = new Date();
+  // Compare enum values as text: older deployments may not have every newer
+  // label. Unknown/null report statuses remain excluded, never assumed safe.
+  // Missing moderation storage still fails closed; there is no feed fallback.
   const hasOpenReport = sql<boolean>`EXISTS (
-    SELECT 1 FROM "content_reports" AS preview_report
-    WHERE preview_report."targetType" = 'post'
-      AND preview_report."targetId" = ${posts.id}
-      AND preview_report."status" <> 'dismissed'
+    SELECT 1 FROM ${contentReports}
+    WHERE ${contentReports.targetType}::text = 'post'
+      AND ${contentReports.targetId} = ${posts.id}
+      AND ${contentReports.status}::text IS DISTINCT FROM 'dismissed'
   )`;
   const rows = await db.select({
     id: posts.id, text: sql<string | null>`LEFT(${posts.text}, 280)`, createdAt: posts.createdAt,
@@ -63,7 +66,7 @@ export async function getLandingPreviewPosts(): Promise<LandingPreviewPost[]> {
     authorDeletedAt: users.deletedAt, authorSuspendedUntil: users.suspendedUntil,
     hasOpenReport,
     authorName: users.name, authorAvatar: users.avatar, authorIsVerified: users.isVerified,
-    imageUrl: sql<string | null>`CASE WHEN ${posts.mediaType} = 'image' THEN ${posts.mediaUrl} WHEN ${posts.mediaType} = 'video' THEN ${posts.videoPosterUrl} ELSE NULL END`,
+    imageUrl: sql<string | null>`CASE WHEN ${posts.mediaType}::text = 'image' THEN ${posts.mediaUrl} WHEN ${posts.mediaType}::text = 'video' THEN ${posts.videoPosterUrl} ELSE NULL END`,
     mediaType: posts.mediaType,
   }).from(posts).innerJoin(users, eq(posts.authorId, users.id)).where(and(
     eq(posts.audience, "public"), isNull(posts.pageId),

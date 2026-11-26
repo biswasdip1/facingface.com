@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BellRing, ExternalLink, X } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import YouTubePreview from "./YouTubePreview";
+import { parseYouTubeUrl } from "@/lib/youtube";
 
 export type WebsiteNoticeData = {
   id?: number;
@@ -24,14 +26,6 @@ function getEmbeddableVideoUrl(videoUrl?: string | null): string | null {
   try {
     const url = new URL(videoUrl);
     const host = url.hostname.toLowerCase();
-    if (host === "youtu.be") {
-      const id = url.pathname.split("/").filter(Boolean)[0];
-      return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : null;
-    }
-    if (host.endsWith("youtube.com")) {
-      const id = url.searchParams.get("v") ?? url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
-      return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : null;
-    }
     if (host === "vimeo.com" || host === "www.vimeo.com") {
       const id = url.pathname.split("/").filter(Boolean)[0];
       return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
@@ -43,6 +37,7 @@ function getEmbeddableVideoUrl(videoUrl?: string | null): string | null {
 }
 
 export function WebsiteNoticeContent({ notice, onClose }: { notice: WebsiteNoticeData; onClose?: () => void }) {
+  const youtubeVideo = useMemo(() => parseYouTubeUrl(notice.videoUrl), [notice.videoUrl]);
   const embedUrl = useMemo(() => getEmbeddableVideoUrl(notice.videoUrl), [notice.videoUrl]);
 
   return (
@@ -61,8 +56,9 @@ export function WebsiteNoticeContent({ notice, onClose }: { notice: WebsiteNotic
       <div className="max-h-[65vh] space-y-4 overflow-y-auto p-5">
         {notice.imageUrl && <img src={notice.imageUrl} alt="Notice" className="max-h-72 w-full rounded-xl border border-border object-cover" />}
         <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">{notice.message}</p>
+        {youtubeVideo && <YouTubePreview video={youtubeVideo} />}
         {embedUrl && <div className="aspect-video overflow-hidden rounded-xl bg-black"><iframe src={embedUrl} title="Website notice video" className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div>}
-        {notice.videoUrl && !embedUrl && <a href={notice.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#1877f2] hover:underline"><ExternalLink size={15} />Watch the notice video</a>}
+        {notice.videoUrl && !youtubeVideo && !embedUrl && <a href={notice.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#1877f2] hover:underline"><ExternalLink size={15} />Watch the notice video</a>}
       </div>
 
       {onClose && <div className="border-t border-border bg-muted/35 px-5 py-3 text-right"><button type="button" onClick={onClose} className="rounded-lg bg-[#1877f2] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#1264cc]">Close</button></div>}

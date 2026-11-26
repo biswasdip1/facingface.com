@@ -1248,7 +1248,7 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
                 <div className="min-w-0 flex-1 pr-5">
                   <div className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[var(--its-red)]"><Film size={10} /> YouTube Short</div>
                   <p className="text-sm font-bold leading-tight text-foreground">Vertical video preview</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your post will show one clean short-video player.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your post will show one thumbnail with a deliberate Watch on YouTube tap.</p>
                 </div>
               </a>
             ) : (

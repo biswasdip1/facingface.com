@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect, type ReactNode } from "react";
 import { ExternalLink, Play, X } from "lucide-react";
 import { chatVideoForUrl, splitChatText } from "@/lib/chatMedia";
+import YouTubePreview from "./YouTubePreview";
 
 function marked(text: string, query?: string): ReactNode {
   if (!query?.trim()) return text;
@@ -57,7 +58,10 @@ export default function ChatMessageContent({
           )
         )}
       </div>
-      {video && (
+      {video?.kind === "youtube" && video.youtube && (
+        <YouTubePreview video={video.youtube} className="mt-2" />
+      )}
+      {video && video.kind !== "youtube" && (
         <div className="mt-2 min-w-0 overflow-hidden rounded-xl border border-current/20">
           {!playing ? (
             <button
@@ -69,11 +73,7 @@ export default function ChatMessageContent({
               <Play className="h-5 w-5 shrink-0" />
               <span>
                 Play{" "}
-                {video.kind === "youtube"
-                  ? video.vertical
-                    ? "YouTube Short"
-                    : "YouTube video"
-                  : video.kind === "vimeo"
+                {video.kind === "vimeo"
                     ? "Vimeo video"
                     : "shared video"}
               </span>

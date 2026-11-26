@@ -1,9 +1,12 @@
+import { parseYouTubeUrl, youtubeWatchUrl, type YouTubeVideo } from "./youtube";
+
 export type ChatTextPart = { text: string; url?: string };
 export type ChatVideo = {
   kind: "youtube" | "vimeo" | "file";
   url: string;
   embedUrl?: string;
   vertical?: boolean;
+  youtube?: YouTubeVideo;
 };
 
 /** No JavaScript/data URLs, embedded credentials or protocol-relative URLs. */
@@ -64,24 +67,13 @@ export function chatVideoForUrl(value: string): ChatVideo | null {
   if (!safe) return null;
   const u = new URL(safe);
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  let id: string | null = null;
-  let vertical = false;
-  if (host === "youtu.be") id = u.pathname.split("/")[1] ?? null;
-  else if (
-    ["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)
-  ) {
-    const segments = u.pathname.split("/");
-    if (["shorts", "embed", "live"].includes(segments[1])) {
-      id = segments[2] ?? null;
-      vertical = segments[1] === "shorts";
-    } else if (u.pathname === "/watch") id = u.searchParams.get("v");
-  }
-  if (id && /^[a-zA-Z0-9_-]{11}$/.test(id))
+  const youtube = parseYouTubeUrl(safe);
+  if (youtube)
     return {
       kind: "youtube",
-      url: safe,
-      embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-      vertical,
+      url: youtubeWatchUrl(youtube)!,
+      youtube,
+      vertical: youtube.isShort,
     };
   if (host === "vimeo.com" || host === "player.vimeo.com") {
     const id = u.pathname.match(/\/(?:video\/)?(\d+)\/?$/)?.[1];

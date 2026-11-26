@@ -19,6 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getPostFeeling } from "@shared/postSocialMetadata";
 import { getTextPostBackground, getTextPostTextColor, getTextPostSize } from "@/lib/textPostStyle";
 import "./text-post-style.css";
+import YouTubePreview from "./YouTubePreview";
+import { parseYouTubeUrl } from "@/lib/youtube";
 
 // ─── Word-diff utility ───────────────────────────────────────────────────────
 type DiffToken = { text: string; type: "equal" | "removed" | "added" };
@@ -1198,41 +1200,17 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
     return { truncated: words.slice(0, wordLimit).join(" ") + "...", isLong: true };
   };
 
-  // YouTube embed detection
-  const extractYouTubeVideoId = (url: string): string | null => {
-    try {
-      const urlObj = new URL(url);
-      const hostname = urlObj.hostname.toLowerCase();
-      if (!hostname.includes("youtube.com") && !hostname.includes("youtu.be")) return null;
-      if (hostname.includes("youtu.be")) return urlObj.pathname.slice(1).split("?")[0] || null;
-      if (urlObj.pathname.includes("/embed/")) return urlObj.pathname.split("/embed/")[1]?.split("?")[0] || null;
-      if (urlObj.pathname.includes("/shorts/")) return urlObj.pathname.split("/shorts/")[1]?.split("?")[0] || null;
-      return urlObj.searchParams.get("v");
-    } catch { return null; }
-  };
-  // YouTube URLs are rendered as one player. A Shorts URL uses a vertical
-  // player and deliberately suppresses the generic link card below it.
-  const youtubeEmbed = (() => {
+  // One tap-first YouTube card; never load an external player while rendering.
+  const youtubeVideo = (() => {
     const sourceUrls = [...postUrls, post.linkUrl].filter((url): url is string => Boolean(url));
     for (const url of sourceUrls) {
-      const id = extractYouTubeVideoId(url);
-      if (!id) continue;
-      try {
-        const parsed = new URL(url);
-        const hostname = parsed.hostname.toLowerCase();
-        return {
-          id,
-          isShort: hostname.includes("youtube.com") && /^\/shorts\/[^/]+/i.test(parsed.pathname),
-        };
-      } catch {
-        return { id, isShort: false };
-      }
+      const video = parseYouTubeUrl(url);
+      if (video) return video;
     }
     return null;
   })();
-  const youtubeVideoId = youtubeEmbed?.id ?? null;
-  const isYouTubeShort = youtubeEmbed?.isShort ?? false;
-  const shouldRenderLinkPreview = Boolean(hasLinkPreview && !youtubeVideoId);
+  const youtubeHasLinkMetadata = !!youtubeVideo && parseYouTubeUrl(post.linkUrl)?.id === youtubeVideo.id;
+  const shouldRenderLinkPreview = Boolean(hasLinkPreview && !youtubeVideo);
 
   const photos = [post.mediaUrl, post.photo2Url, post.photo3Url].filter(Boolean) as string[];
   const captions = [post.photo1Caption ?? null, post.photo2Caption ?? null, post.photo3Caption ?? null];
@@ -1678,27 +1656,12 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
           </div>
         )}
 
-        {/* YouTube / YouTube Shorts — one clean player, never a second link card. */}
-        {youtubeVideoId && (
-          <div
-            className={`mb-4 overflow-hidden border border-border bg-black ${isYouTubeShort ? "mx-auto w-full max-w-[420px]" : ""}`}
-            style={{ aspectRatio: isYouTubeShort ? "9 / 16" : "16 / 9" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <iframe
-              width="100%"
-              height="100%"
-              src={`https://www.youtube.com/embed/${youtubeVideoId}?rel=0&playsinline=1`}
-              title={isYouTubeShort ? "YouTube Short" : "YouTube video"}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              style={{ border: "none", display: "block" }}
-            />
-          </div>
+        {/* YouTube / Shorts: thumbnail only until an explicit external-watch tap. */}
+        {youtubeVideo && (
+          <YouTubePreview video={youtubeVideo} title={youtubeHasLinkMetadata ? post.linkTitle : null} description={youtubeHasLinkMetadata ? post.linkDescription : null} className="mb-4" />
         )}
 
-        {/* Link Preview — not rendered below an embedded YouTube player. */}
+        {/* Link Preview — not duplicated below a YouTube preview. */}
         {shouldRenderLinkPreview && (
           <a href={post.linkUrl!} target="_blank" rel="noopener noreferrer"
             className="block mb-4 border border-border overflow-hidden hover:border-black transition-colors no-underline group" onClick={(e) => e.stopPropagation()}>
@@ -1726,7 +1689,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         )}
 
         {/* Compact URL-only fallback — keeps shared links subtle instead of oversized. */}
-        {isUrlOnlyPost && compactOnlyUrl && !hasLinkPreview && (
+        {isUrlOnlyPost && compactOnlyUrl && !hasLinkPreview && !youtubeVideo && (
           <a
             href={compactOnlyUrl}
             target="_blank"

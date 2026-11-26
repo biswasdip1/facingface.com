@@ -38,6 +38,8 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
   const [paused, setPaused] = useState(false);
   const [reading, setReading] = useState(false);
   const [duration, setDuration] = useState(70);
+  const [sequenceHeight, setSequenceHeight] = useState(0);
+  const [copyCount, setCopyCount] = useState(1);
   const stopped = paused || reading || suspend || reducedMotion || !visible || !tabVisible;
   const query = trpc.landing.preview.useQuery(undefined, {
     enabled: visible && tabVisible,
@@ -67,24 +69,36 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
   useEffect(() => {
     const node = sequenceRef.current;
     if (!node || !rolling) return;
-    const measure = () => setDuration(Math.max(45, node.getBoundingClientRect().height / 15));
+    const measure = () => {
+      const height = node.getBoundingClientRect().height;
+      if (height <= 0) return;
+      setSequenceHeight(height);
+      setDuration(Math.max(45, height / 15));
+      // Two short posts may be shorter than the viewport. Fill the remaining
+      // space with decorative copies, not invented posts or extra API requests.
+      setCopyCount(Math.max(1, Math.ceil((viewportRef.current?.clientHeight ?? height) / height)));
+    };
     measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(node);
+    if (viewportRef.current) observer.observe(viewportRef.current);
     return () => observer.disconnect();
   }, [posts.length, rolling]);
 
   return <section className={styles.panel} aria-labelledby="landing-preview-title">
     <div className={styles.heading}>
-      <span className={styles.eyebrow}><span className={styles.dot} />A glimpse of the community</span>
-      <h2 id="landing-preview-title">Happening on FacingFace</h2>
-      <div className={styles.subheading}><p>Latest eligible public posts. Sign in to join the conversation.</p>
-        <button type="button" className={styles.pauseButton} onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? "Resume public previews" : "Pause public previews"}>
+      <div className={styles.titleRow}><h2 id="landing-preview-title"><span className={styles.dot} aria-hidden="true" />Happening on FacingFace</h2></div>
+      <div className={styles.subheading}><p>A glimpse of the latest public conversations.</p>
+        <button type="button" className={styles.pauseButton} disabled={!posts.length || query.isError || reducedMotion} onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? "Resume public previews" : "Pause public previews"}>
           {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{paused ? "Resume" : "Pause"}
         </button>
       </div>
     </div>
-    <div ref={viewportRef} className={`${styles.viewport} ${!rolling ? styles.staticViewport : ""}`} data-testid="landing-preview-viewport"
+    <div ref={viewportRef} className={`${styles.viewport} ${!rolling ? styles.staticViewport : ""} ${!posts.length || query.isError ? styles.stateViewport : ""}`} data-testid="landing-preview-viewport"
       onMouseEnter={() => setReading(true)} onMouseLeave={() => setReading(false)}
       onFocusCapture={() => setReading(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setReading(false); }}
       onTouchStart={() => setPaused(true)} onWheel={() => setPaused(true)}
@@ -92,13 +106,13 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
       {query.isError ? <div className={styles.empty} role="status"><Globe2 size={30} aria-hidden="true" /><h3>Public previews are temporarily unavailable.</h3><p>You can still sign in or create an account.</p><button type="button" onClick={event => { event.stopPropagation(); void query.refetch(); }}>Try again</button></div> :
         !query.data ? <div className={styles.empty} role="status"><Globe2 size={30} aria-hidden="true" /><h3>{visible ? "Loading public previews…" : "Public community previews"}</h3><p>Your sign-in form is ready to use.</p></div> :
           !posts.length ? <div className={styles.empty} role="status"><MessageCircle size={30} aria-hidden="true" /><h3>Your community starts with a conversation.</h3><p>No eligible public posts to preview right now. Sign in to share your voice.</p><button type="button" onClick={onRequestSignIn}>Join the conversation</button></div> :
-            <div className={styles.track} data-testid="landing-preview-track" data-paused={stopped} style={{ "--preview-duration": `${duration}s`, animationPlayState: stopped ? "paused" : "running" } as CSSProperties} data-rolling={rolling}>
+            <div className={styles.track} data-testid="landing-preview-track" data-paused={stopped} data-preview-copies={copyCount} style={{ "--preview-duration": `${duration}s`, "--preview-distance": `${sequenceHeight}px`, animationPlayState: stopped ? "paused" : "running" } as CSSProperties} data-rolling={rolling}>
               <div ref={sequenceRef} className={styles.sequence}>
                 {posts.map(post => <button key={post.id} type="button" className={styles.card} aria-label={`Sign in to view post by ${post.author.name}`} onClick={event => { event.stopPropagation(); onRequestSignIn(); }}><CardContent post={post} /></button>)}
               </div>
-              {rolling && <div className={styles.sequence} aria-hidden="true" inert>{posts.map(post => <div key={post.id} className={styles.card}><CardContent post={post} /></div>)}</div>}
+              {rolling && <div aria-hidden="true" inert>{Array.from({ length: copyCount }, (_, index) => <div key={index} className={styles.sequence}>{posts.map(post => <div key={post.id} className={styles.card}><CardContent post={post} /></div>)}</div>)}</div>}
             </div>}
     </div>
-    <div className={styles.footer}><LockKeyhole size={14} aria-hidden="true" /><span>Public preview only. Profiles, reactions and comments require sign-in.</span></div>
+    <div className={styles.footer}><LockKeyhole size={14} aria-hidden="true" /><span>Sign in to open posts, react and comment.</span></div>
   </section>;
 }
