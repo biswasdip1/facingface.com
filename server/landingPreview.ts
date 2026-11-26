@@ -66,7 +66,11 @@ export async function getLandingPreviewPosts(): Promise<LandingPreviewPost[]> {
     authorDeletedAt: users.deletedAt, authorSuspendedUntil: users.suspendedUntil,
     hasOpenReport,
     authorName: users.name, authorAvatar: users.avatar, authorIsVerified: users.isVerified,
-    imageUrl: sql<string | null>`CASE WHEN ${posts.mediaType}::text = 'image' THEN ${posts.mediaUrl} WHEN ${posts.mediaType}::text = 'video' THEN ${posts.videoPosterUrl} ELSE NULL END`,
+    // Poster storage is optional in legacy deployments. Referencing the newer
+    // physical column makes every preview (even text-only posts) fail with42703
+    // when it is absent. A JSON-key lookup returns null without a schema change;
+    // only this display value leaves the database, never the complete row.
+    imageUrl: sql<string | null>`CASE WHEN ${posts.mediaType}::text = 'image' THEN ${posts.mediaUrl} WHEN ${posts.mediaType}::text = 'video' THEN to_jsonb(${posts}) ->> 'videoPosterUrl' ELSE NULL END`,
     mediaType: posts.mediaType,
   }).from(posts).innerJoin(users, eq(posts.authorId, users.id)).where(and(
     eq(posts.audience, "public"), isNull(posts.pageId),
