@@ -49,15 +49,23 @@ export async function getLandingPreviewPosts(): Promise<LandingPreviewPost[]> {
   const db = await getDb();
   if (!db) return [];
   const now = new Date();
-  // Compare enum values as text: older deployments may not have every newer
-  // label. Unknown/null report statuses remain excluded, never assumed safe.
-  // Missing moderation storage still fails closed; there is no feed fallback.
-  const hasOpenReport = sql<boolean>`EXISTS (
-    SELECT 1 FROM ${contentReports}
-    WHERE ${contentReports.targetType}::text = 'post'
-      AND ${contentReports.targetId} = ${posts.id}
-      AND ${contentReports.status}::text IS DISTINCT FROM 'dismissed'
-  )`;
+  // The live content_reports table uses "contentType"/"contentId"; other
+  // deployments use "targetType"/"targetId". Naming a physical column that is
+  // absent aborts every preview (SQLSTATE 42703), so each report row is read
+  // as JSON and either layout is resolved without a schema change.
+  // Fail closed: null/unknown/missing status counts as open; an open report
+  // whose target cannot be resolved hides all previews; a missing table errors.
+  const reportType = sql.raw(`COALESCE(to_jsonb(lp_report) ->> 'targetType', to_jsonb(lp_report) ->> 'contentType')`);
+  const reportId = sql.raw(`COALESCE(to_jsonb(lp_report) ->> 'targetId', to_jsonb(lp_report) ->> 'contentId')`);
+  const reportOpen = sql.raw(`(to_jsonb(lp_report) ->> 'status') IS DISTINCT FROM 'dismissed'`);
+  // IN (uncorrelated set) lets PostgreSQL hash open post-report ids once.
+  const hasOpenReport = sql<boolean>`((${posts.id})::text IN (
+    SELECT ${reportId} FROM ${contentReports} AS lp_report
+    WHERE ${reportType} = 'post' AND ${reportId} IS NOT NULL AND ${reportOpen}
+  ) OR EXISTS (
+    SELECT 1 FROM ${contentReports} AS lp_report
+    WHERE (${reportType} IS NULL OR ${reportId} IS NULL) AND ${reportOpen}
+  ))`;
   const rows = await db.select({
     id: posts.id, text: sql<string | null>`LEFT(${posts.text}, 280)`, createdAt: posts.createdAt,
     audience: posts.audience, pageId: posts.pageId, linkSiteName: posts.linkSiteName,

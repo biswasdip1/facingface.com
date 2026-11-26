@@ -98,4 +98,43 @@ run("landing preview on actual PostgreSQL", () => {
     await db.execute(sql`DROP TABLE content_reports`);
     await expect(getLandingPreviewPosts()).rejects.toMatchObject({ cause: { code: "42P01" } });
   });
+  async function useProductionReportLayout() {
+    // Mirrors the live Render table: contentType/contentId, no targetType/targetId.
+    await db.execute(sql`DROP TABLE content_reports`);
+    await db.execute(sql`CREATE TABLE content_reports (
+      id integer PRIMARY KEY, "reporterId" integer, "contentType" varchar(20),
+      "contentId" integer, reason varchar(100), description text,
+      status report_status_qa DEFAULT 'pending', "createdAt" timestamp DEFAULT NOW()
+    )`);
+    await db.execute(sql`INSERT INTO posts (id, "authorId", text, "createdAt", audience)
+      VALUES (4,1,'reported',NOW()-INTERVAL '1 minute','public')`);
+  }
+  const ids = async () => (await getLandingPreviewPosts()).map(post => post.id).sort();
+  it("works with the production contentType/contentId report layout", async () => {
+    await useProductionReportLayout();
+    expect(await ids()).toEqual([1, 4]);
+    await db.execute(sql`INSERT INTO content_reports (id, "reporterId", "contentType", "contentId", reason, status)
+      VALUES (1,1,'post',4,'spam','pending'), (2,1,'comment',1,'spam','pending')`);
+    // Pending post report hides post 4; a comment report sharing id 1 does not hide post 1.
+    expect(await ids()).toEqual([1]);
+    await db.execute(sql`UPDATE content_reports SET status='dismissed' WHERE id=1`);
+    expect(await ids()).toEqual([1, 4]);
+    await db.execute(sql`UPDATE content_reports SET status=NULL WHERE id=1`);
+    expect(await ids()).toEqual([1]);
+  });
+  it("never treats posts as unreported when an open report target cannot be resolved", async () => {
+    await useProductionReportLayout();
+    await db.execute(sql`INSERT INTO content_reports (id, "reporterId", "contentType", "contentId", reason, status)
+      VALUES (1,1,NULL,4,'spam','pending')`);
+    expect(await ids()).toEqual([]);
+    await db.execute(sql`UPDATE content_reports SET status='dismissed' WHERE id=1`);
+    expect(await ids()).toEqual([1, 4]);
+  });
+  it("fails closed when a report table has neither target nor content fields", async () => {
+    await db.execute(sql`DROP TABLE content_reports`);
+    await db.execute(sql`CREATE TABLE content_reports (id integer PRIMARY KEY, status report_status_qa)`);
+    expect(await ids()).toEqual([1]);
+    await db.execute(sql`INSERT INTO content_reports (id, status) VALUES (1,'pending')`);
+    expect(await ids()).toEqual([]);
+  });
 });

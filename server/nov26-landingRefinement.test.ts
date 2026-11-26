@@ -37,9 +37,12 @@ describe("complete public-preview SQL compatibility", () => {
   it("uses schema-bound report identifiers and text comparisons instead of enum literal coercion", async () => {
     const { compiled, limit } = await capturePreviewSql();
     expect(compiled.sql).toContain('FROM "content_reports"');
-    expect(compiled.sql).toContain('"content_reports"."targetType"::text = \'post\'');
-    expect(compiled.sql).toContain('"content_reports"."targetId" = "posts"."id"');
-    expect(compiled.sql).toContain('"content_reports"."status"::text IS DISTINCT FROM \'dismissed\'');
+    // Production reports use contentType/contentId; never name a physical
+    // report column that may be absent (SQLSTATE 42703 on the live database).
+    expect(compiled.sql).not.toMatch(/"content_reports"\."(targetType|targetId|contentType|contentId|status)"/);
+    expect(compiled.sql).toContain("COALESCE(to_jsonb(lp_report) ->> 'targetType', to_jsonb(lp_report) ->> 'contentType') = 'post'");
+    expect(compiled.sql).toContain("COALESCE(to_jsonb(lp_report) ->> 'targetId', to_jsonb(lp_report) ->> 'contentId')");
+    expect(compiled.sql).toContain("(to_jsonb(lp_report) ->> 'status') IS DISTINCT FROM 'dismissed'");
     expect(compiled.sql).toContain('"posts"."mediaType"::text = \'image\'');
     expect(compiled.sql).toContain('"posts"."mediaType"::text = \'video\'');
     expect(compiled.sql).not.toContain('AS preview_report');
@@ -55,7 +58,8 @@ describe("complete public-preview SQL compatibility", () => {
     for (const column of ["pageId", "scheduledAt", "resharedFromId", "deletedAt"]) expect(sql).toContain(`"${column}" is null`);
     for (const column of ["suspendedUntil", "deletionScheduledAt", "createdAt"]) expect(sql).toContain(`"${column}"`);
     expect(sql).toContain("!~* '^(page|group|public_group):'");
-    expect(sql).toContain("NOT (EXISTS");
+    expect(sql).toContain('NOT ((("posts"."id")::text IN');
+    expect(sql).toContain("IS NULL) AND (to_jsonb(lp_report) ->> 'status') IS DISTINCT FROM 'dismissed'");
     expect(sql).toContain('order by "posts"."createdAt" desc, "posts"."id" desc');
     expect(sql).toContain("limit");
     const fields = select.mock.calls[0][0];
