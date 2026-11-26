@@ -173,8 +173,8 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
     return (
       <div className={styles.formPanel}>
         <div className={styles.formHeading}>
-          <h2 className="text-xl font-bold mb-1" style={{ color: "#1c1e21" }}>Two-Factor Authentication</h2>
-          <p className="text-sm" style={{ color: "#65676b" }}>Enter the 6-digit code from your authenticator app, or a backup code.</p>
+          <h2 className="text-xl font-bold mb-1" style={{ color: "var(--l-text, #1c1e21)" }}>Two-Factor Authentication</h2>
+          <p className="text-sm" style={{ color: "var(--l-muted, #65676b)" }}>Enter the 6-digit code from your authenticator app, or a backup code.</p>
         </div>
         <form
           onSubmit={(e) => { e.preventDefault(); if (totpCode.trim()) totpLoginMutation.mutate({ pendingToken, code: totpCode.trim() }); }}
@@ -196,9 +196,9 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
             autoFocus
             autoComplete="one-time-code"
             className="w-full px-4 py-3 rounded-lg border text-center text-2xl font-mono tracking-widest outline-none"
-            style={{ borderColor: "#dadde1", color: "#1c1e21", letterSpacing: "0.3em" }}
+            style={{ borderColor: "var(--l-border, #dadde1)", color: "var(--l-text, #1c1e21)", letterSpacing: "0.3em" }}
             onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-            onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+            onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
           />
           <button
             type="submit"
@@ -208,7 +208,7 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
           >
             {totpLoginMutation.isPending ? "Verifying…" : "Verify"}
           </button>
-          <button type="button" onClick={(event) => { event.preventDefault(); setNeeds2FA(false); setPendingToken(""); setTotpCode(""); setError(""); }} className="text-sm text-center" style={{ color: "#65676b" }}>
+          <button type="button" onClick={(event) => { event.preventDefault(); setNeeds2FA(false); setPendingToken(""); setTotpCode(""); setError(""); }} className="text-sm text-center" style={{ color: "var(--l-muted, #65676b)" }}>
             ← Back to login
           </button>
         </form>
@@ -232,7 +232,7 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
                   onClick={() => resendMutation.mutate({ email, origin: window.location.origin })}
                   disabled={resendMutation.isPending || !email}
                   className="text-xs font-bold underline disabled:opacity-60"
-                  style={{ color: "#b52f27", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+                  style={{ color: "var(--l-accent, #b52f27)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
                 >
                   {resendMutation.isPending ? "Sending…" : "Resend verification email"}
                 </button>
@@ -254,9 +254,9 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
-          style={{ borderColor: "#dadde1", color: "#1c1e21", fontSize: "16px" }}
+          style={{ borderColor: "var(--l-border, #dadde1)", color: "var(--l-text, #1c1e21)", fontSize: "16px" }}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
         <input
@@ -267,9 +267,9 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
-          style={{ borderColor: "#dadde1", color: "#1c1e21", fontSize: "16px" }}
+          style={{ borderColor: "var(--l-border, #dadde1)", color: "var(--l-text, #1c1e21)", fontSize: "16px" }}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
         <button
@@ -282,21 +282,21 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
         </button>
 
         <div className="text-center">
-          <a href="/forgot-password" style={{ color: "#b52f27", fontSize: "14px" }}>
+          <a href="/forgot-password" style={{ color: "var(--l-accent, #b52f27)", fontSize: "14px" }}>
             Forgot password?
           </a>
         </div>
         <div className="relative flex items-center gap-3 my-1">
-          <div className="flex-1 border-t" style={{ borderColor: "#dadde1" }} />
-          <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "#8a8d91" }}>or</span>
-          <div className="flex-1 border-t" style={{ borderColor: "#dadde1" }} />
+          <div className="flex-1 border-t" style={{ borderColor: "var(--l-border, #dadde1)" }} />
+          <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--l-muted, #8a8d91)" }}>or</span>
+          <div className="flex-1 border-t" style={{ borderColor: "var(--l-border, #dadde1)" }} />
         </div>
         <button
           type="button"
           onClick={handlePasskeyLogin}
           disabled={passkeyAuthOptionsMutation.isPending || verifyPasskeyMutation.isPending}
-          className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 border-2 transition-colors hover:bg-gray-50 disabled:opacity-50"
-          style={{ borderColor: "#dadde1", color: "#1c1e21", background: "transparent" }}
+          className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 border-2 transition-colors disabled:opacity-50"
+          style={{ borderColor: "var(--l-border, #dadde1)", color: "var(--l-text, #1c1e21)", background: "transparent" }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
@@ -351,16 +351,16 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
   };
 
   const inputStyle = {
-    borderColor: "#dadde1",
-    color: "#1c1e21",
+    borderColor: "var(--l-border, #dadde1)",
+    color: "var(--l-text, #1c1e21)",
     fontSize: "16px",
   };
 
   return (
     <div className={styles.formPanel}>
       <div className={styles.formHeading}>
-        <h2 className="text-xl font-bold mb-1" style={{ color: "#1c1e21" }}>Create a new account</h2>
-        <p className="text-sm" style={{ color: "#65676b" }}>It's quick and easy.</p>
+        <h2 className="text-xl font-bold mb-1" style={{ color: "var(--l-text, #1c1e21)" }}>Create a new account</h2>
+        <p className="text-sm" style={{ color: "var(--l-muted, #65676b)" }}>It's quick and easy.</p>
       </div>
 
       <form onSubmit={handleSubmit} className={styles.formFields}>
@@ -380,7 +380,7 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
           style={inputStyle}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
         <input
@@ -393,7 +393,7 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
           style={inputStyle}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
         <input
@@ -406,7 +406,7 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
           style={inputStyle}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
         <input
@@ -419,11 +419,11 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
           className="w-full px-4 py-3 rounded-lg border text-sm outline-none"
           style={inputStyle}
           onFocus={(e) => (e.currentTarget.style.borderColor = "#b52f27")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--l-border, #dadde1)")}
         />
 
-        <div className="rounded-lg border p-3" style={{ borderColor: "#dadde1", background: "#f7f8fa" }}>
-          <label htmlFor="signup-age-declaration" className="flex items-start gap-3 cursor-pointer text-sm" style={{ color: "#1c1e21" }}>
+        <div className="rounded-lg border p-3" style={{ borderColor: "var(--l-border, #dadde1)", background: "var(--l-soft, #f7f8fa)" }}>
+          <label htmlFor="signup-age-declaration" className="flex items-start gap-3 cursor-pointer text-sm" style={{ color: "var(--l-text, #1c1e21)" }}>
             <input
               id="signup-age-declaration"
               name="ageDeclarationAccepted"
@@ -439,11 +439,11 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
               <span id="signup-guardian-declaration" className="block mt-1 text-xs">{SIGNUP_GUARDIAN_DECLARATION}</span>
             </span>
           </label>
-          <p id="signup-age-help" className="mt-2 text-xs" style={{ color: "#65676b" }}>FacingFace is not available to children under 13. No birth year or identity document is requested for this declaration.</p>
+          <p id="signup-age-help" className="mt-2 text-xs" style={{ color: "var(--l-muted, #65676b)" }}>FacingFace is not available to children under 13. No birth year or identity document is requested for this declaration.</p>
         </div>
 
-        <p className="text-xs" style={{ color: "#8a8d91" }}>
-          By clicking Sign Up, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#b52f27" }}>Terms</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#b52f27" }}>Privacy Policy</a>, including our <a href="/child-safety" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#b52f27" }}>Child Safety Standards</a>.
+        <p className="text-xs" style={{ color: "var(--l-muted, #8a8d91)" }}>
+          By clicking Sign Up, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--l-accent, #b52f27)" }}>Terms</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--l-accent, #b52f27)" }}>Privacy Policy</a>, including our <a href="/child-safety" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--l-accent, #b52f27)" }}>Child Safety Standards</a>.
         </p>
 
         <button
@@ -460,7 +460,7 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
             type="button"
             onClick={onSwitchToLogin}
             className="text-sm font-medium"
-            style={{ color: "#b52f27", background: "none", border: "none", cursor: "pointer" }}
+            style={{ color: "var(--l-accent, #b52f27)", background: "none", border: "none", cursor: "pointer" }}
           >
             Already have an account? Log in
           </button>

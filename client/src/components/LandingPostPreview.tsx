@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BadgeCheck, Globe2, Heart, MessageCircle, Pause, Play, ImageOff, LockKeyhole } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { useThemeMode, type ThemeMode } from "@/contexts/ThemeModeContext";
 import { LANDING_PREVIEW_REFRESH_MS, type LandingPreviewPost } from "@shared/landingPreview";
 import styles from "./LandingPostPreview.module.css";
 
+// Same five themes as the signed-in header menu; the choice is saved in the same browser setting.
+const THEMES: { mode: ThemeMode; label: string; title: string; bg: string; fg: string; ring: string }[] = [
+  { mode: "white", label: "W", title: "White", bg: "#ffffff", fg: "#111111", ring: "#cccccc" },
+  { mode: "lightblue", label: "LB", title: "Light Blue", bg: "#d0e8f8", fg: "#0d2a40", ring: "#0d2a40" },
+  { mode: "beige", label: "Be", title: "Soft Beige", bg: "#f5ede0", fg: "#3a2a18", ring: "#3a2a18" },
+  { mode: "lightdark", label: "LD", title: "Light Dark", bg: "#383838", fg: "#e0e0e0", ring: "#e0e0e0" },
+  { mode: "darkblue", label: "DB", title: "Dark Blue", bg: "#1976d2", fg: "#ffffff", ring: "#ffffff" },
+];
 function PreviewImage({ url, poster }: { url: string; poster: boolean }) {
   const [failed, setFailed] = useState(false);
   return <span className={styles.imageBox}>
@@ -30,6 +39,7 @@ function CardContent({ post }: { post: LandingPreviewPost }) {
 }
 
 export default function LandingPostPreview({ onRequestSignIn, suspend = false }: { onRequestSignIn: () => void; suspend?: boolean }) {
+  const { themeMode, setThemeMode } = useThemeMode();
   const viewportRef = useRef<HTMLDivElement>(null);
   const sequenceRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -93,9 +103,14 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
     <div className={styles.heading}>
       <div className={styles.titleRow}><h2 id="landing-preview-title"><span className={styles.dot} aria-hidden="true" />Happening on FacingFace</h2></div>
       <div className={styles.subheading}><p>A glimpse of the latest public conversations.</p>
+        <div className={styles.controls}>
+        <div className={styles.themes} role="group" aria-label="Theme">
+          {THEMES.map(({ mode, label, title, bg, fg, ring }) => <button key={mode} type="button" className={styles.themeButton} aria-pressed={themeMode === mode} title={`${title} theme`} aria-label={`${title} theme`} onClick={() => setThemeMode(mode)} style={{ backgroundColor: bg, color: fg, borderColor: `${ring}55` }}>{label}</button>)}
+        </div>
         <button type="button" className={styles.pauseButton} disabled={!posts.length || query.isError || reducedMotion} onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? "Resume public previews" : "Pause public previews"}>
           {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}{paused ? "Resume" : "Pause"}
         </button>
+        </div>
       </div>
     </div>
     <div ref={viewportRef} className={`${styles.viewport} ${!rolling ? styles.staticViewport : ""} ${!posts.length || query.isError ? styles.stateViewport : ""}`} data-testid="landing-preview-viewport"
