@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 const FAQ = [
   {
     q: "How do I create an account?",
-    a: "Click 'Create new account' on the login page. Enter your name, email address, and a secure password. You will receive a verification email — click the link to activate your account.",
+    a: "Click 'Create new account' on the login page. Enter your name, email address, and a secure password. Confirm that you are 13 or older and, if under 18, have a parent or guardian's permission. No birth year is requested for this declaration. You will receive a verification email — click the link to activate your account.",
   },
   {
     q: "How do I reset my password?",
@@ -16,6 +16,10 @@ const FAQ = [
   {
     q: "How do I report a post or user?",
     a: "Click the three-dot menu on any post and select 'Report'. For user reports, visit their profile and use the report option. Our moderation team reviews all reports.",
+  },
+  {
+    q: "How do I report a child-safety concern?",
+    a: "Use Report on a post or comment and select 'Child Safety / Abuse or Exploitation'. For concerns about a person, message or other content, open Contact & Support and choose the child-safety topic. If you cannot sign in, email biswasdip@ymail.com. Include a link or content identifier and a brief description, not copies of suspected illegal material. For immediate danger, contact local emergency services.",
   },
   {
     q: "How do I delete my account?",
@@ -41,7 +45,7 @@ const FAQ = [
 
 export default function HelpPage() {
   return (
-    <LegalPage title="Help Centre">
+    <LegalPage title="Help Centre" lastUpdated="26 November 2026">
       <section>
         <p className="text-muted-foreground">
           Find answers to common questions below. If you need further assistance, contact us at{" "}
@@ -55,6 +59,11 @@ export default function HelpPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-bold">Your data controls</h2>
         <p><a href="/delete-data" className="text-[var(--its-red)] underline">Request deletion of selected data while keeping your account</a>, or use the separate <a href="/delete-account" className="text-[var(--its-red)] underline">account-deletion instructions</a>.</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-bold">Child safety</h2>
+        <p>Read our <a href="/child-safety" className="text-[var(--its-red)] underline">Child Safety Standards</a> or <a href="/contact-support?topic=child-safety" className="text-[var(--its-red)] underline">report a concern inside FacingFace</a>.</p>
       </section>
 
       <section className="space-y-4">

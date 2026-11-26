@@ -44,6 +44,7 @@ import AboutPage from "./pages/About";
 import HelpPage from "./pages/Help";
 import PrivacyPage from "./pages/Privacy";
 import TermsPage from "./pages/Terms";
+import ChildSafetyPage from "./pages/ChildSafety";
 import AdvertisingPage from "./pages/Advertising";
 import CookiesPage from "./pages/Cookies";
 import PagesPage from "./pages/Pages";
@@ -361,6 +362,7 @@ function Router() {
   if (path === "/delete-account") return <DeleteAccountInfo />;
   if (path === "/delete-data") return <DeleteDataInfo />;
   if (path === "/terms") return <TermsPage />;
+  if (path === "/child-safety" || path === "/child-safety/") return <ChildSafetyPage />;
   if (path === "/advertising") return <AdvertisingPage />;
   if (path === "/cookies") return <CookiesPage />;
   // Organisation Pages are public — visible to anyone without login

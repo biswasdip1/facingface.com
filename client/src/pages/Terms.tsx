@@ -2,7 +2,7 @@ import LegalPage from "@/components/LegalPage";
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service">
+    <LegalPage title="Terms of Service" lastUpdated="26 November 2026">
       <p className="text-muted-foreground">
         By using FacingFace.com you agree to these Terms of Service. Please read them carefully.
       </p>
@@ -19,6 +19,7 @@ export default function TermsPage() {
         <p>
           You must be at least 13 years old to use FacingFace. By registering, you confirm that you meet this age requirement. Users under 18 must have parental or guardian consent.
         </p>
+        <p className="mt-2">New account registration requires an explicit age declaration. This is self-declaration, not verified age or verified parental consent, and does not request a birth year or identity document. Children under 13 must not create an account.</p>
       </section>
 
       <section>
@@ -35,12 +36,14 @@ export default function TermsPage() {
         <p>You agree not to:</p>
         <ul className="list-disc pl-5 mt-2 space-y-1 text-sm">
           <li>Post content that is illegal, harmful, threatening, abusive, or harassing</li>
+          <li>Create, upload, share, request, promote or facilitate child sexual abuse material (CSAM) or child sexual abuse and exploitation (CSAE), including grooming, sexual solicitation of children, sextortion, child trafficking and sexualized depictions of children</li>
           <li>Impersonate any person or entity</li>
           <li>Post spam, unsolicited advertising, or malicious links</li>
           <li>Upload malware or attempt to disrupt the platform</li>
           <li>Violate any applicable laws or regulations</li>
           <li>Scrape or harvest data from the platform without permission</li>
         </ul>
+        <p className="mt-3">Our <a href="/child-safety" className="text-[var(--its-red)] underline">Child Safety Standards</a> form part of these Terms and explain prohibited conduct, in-app reporting, enforcement and the designated contact.</p>
       </section>
 
       <section>

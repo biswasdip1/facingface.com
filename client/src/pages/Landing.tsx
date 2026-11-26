@@ -2,89 +2,83 @@ import { useState, useRef } from "react";
 import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { trpc } from "@/lib/trpc";
 import BrandMark from "@/components/BrandMark";
+import { SIGNUP_AGE_DECLARATION, SIGNUP_GUARDIAN_DECLARATION } from "@shared/registration";
+import LandingPostPreview from "@/components/LandingPostPreview";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import styles from "./Landing.module.css";
 
-// ─── Facebook-style Landing Page ─────────────────────────────────────────────
-// Left column: branding + tagline
-// Right column: Log In form (default) with "Create new account" toggle
+// Visitor-only landing. The public preview does not reuse the signed-in feed.
+// Authentication handlers below are unchanged.
 // Auth is fully self-contained: email + password only.
 
 type View = "login" | "signup";
 
 export default function Landing() {
   const [view, setView] = useState<View>("login");
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const [authFocused, setAuthFocused] = useState(false);
+  const authRef = useRef<HTMLDivElement>(null);
+  const focusAuth = (next: View) => {
+    setView(next);
+    setSignInPrompt(false);
+    window.setTimeout(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      authRef.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" });
+      authRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    }, 100);
+  };
 
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-10"
-      style={{
-        background: "linear-gradient(160deg,#1a6fb5 0%,#1877f2 50%,#0d5aa7 100%)",
-        fontFamily: "'Inter','Helvetica Neue',Arial,sans-serif",
-      }}
-    >
-      <div className="w-full max-w-5xl flex flex-col lg:flex-row items-center gap-8 lg:gap-20">
-
-        {/* ── LEFT — Branding ─────────────────────────────────────────── */}
-        <div className="flex-1 flex flex-col justify-center text-white text-center lg:text-left">
-          <div className="flex items-center justify-center lg:justify-start gap-3 mb-5">
-            <BrandMark size={56} decorative />
-            <span className="text-4xl lg:text-5xl font-black" style={{ letterSpacing: "-2px" }}>
-              FacingFace
-            </span>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <a href="/" className={styles.wordmark}><BrandMark size={42} decorative /><span>FacingFace</span></a>
+        <span className={styles.mission}>For Nepalese communities. Open to everyone.</span>
+      </header>
+      <main className={styles.main}>
+        <div className={styles.authColumn}>
+          <div className={styles.intro}>
+            <span className={styles.eyebrow}>Your community. Your conversation.</span>
+            <h1>Connect with people.<br /><span>Share your voice.</span></h1>
+            <p>Connect with friends and the world around you.</p>
+            <p className={styles.nepali}>साथीहरू र तपाईंको वरपरको संसारसँग जोडिनुहोस्।</p>
           </div>
-          <p className="text-xl lg:text-2xl font-semibold leading-snug max-w-sm mx-auto lg:mx-0" style={{ opacity: 0.95 }}>
-            Connect with friends and the world around you.
-          </p>
-          <p className="text-base lg:text-lg font-medium leading-snug max-w-sm mx-auto lg:mx-0 mt-1" style={{ opacity: 0.8, fontStyle: "italic" }}>
-            साथीहरू र तपाईंको वरपरको संसारसँग जोडिनुहोस्।
-          </p>
-          <ul className="mt-8 space-y-3 text-sm hidden lg:block" style={{ opacity: 0.85 }}>
-            {[
-              "Share photos, videos, polls and live streams",
-              "Follow people who matter to you",
-              "Real-time notifications for likes & comments",
-              "Report content and manage blocked accounts",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: "#e63329" }} />
-                {item}
-              </li>
-            ))}
-          </ul>
+          <div ref={authRef} id="landing-auth" className={styles.authForm} onFocusCapture={() => setAuthFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAuthFocused(false); }}>
+            {view === "login"
+              ? <LoginForm onSwitchToSignup={() => setView("signup")} />
+              : <SignupForm onSwitchToLogin={() => setView("login")} />}
+          </div>
+          <p className={styles.ageNote}>A community for people aged 13 and older.</p>
         </div>
-
-        {/* ── RIGHT — Auth Forms ───────────────────────────────────────── */}
-        <div className="w-full lg:w-[400px] flex-shrink-0">
-          {view === "login"
-            ? <LoginForm onSwitchToSignup={() => setView("signup")} />
-            : <SignupForm onSwitchToLogin={() => setView("login")} />
-          }
+        <div className={styles.previewColumn}>
+          <LandingPostPreview onRequestSignIn={() => setSignInPrompt(true)} suspend={signInPrompt || view === "signup" || authFocused} />
         </div>
-      </div>
-
-      <footer className="mt-12 text-center text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
-        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mb-2">
+      </main>
+      <footer className={styles.footer}>
+        <div className={styles.footerLinks}>
           {[
             { label: "About", href: "/about" },
             { label: "Help", href: "/help" },
             { label: "Privacy", href: "/privacy" },
             { label: "Terms", href: "/terms" },
+            { label: "Child Safety", href: "/child-safety" },
             { label: "Advertising", href: "/advertising" },
             { label: "Cookies", href: "/cookies" },
           ].map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              style={{ color: "rgba(255,255,255,0.5)", textDecoration: "none" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.9)")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.5)")}
-            >
-              {label}
-            </a>
+            <a key={label} href={href}>{label}</a>
           ))}
         </div>
-        <p>FacingFace.com · <a href="mailto:direct.letter@gmail.com" style={{ color: "rgba(255,255,255,0.5)", textDecoration: "none" }}>direct.letter@gmail.com</a></p>
-        <p className="mt-0.5">© 2026 FacingFace.com. All rights reserved.</p>
+        <p>FacingFace.com · <a href="mailto:direct.letter@gmail.com">direct.letter@gmail.com</a></p>
+        <p>© 2026 FacingFace.com. All rights reserved.</p>
       </footer>
+      <Dialog open={signInPrompt} onOpenChange={setSignInPrompt}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Join the conversation</DialogTitle><DialogDescription>You are viewing a public preview. Sign in to open posts and profiles, react or comment.</DialogDescription></DialogHeader>
+          <div className={styles.promptActions}>
+            <button type="button" onClick={() => focusAuth("login")}>Sign in</button>
+            <button type="button" onClick={() => focusAuth("signup")}>Create an account</button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -346,6 +340,7 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  const [ageDeclarationAccepted, setAgeDeclarationAccepted] = useState(false);
 
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: () => {
@@ -361,7 +356,8 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
     if (!name || !email || !password || !confirm) { setError("Please fill in all fields."); return; }
     if (password !== confirm) { setError("Passwords do not match."); return; }
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
-    registerMutation.mutate({ name, email, password, origin: window.location.origin });
+    if (!ageDeclarationAccepted) { setError("Please confirm that you are 13 years old or older and meet the eligibility requirements."); return; }
+    registerMutation.mutate({ name, email, password, origin: window.location.origin, ageDeclarationAccepted: true });
   };
 
   const inputStyle = {
@@ -433,13 +429,33 @@ function SignupForm({ onSwitchToLogin }: { onSwitchToLogin: () => void }) {
           onBlur={(e) => (e.currentTarget.style.borderColor = "#dadde1")}
         />
 
+        <div className="rounded-lg border p-3" style={{ borderColor: "#dadde1", background: "#f7f8fa" }}>
+          <label htmlFor="signup-age-declaration" className="flex items-start gap-3 cursor-pointer text-sm" style={{ color: "#1c1e21" }}>
+            <input
+              id="signup-age-declaration"
+              name="ageDeclarationAccepted"
+              type="checkbox"
+              required
+              checked={ageDeclarationAccepted}
+              onChange={(e) => { setAgeDeclarationAccepted(e.target.checked); setError(""); }}
+              aria-describedby="signup-guardian-declaration signup-age-help"
+              className="mt-1 h-4 w-4 shrink-0 accent-[#1877f2]"
+            />
+            <span>
+              <strong>{SIGNUP_AGE_DECLARATION}</strong>
+              <span id="signup-guardian-declaration" className="block mt-1 text-xs">{SIGNUP_GUARDIAN_DECLARATION}</span>
+            </span>
+          </label>
+          <p id="signup-age-help" className="mt-2 text-xs" style={{ color: "#65676b" }}>FacingFace is not available to children under 13. No birth year or identity document is requested for this declaration.</p>
+        </div>
+
         <p className="text-xs" style={{ color: "#8a8d91" }}>
-          By clicking Sign Up, you agree to our Terms and Privacy Policy.
+          By clicking Sign Up, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#1877f2" }}>Terms</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#1877f2" }}>Privacy Policy</a>, including our <a href="/child-safety" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "#1877f2" }}>Child Safety Standards</a>.
         </p>
 
         <button
           type="submit"
-          disabled={registerMutation.isPending}
+          disabled={registerMutation.isPending || !ageDeclarationAccepted}
           className="w-full py-3 rounded-lg font-bold text-white text-lg transition-opacity hover:opacity-90 disabled:opacity-60"
           style={{ background: "#42b72a" }}
         >

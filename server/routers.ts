@@ -1,5 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { registrationInputSchema } from "@shared/registration";
+import { landingRouter } from "./landingRouter";
 import { toPublicProfile, toProfileForViewer } from "./publicProfile";
 import { assertDirectMessagingAllowed, directMessageRecipient } from "./dmSafety";
 import { getPasskeyConfig } from "./passkeyConfig";
@@ -1030,7 +1032,7 @@ const postsRouter = router({
   report: protectedProcedure
     .input(z.object({
       postId: z.number().int(),
-      reason: z.enum(["sexual_content", "violence", "harassment", "spam", "other"]),
+      reason: z.enum(["child_safety", "sexual_content", "violence", "harassment", "spam", "other"]),
       description: z.string().max(500).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
@@ -1134,7 +1136,7 @@ const commentsRouter = router({
   report: protectedProcedure
     .input(z.object({
       commentId: z.number().int(),
-      reason: z.enum(["sexual_content", "violence", "harassment", "spam", "other"]),
+      reason: z.enum(["child_safety", "sexual_content", "violence", "harassment", "spam", "other"]),
       description: z.string().max(500).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
@@ -4926,6 +4928,7 @@ const eventsRouter = router({
 });
 
 export const appRouter = router({
+  landing: landingRouter,
   memberCards: memberCardsRouter,
   callInvites: callInvitesRouter,
   system: systemRouter,
@@ -4955,12 +4958,7 @@ export const appRouter = router({
     }),
 
     register: publicProcedure
-      .input(z.object({
-        name: z.string().min(2).max(100),
-        email: z.string().email(),
-        password: z.string().min(6).max(128),
-        origin: z.string().url().optional(),
-      }))
+      .input(registrationInputSchema)
       .mutation(async ({ input, ctx }) => {
         const ip = (ctx.req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ?? ctx.req.socket?.remoteAddress ?? "unknown";
         registerLimiter.check(ip);

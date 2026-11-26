@@ -16,8 +16,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CHILD_SAFETY_SUPPORT_TOPIC, CHILD_SAFETY_CONTACT } from "@shared/childSafety";
 
 const TOPIC_OPTIONS = [
+  CHILD_SAFETY_SUPPORT_TOPIC,
   "Account Issue",
   "Report Abuse / Harassment",
   "Technical Problem",
@@ -398,7 +400,7 @@ function MyMessages() {
 // ─── Contact Form ─────────────────────────────────────────────────────────────
 function ContactForm() {
   const { user } = useAuth();
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(() => new URLSearchParams(window.location.search).get("topic") === "child-safety" ? CHILD_SAFETY_SUPPORT_TOPIC : "");
   const [customTopic, setCustomTopic] = useState("");
   const [message, setMessage] = useState("");
   const [phone, setPhone] = useState(user?.phone ?? "");
@@ -449,6 +451,11 @@ function ContactForm() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
+      <div className="mb-5 rounded-lg border border-border p-4 text-sm">
+        <p className="font-semibold">Child-safety concerns</p>
+        <p className="mt-1 text-muted-foreground">Choose the Child Safety / Abuse or Exploitation topic below. Include a FacingFace link or content identifier and a brief description. Do not attach, copy or forward suspected child sexual abuse material. For immediate danger, contact local emergency services.</p>
+        <p className="mt-2"><a href="/child-safety" className="text-[#1877f2] underline">Read our safety standards</a> · <a href={`mailto:${CHILD_SAFETY_CONTACT}`} className="text-[#1877f2] underline">Email the designated contact</a></p>
+      </div>
       {/* Sender info card */}
       <Card className="mb-5 border-border bg-muted/30">
         <CardContent className="p-4">
@@ -510,7 +517,7 @@ function ContactForm() {
             id="message"
             value={message}
             onChange={e => setMessage(e.target.value)}
-            placeholder="Describe your issue or question in detail…"
+            placeholder={topic === CHILD_SAFETY_SUPPORT_TOPIC ? "Include the relevant link or content identifier and a brief description; do not copy suspected illegal material." : "Describe your issue or question in detail…"}
             rows={6}
             maxLength={5000}
             className="resize-none"

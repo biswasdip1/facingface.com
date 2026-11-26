@@ -14,6 +14,7 @@ import { startAccountMediaPurgeWorker } from "../accountMediaPurge";
 import { ensureAccountDeletionSchema } from "../accountDeletionSchema";
 import { deleteExpiredStories, ensureInactiveReminderStorage, ensureLegacyRuntimeSchema, getDb } from "../db";
 import { runAllSeeds } from "../seed";
+import { registerChildSafetyPage } from "../childSafetyPage";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -86,6 +87,7 @@ async function startServer() {
   await runAllSeeds();
   const app = express();
   const server = createServer(app);
+  registerChildSafetyPage(app);
   // Shared cards are opt-in link pages, not a searchable member directory.
   app.use("/member", (_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");

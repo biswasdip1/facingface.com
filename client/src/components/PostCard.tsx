@@ -1112,7 +1112,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
     if (count <= 0) return singular;
     return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
   };
-  const [reportReason, setReportReason] = useState<"sexual_content" | "violence" | "harassment" | "spam" | "other" | "">("");
+  const [reportReason, setReportReason] = useState<"child_safety" | "sexual_content" | "violence" | "harassment" | "spam" | "other" | "">("");
   const [reportDescription, setReportDescription] = useState("");
   const reportPost = trpc.posts.report.useMutation({
     onSuccess: () => {
@@ -1997,6 +1997,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   <SelectValue placeholder="Select a reason…" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="child_safety">Child Safety / Abuse or Exploitation</SelectItem>
                   <SelectItem value="sexual_content">Sexual Content</SelectItem>
                   <SelectItem value="violence">Violence</SelectItem>
                   <SelectItem value="harassment">Harassment</SelectItem>
@@ -2005,6 +2006,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                 </SelectContent>
               </Select>
             </div>
+            {reportReason === "child_safety" && <p className="text-xs text-muted-foreground">Include a brief description, not copies of suspected illegal material. This post's identifier is included automatically. For immediate danger, contact local emergency services. <a href="/child-safety" className="underline">Safety standards</a></p>}
             <div>
               <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1.5 block">Additional details (optional)</label>
               <textarea

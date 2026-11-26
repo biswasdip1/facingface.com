@@ -12,6 +12,7 @@ const FOOTER_LINKS = [
   { label: "Help", href: "/help" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Child Safety", href: "/child-safety" },
   { label: "Advertising", href: "/advertising" },
   { label: "Cookies", href: "/cookies" },
   { label: "Delete account", href: "/delete-account" },

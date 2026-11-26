@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { CHILD_SAFETY_CONTACT, CHILD_SAFETY_REPORT_REASON, CHILD_SAFETY_SUPPORT_TOPIC } from "../shared/childSafety";
 
 // ─── Email helper ─────────────────────────────────────────────────────────────
 // Uses SMTP credentials from environment variables.
@@ -235,6 +236,16 @@ export async function sendSupportMessageEmail(opts: {
 }): Promise<void> {
   const transporter = await getTransporter();
   const from = getConfiguredFromAddress();
+  if (opts.topic === CHILD_SAFETY_SUPPORT_TOPIC) {
+    // Keep sensitive details in the restricted in-app inbox, not email copies.
+    await transporter.sendMail({
+      from,
+      to: [...new Set([opts.adminEmail, CHILD_SAFETY_CONTACT])],
+      subject: "[FacingFace Child Safety] New concern requires review",
+      text: "A child-safety concern has been saved to the FacingFace support inbox. An authorized administrator must review it promptly at https://www.facingface.com/contact-support . Do not forward suspected illegal material. This notification does not constitute a report to authorities.",
+    });
+    return;
+  }
   const info = await transporter.sendMail({
     from,
     to: opts.adminEmail,
@@ -282,6 +293,15 @@ export async function sendReportEmail(opts: {
 }): Promise<void> {
   const transporter = await getTransporter();
   const from = getConfiguredFromAddress();
+  if (opts.reason === CHILD_SAFETY_REPORT_REASON) {
+    await transporter.sendMail({
+      from,
+      to: CHILD_SAFETY_CONTACT,
+      subject: "[FacingFace Child Safety] Content report requires review",
+      text: `A child-safety report has been saved for authorized review. Content type: ${opts.contentType}. Content ID: ${opts.contentId}. Review at https://www.facingface.com/admin . Sensitive descriptions and content previews are not included in this email. Do not forward suspected illegal material. This notification does not constitute a report to authorities.`,
+    });
+    return;
+  }
   const adminEmail = "direct.letter@gmail.com";
 
   const reasonLabels: Record<string, string> = {

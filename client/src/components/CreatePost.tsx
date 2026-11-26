@@ -1052,6 +1052,10 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
           {/* Modal body */}
           <div className="ff-composer-body px-5 py-4">
 
+          {!isContextPost && audience === "public" && (
+            <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">Public posts may appear in the sign-in page preview. Choose Private to share only with yourself and accepted friends.</p>
+          )}
+
       {/* Text area — hidden when poll mode is active */}
       <div className={`relative mb-4${showPoll ? " hidden" : ""}`}>
         <div

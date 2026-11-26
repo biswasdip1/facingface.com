@@ -465,6 +465,7 @@ function ReportsTab() {
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(allIds));
 
   const REASON_LABELS: Record<string, string> = {
+    child_safety: "Child Safety / Abuse or Exploitation",
     sexual_content: "🔞 Sexual Content",
     violence: "⚔️ Violence",
     harassment: "😡 Harassment",
