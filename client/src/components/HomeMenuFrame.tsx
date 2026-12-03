@@ -1,19 +1,38 @@
-import { useState, type ReactNode } from "react";
-import { ChevronDown, Compass } from "lucide-react";
+import { type ReactNode } from "react";
+import { ArrowUpRight, Compass } from "lucide-react";
+import { Link } from "wouter";
 import "./home-menu.css";
 
-/** Home-only layout: desktop shortcuts remain open; small-screen menu starts closed. */
-export default function HomeMenuFrame({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+type HomeMenuIdentity = {
+  name: string | null;
+  avatar: string | null;
+};
+
+/** Home-only desktop rail. Mobile discovery lives above the feed instead. */
+export default function HomeMenuFrame({ children, identity }: { children: ReactNode; identity?: HomeMenuIdentity }) {
+  const displayName = identity?.name?.trim() || "Your profile";
+  const initials = displayName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+
   return (
-    <aside className="ff-home-menu" aria-label="Home shortcuts" data-open={open ? "true" : "false"}>
+    <aside className="ff-home-menu" aria-label="Your community">
+      <Link href="/profile" className="ff-home-identity">
+        <span className="ff-home-avatar">
+          {identity?.avatar ? <img src={identity.avatar} alt="" /> : <span>{initials}</span>}
+        </span>
+        <span className="ff-home-identity-copy">
+          <strong>{displayName}</strong>
+          <span>View your profile</span>
+        </span>
+        <ArrowUpRight size={15} className="ff-home-identity-arrow" aria-hidden="true" />
+      </Link>
       <div className="ff-home-menu-heading">
-        <div className="ff-home-menu-title"><Compass size={17} aria-hidden="true" /><h2>Explore FacingFace</h2></div>
-        <button type="button" className="ff-home-menu-toggle" aria-label={open ? "Close Home shortcuts" : "Open Home shortcuts"} aria-expanded={open} aria-controls="ff-home-shortcuts-content" onClick={() => setOpen(value => !value)}>
-          <span>{open ? "Close" : "Menu"}</span><ChevronDown size={16} className={open ? "rotate-180" : ""} aria-hidden="true" />
-        </button>
+        <div className="ff-home-menu-title"><Compass size={15} aria-hidden="true" /><h2>Your community</h2></div>
       </div>
       <nav id="ff-home-shortcuts-content" className="ff-home-shortcuts" aria-label="Community shortcuts">{children}</nav>
+      <footer className="ff-home-menu-footer">
+        <div><Link href="/privacy">Privacy</Link><span aria-hidden="true">·</span><Link href="/terms">Terms</Link><span aria-hidden="true">·</span><Link href="/contact-support">Help</Link></div>
+        <p>FacingFace · A little closer.</p>
+      </footer>
     </aside>
   );
 }

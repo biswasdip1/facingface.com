@@ -18,7 +18,7 @@ export default function SuggestedPages() {
       const page = (pages ?? []).find((candidate) => candidate.handle === variables.handle);
       if (page) setFollowedIds((current) => current.includes(page.id) ? current : [...current, page.id]);
       utils.pages.suggested.invalidate();
-      toast.success(result.status === "pending" ? "Follow request sent." : "Following Page.");
+      toast.success(result.status === "pending" ? "Follow request sent." : "Fol.ing Page.");
     },
     onError: (error) => toast.error(error.message || "Could not follow this Page."),
   });

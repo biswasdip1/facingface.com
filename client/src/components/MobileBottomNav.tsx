@@ -3,15 +3,16 @@ import { Home, Users, MessageCircle, Bookmark, Phone, Clapperboard } from "lucid
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useMobileNavigation } from "@/contexts/MobileNavigationContext";
+import "./community-navigation.css";
 
-// 6-item bottom nav: Home · Friends · Messages · Saved · Calls · Reels
+// All six destinations remain available in the signed-in mobile dock.
 const NAV_ITEMS = [
-  { label: "Home",     icon: Home,           href: "/" },
-  { label: "Friends",  icon: Users,          href: "/friends" },
-  { label: "Messages", icon: MessageCircle,  href: "/messages" },
-  { label: "Saved",    icon: Bookmark,       href: "/saved" },
-  { label: "Calls",    icon: Phone,          href: "/calls" },
-  { label: "Reels",    icon: Clapperboard,   href: "/reels" },
+  { label: "Home", icon: Home, href: "/" },
+  { label: "Friends", icon: Users, href: "/friends" },
+  { label: "Messages", icon: MessageCircle, href: "/messages" },
+  { label: "Saved", icon: Bookmark, href: "/saved" },
+  { label: "Calls", icon: Phone, href: "/calls" },
+  { label: "Reels", icon: Clapperboard, href: "/reels" },
 ];
 
 export default function MobileBottomNav() {
@@ -34,52 +35,55 @@ export default function MobileBottomNav() {
 
   if (!user) return null;
 
-  // A direct-message thread needs the full mobile screen for the sticky
-  // conversation header, calling controls, and composer. The normal bottom
-  // navigation remains available in the Messages list and on every other page.
+  // Keep open conversations full-screen; the Messages list still has its dock.
   const isOpenDirectConversation = location.startsWith("/messages") && new URLSearchParams(window.location.search).has("conv");
   if (isOpenDirectConversation) return null;
 
-  const msgCount        = (unreadMessages as { count?: number } | undefined)?.count ?? 0;
-  const friendCount     = friendPendingData?.count ?? 0;
+  const msgCount = (unreadMessages as { count?: number } | undefined)?.count ?? 0;
+  const friendCount = friendPendingData?.count ?? 0;
   const missedCallCount = missedCallData?.count ?? 0;
 
   return (
-    <nav aria-label="Mobile navigation" data-testid="mobile-bottom-navigation" data-scroll-hidden={hidden ? "true" : "false"} inert={hidden} className="ff-scroll-navigation ff-mobile-bottom-navigation sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border flex items-stretch h-14 safe-area-pb">
+    <nav
+      aria-label="Mobile navigation"
+      data-testid="mobile-bottom-navigation"
+      data-scroll-hidden={hidden ? "true" : "false"}
+      inert={hidden}
+      className="ff-scroll-navigation ff-mobile-bottom-navigation ff-community-dock sm:hidden fixed bottom-0 left-0 right-0 z-50 safe-area-pb"
+    >
       {NAV_ITEMS.map(({ label, icon: Icon, href }) => {
-        const isActive =
-          href === "/" ? location === "/" : location.startsWith(href);
-
+        const isActive = href === "/" ? location === "/" : location.startsWith(href);
         const badge =
-          label === "Messages" && msgCount        > 0 ? msgCount        :
-          label === "Friends"  && friendCount     > 0 ? friendCount     :
-          label === "Calls"    && missedCallCount  > 0 ? missedCallCount  :
-          null;
+          label === "Messages" && msgCount > 0 ? msgCount :
+          label === "Friends" && friendCount > 0 ? friendCount :
+          label === "Calls" && missedCallCount > 0 ? missedCallCount : null;
+        const badgeDescription = label === "Calls" ? "missed" : label === "Friends" ? "pending requests" : "unread";
+        const accessibleLabel = badge !== null ? `${label}, ${badge} ${badgeDescription}` : label;
+        const content = (
+          <>
+            <span className="ff-dock-icon" aria-hidden="true">
+              <Icon size={21} strokeWidth={isActive ? 2.2 : 1.7} />
+              {badge !== null && <span className="ff-dock-badge">{badge > 99 ? "99+" : badge}</span>}
+            </span>
+            <span className="ff-dock-label">{label}</span>
+          </>
+        );
 
-        // Home button: if already on home, scroll to top instead of navigating
+        // Home keeps its existing scroll-to-top behavior when already selected.
         if (label === "Home") {
           return (
             <button
               key={href}
+              type="button"
+              aria-label={accessibleLabel}
+              aria-current={isActive ? "page" : undefined}
+              className="ff-dock-link"
               onClick={() => {
-                if (isActive) {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                } else {
-                  window.location.href = href;
-                }
+                if (isActive) window.scrollTo({ top: 0, behavior: "smooth" });
+                else window.location.href = href;
               }}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 relative transition-colors ${
-                isActive
-                  ? "text-[#b91c1c]"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
             >
-              <div className="relative">
-                <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
-              </div>
-              <span className={`text-[9px] font-bold uppercase tracking-wider leading-none ${isActive ? "text-[#b91c1c]" : ""}`}>
-                {label}
-              </span>
+              {content}
             </button>
           );
         }
@@ -88,23 +92,11 @@ export default function MobileBottomNav() {
           <Link
             key={href}
             href={href}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 relative transition-colors ${
-              isActive
-                ? "text-[#b91c1c]"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            aria-label={accessibleLabel}
+            aria-current={isActive ? "page" : undefined}
+            className="ff-dock-link"
           >
-            <div className="relative">
-              <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
-              {badge !== null && (
-                <span className="absolute -top-1.5 -right-2 bg-[#b91c1c] text-white text-[9px] font-bold rounded-full min-w-[14px] h-[14px] flex items-center justify-center px-0.5 leading-none">
-                  {badge > 99 ? "99+" : badge}
-                </span>
-              )}
-            </div>
-            <span className={`text-[9px] font-bold uppercase tracking-wider leading-none ${isActive ? "text-[#b91c1c]" : ""}`}>
-              {label}
-            </span>
+            {content}
           </Link>
         );
       })}

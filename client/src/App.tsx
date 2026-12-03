@@ -68,6 +68,18 @@ import { isFreeNativeEdition } from "./_core/nativeIntegration";
 import NativePurchasesUnavailable from "./components/NativePurchasesUnavailable";
 import DeleteAccountInfo from "./pages/DeleteAccountInfo";
 import DeleteDataInfo from "./pages/DeleteDataInfo";
+import "./components/community-design.css";
+
+/** Root variables also reach portalled dialogs; visitor pages keep their theme. */
+function CommunityDesignScope() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) document.documentElement.dataset.ffExperience = "member";
+    else delete document.documentElement.dataset.ffExperience;
+    return () => { delete document.documentElement.dataset.ffExperience; };
+  }, [user?.id]);
+  return null;
+}
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loading } = useAuth();
@@ -404,6 +416,7 @@ function App() {
         <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <Toaster />
+            <CommunityDesignScope />
             <MobileNavigationProvider><Router /></MobileNavigationProvider>
           </TooltipProvider>
         </ThemeProvider>

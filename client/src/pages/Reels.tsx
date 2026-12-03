@@ -749,7 +749,7 @@ export default function Reels() {
               setFilter("following");
             }}
           >
-            Following
+            Fol.ing
           </button>
         </div>
 

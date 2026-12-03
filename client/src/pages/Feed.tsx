@@ -9,8 +9,9 @@ import PeopleYouMayKnow from "@/components/PeopleYouMayKnow";
 import SuggestedPages from "@/components/SuggestedPages";
 import ForYouFeed from "@/components/ForYouFeed";
 import HomeMenuFrame from "@/components/HomeMenuFrame";
+import "@/components/community-feed.css";
 
-import { AlertTriangle, Loader2, Radio, Users, RefreshCw, Mail, Play, Eye, MessageCircle, Newspaper, ExternalLink, BadgeCheck, ChevronDown, Gift, CalendarDays, Building2, UsersRound, Megaphone, MoreHorizontal } from "lucide-react";
+import { AlertTriangle, Loader2, Radio, Users, RefreshCw, Mail, Play, Eye, MessageCircle, Newspaper, ExternalLink, BadgeCheck, ChevronDown, Gift, CalendarDays, Building2, UsersRound, Megaphone, MoreHorizontal, Clock3, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -44,44 +45,43 @@ function RightNewsFeed() {
   const items = (headlines ?? []) as NewsHeadline[];
 
   return (
-    <aside className="sticky top-24 rounded-sm border border-slate-300 bg-sky-50/85 p-4 shadow-sm">
-      <div className="flex items-center justify-between border-b border-sky-200 pb-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--its-red)] text-white">
-            <Newspaper size={16} />
-          </span>
-          <div>
-            <h2 className="text-2xl font-black text-pink-600 leading-none">News</h2>
-            <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-1">English & Nepali</p>
-          </div>
+    <aside className="ff-news-card" aria-labelledby="ff-news-heading">
+      <div className="ff-news-heading">
+        <span className="ff-news-icon"><Newspaper size={18} aria-hidden="true" /></span>
+        <div>
+          <p className="ff-section-eyebrow">A wider perspective</p>
+          <h2 id="ff-news-heading">In the news</h2>
         </div>
       </div>
+      <p className="ff-news-language">Headlines in English & Nepali</p>
 
       {isLoading ? (
-        <div className="py-8 flex justify-center text-slate-500">
-          <Loader2 className="animate-spin" size={18} />
+        <div className="ff-news-status" role="status">
+          <Loader2 className="animate-spin" size={18} aria-hidden="true" />
+          <span>Loading headlines…</span>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded border border-dashed border-sky-300 bg-white/60 p-4 text-sm text-slate-600">
-          No news feed is active yet. Admin can add RSS feeds from the Admin page.
+        <div className="ff-news-empty">
+          <p>It’s quiet here for now.</p>
+          <span>News will appear when community feeds are available.</span>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="ff-news-list">
           {items.map((item, index) => (
             <a
               key={`${item.sourceName}-${index}-${item.link}`}
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-md border border-sky-100 bg-white/80 p-3 hover:border-pink-300 hover:shadow-sm transition"
+              className="ff-news-item"
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-pink-600">{item.sourceName}</span>
-                <ExternalLink size={12} className="shrink-0 text-slate-400" />
+              <div className="ff-news-source">
+                <span>{item.sourceName}</span>
+                <ExternalLink size={12} aria-hidden="true" />
               </div>
-              <p className="mt-1 text-sm font-bold leading-snug text-slate-800 line-clamp-3">{item.title}</p>
+              <h3>{item.title}</h3>
               {item.publishedAt && (
-                <p className="mt-1 text-[10px] text-slate-500">
+                <p className="ff-news-date">
                   {new Date(item.publishedAt).toString() !== "Invalid Date"
                     ? new Date(item.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
                     : item.language.toUpperCase()}
@@ -91,6 +91,7 @@ function RightNewsFeed() {
           ))}
         </div>
       )}
+      <div className="ff-news-footer">From your community’s news sources <ExternalLink size={11} aria-hidden="true" /></div>
     </aside>
   );
 }
@@ -104,7 +105,7 @@ function InlineVideoReel({ reels, slot }: { reels: InlineReel[]; slot: number })
   if (visible.length === 0) return null;
 
   return (
-    <div className="bg-card rounded-2xl shadow-sm border border-border/40 mb-4 overflow-hidden">
+    <div className="ff-feed-reels bg-card rounded-2xl shadow-sm border border-border/40 mb-4 overflow-hidden">
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--its-red)] text-white">
@@ -323,14 +324,6 @@ export default function Feed() {
     [likedData]
   );
 
-  if (feedMode === "latest" && feedLoading && offset === 0) {
-    return (
-      <div className="container py-12 flex justify-center">
-        <Loader2 className="animate-spin text-foreground" size={24} />
-      </div>
-    );
-  }
-
   const posts = allPosts;
   const authors = allAuthors;
   const likeCounts = allLikeCounts;
@@ -344,7 +337,7 @@ export default function Feed() {
   const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
   return (
-    <div className="container ff-wide-shell py-6 xl:py-8" ref={containerRef}>
+    <div className="container ff-wide-shell ff-community-feed" ref={containerRef}>
       {/* ── Pull-to-refresh indicator (mobile only) ── */}
       {(pullDistance > 0 || isRefreshing) && (
         <div
@@ -365,7 +358,7 @@ export default function Feed() {
         </div>
       )}
       <div className="ff-home-grid">
-        <HomeMenuFrame>
+        <HomeMenuFrame identity={user ? { name: user.name, avatar: user.avatar } : undefined}>
           <Link href="/profile" className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-sky-100 bg-white/90 px-2.5 py-3 text-slate-700 shadow-sm transition-colors hover:border-sky-300 hover:text-[var(--its-red)]">
             <span className="flex min-w-0 items-center gap-2"><Eye size={17} className="shrink-0 text-sky-600" /><span className="min-w-0"><span className="block font-bold">Profile viewers</span><span className="block text-[11px] font-medium text-slate-500">Last 30 days</span></span></span>
             <span className="text-lg font-black text-sky-700">{profileViewerSummary?.totalCount ?? 0}</span>
@@ -389,7 +382,7 @@ export default function Feed() {
             aria-expanded={leftMoreOpen}
             aria-label="Toggle more menu"
           >
-            <span className="flex items-center gap-2"><MoreHorizontal size={16} className="text-slate-500" /> More &gt;&gt;</span>
+            <span className="flex items-center gap-2"><MoreHorizontal size={16} className="text-slate-500" /> More to explore</span>
             <ChevronDown size={14} className={leftMoreOpen ? "rotate-180 transition-transform" : "transition-transform"} />
           </button>
           {leftMoreOpen && (
@@ -414,11 +407,22 @@ export default function Feed() {
           )}
         </HomeMenuFrame>
 
-        <main className="min-w-0">
+        <main className="ff-feed-main min-w-0" aria-label="Community feed">
+        <header className="ff-feed-intro">
+          <p className="ff-section-eyebrow"><span aria-hidden="true" />Your daily connection</p>
+          <h1>Your community, <span>closer.</span></h1>
+          <p className="ff-feed-intro-copy">The people, moments and conversations that matter to you.</p>
+        </header>
+
+        <nav className="ff-mobile-discovery" aria-label="Discover your community">
+          <Link href="/p"><span className="ff-discovery-icon"><Building2 size={17} aria-hidden="true" /></span><span>Page</span></Link>
+          <Link href="/g"><span className="ff-discovery-icon"><UsersRound size={17} aria-hidden="true" /></span><span>Public Group</span></Link>
+          <Link href="/events"><span className="ff-discovery-icon"><CalendarDays size={17} aria-hidden="true" /></span><span>Events</span></Link>
+        </nav>
 
         {/* Suspension banner */}
         {isSuspended && (
-          <div className="mb-6 border-2 border-red-500 bg-red-50 dark:bg-red-950 p-4 rounded-sm">
+          <div className="ff-feed-banner mb-6 border-2 border-red-500 bg-red-50 dark:bg-red-950 p-4 rounded-sm">
             <div className="flex items-start gap-3">
               <AlertTriangle className="text-red-600 dark:text-red-400 mt-0.5 shrink-0" size={20} />
               <div>
@@ -443,7 +447,7 @@ export default function Feed() {
 
         {/* Email verification reminder banner */}
         {!emailBannerDismissed && user && !(user as any).emailVerified && (user as any).email && (
-          <div className="mb-6 border-2 border-amber-400 bg-amber-50 dark:bg-amber-950 p-4 rounded-sm">
+          <div className="ff-feed-banner ff-email-banner mb-6 border-2 border-amber-400 bg-amber-50 dark:bg-amber-950 p-4 rounded-sm">
             <div className="flex items-start gap-3">
               <Mail className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" size={20} />
               <div className="flex-1">
@@ -545,30 +549,39 @@ export default function Feed() {
 
         {/* Create post — hidden while suspended */}
         {!isSuspended && (
-          <div className="mb-4">
+          <div className="ff-feed-composer mb-4">
             <CreatePost onSuccess={() => handleRefresh()} />
           </div>
         )}
 
         {/* Stories */}
-        <div id="story-bar" className="mb-4 bg-card border border-border rounded-sm p-3">
-          <StoryBar />
-        </div>
+        <section id="story-bar" className="ff-story-card" aria-labelledby="ff-stories-heading">
+          <div className="ff-story-heading"><h2 id="ff-stories-heading">Little moments</h2><span>Stories from your circle</span></div>
+          <StoryBar variant="compact" />
+        </section>
 
-        <div role="tablist" aria-label="Home feed order" className="mb-4 flex items-center gap-1 rounded-xl border p-1" style={{ backgroundColor: "var(--its-surface)", borderColor: "var(--its-border)" }}>
-          <button type="button" role="tab" id="latest-feed-tab" aria-selected={feedMode === "latest"} aria-controls="home-feed-panel" onClick={showLatest} className="flex-1 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" style={{ backgroundColor: feedMode === "latest" ? "var(--its-surface-alt)" : "transparent", color: feedMode === "latest" ? "var(--its-text-primary)" : "var(--its-text-muted)" }}>Latest</button>
-          <button type="button" role="tab" id="for-you-feed-tab" aria-selected={feedMode === "forYou"} aria-controls="home-feed-panel" onClick={() => setFeedMode("forYou")} className="flex-1 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" style={{ backgroundColor: feedMode === "forYou" ? "var(--its-surface-alt)" : "transparent", color: feedMode === "forYou" ? "var(--its-text-primary)" : "var(--its-text-muted)" }}>For You</button>
+        <div className="ff-feed-order-heading">
+          <h2>Your feed</h2>
+          <span>{feedMode === "latest" ? "Newest first" : "Picked for you"}</span>
         </div>
-        <div id="home-feed-panel" role="tabpanel" aria-labelledby={feedMode === "latest" ? "latest-feed-tab" : "for-you-feed-tab"}>
+        <div role="tablist" aria-label="Home feed order" className="ff-feed-tabs">
+          <button type="button" role="tab" id="latest-feed-tab" aria-selected={feedMode === "latest"} aria-controls="home-feed-panel" onClick={showLatest}><Clock3 size={15} aria-hidden="true" />Latest</button>
+          <button type="button" role="tab" id="for-you-feed-tab" aria-selected={feedMode === "forYou"} aria-controls="home-feed-panel" onClick={() => setFeedMode("forYou")}><Sparkles size={15} aria-hidden="true" />For You</button>
+        </div>
+        <div id="home-feed-panel" role="tabpanel" aria-labelledby={feedMode === "latest" ? "latest-feed-tab" : "for-you-feed-tab"} aria-busy={feedMode === "latest" && feedLoading}>
         {feedMode === "forYou" ? <ForYouFeed key={user?.id} onLatest={showLatest} /> : <>
         {/* Posts */}
-        {posts.length === 0 && !isLoadingMore ? (
-          <div className="border border-border p-12 text-center">
-            <div className="flex justify-center mb-4">
-              <span className="its-accent-lg" />
-            </div>
-            <p className="text-sm font-bold uppercase tracking-widest text-foreground mb-2">No Posts Yet</p>
-            <p className="text-xs text-muted-foreground">Be the first to share something with the community.</p>
+        {feedLoading && offset === 0 ? (
+          <div className="ff-feed-loading" role="status">
+            <div className="ff-feed-loading-label"><Loader2 size={17} className="animate-spin" aria-hidden="true" /><span>Bringing your community together…</span></div>
+            {[0, 1].map(index => <div key={index} className="ff-post-skeleton" aria-hidden="true"><div className="ff-skeleton-person"><span /><div><i /><i /></div></div><div className="ff-skeleton-lines"><i /><i /><i /></div></div>)}
+          </div>
+        ) : posts.length === 0 && !isLoadingMore ? (
+          <div className="ff-feed-empty">
+            <span className="ff-feed-empty-icon"><MessageCircle size={25} aria-hidden="true" /></span>
+            <h3>Every community starts with a conversation.</h3>
+            <p>No posts yet. Share a little of your day, or find a group that feels like you.</p>
+            <Link href="/g">Explore public groups <ExternalLink size={13} aria-hidden="true" /></Link>
           </div>
         ) : posts.length > 0 ? (
           <div>
@@ -622,7 +635,8 @@ export default function Feed() {
                   {showVideoReel && <InlineVideoReel reels={inlineReels} slot={cycleSlot} />}
                   {showPeopleYouMayKnow && <PeopleYouMayKnow />}
                   {showStoryReel && (
-                    <div className="mb-4 bg-card border border-border rounded-sm p-3">
+                    <div className="ff-story-card ff-story-card-inline">
+                      <div className="ff-story-heading"><h2>More little moments</h2><span>From your circle</span></div>
                       <StoryBar variant="compact" />
                     </div>
                   )}
@@ -633,13 +647,13 @@ export default function Feed() {
             
             {/* Load more indicator */}
             {isLoadingMore && (
-              <div className="py-8 flex justify-center">
-                <Loader2 className="animate-spin text-foreground" size={24} />
+              <div className="ff-feed-pagination" role="status">
+                <Loader2 className="animate-spin" size={18} aria-hidden="true" /><span>Loading more conversations…</span>
               </div>
             )}
             {!hasMore && posts.length > 0 && (
-              <div className="py-8 text-center text-muted-foreground text-sm">
-                No more posts to load
+              <div className="ff-feed-end">
+                <span aria-hidden="true" /><p>You’re all caught up.</p><span aria-hidden="true" />
               </div>
             )}
           </div>

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import PostCard from "@/components/PostCard";
 import ImageLightbox from "@/components/ImageLightbox";
 import InviteModal from "@/components/InviteModal";
+import "@/components/profile-community.css";
 
 const BIRTH_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -511,7 +512,7 @@ export default function Profile() {
   const savedCropY = user.coverCropY ?? (() => { try { return Number(localStorage.getItem(`ff_cover_crop_${targetId}`)) || 50; } catch { return 50; } })();
 
   return (
-    <div className="container py-6 sm:py-8">
+    <div className="ff-community-profile container py-6 sm:py-8">
       {birthdayDialogOpen && isOwnProfile && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="birthday-dialog-title">
           <div className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-2xl">
@@ -524,11 +525,11 @@ export default function Profile() {
               <label className="text-xs font-bold text-foreground">Month<select value={birthdayDialogMonth} onChange={(event) => setBirthdayDialogMonth(event.target.value)} className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"><option value="">Select month</option>{BIRTH_MONTHS.map((month, index) => <option key={month} value={index + 1}>{month}</option>)}</select></label>
             </div>
             <p className="mt-4 rounded-md bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">For your privacy, FacingFace does not ask for, store, or show your birth year. After saving, this will appear in your Biodata as day and month only.</p>
-            <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setBirthdayDialogOpen(false)} className="rounded-md border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted">Cancel</button><button type="button" onClick={saveBirthdayFromDialog} disabled={updateProfile.isPending} className="rounded-md bg-[var(--its-red)] px-3 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60">{updateProfile.isPending ? "Saving…" : "Save birthday"}</button></div>
+            <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setBirthdayDialogOpen(false)} className="rounded-md border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-muted">Cancel</button><button type="button" onClick={saveBirthdayFromDialog} disabled={updateProfile.isPending} className="rounded-md bg-[var(--its-red)] px-3 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60">{updateProfile.isPending ? "Saving…" : "Save birthday"}</button></div>
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto">
+      <div className="ff-profile-shell mx-auto">
 
         {/* ── Avatar Lightbox ── */}
         {avatarLightboxOpen && user?.avatar && (
@@ -557,11 +558,11 @@ export default function Profile() {
           <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80">
             <div className="w-full max-w-xs px-4">
               <p className="text-white text-xs font-bold uppercase tracking-widest mb-3 text-center">Drag to reposition profile photo</p>
-              {/* Circular preview window */}
+              {/* Rounded-square preview; saved crop remains square for all surfaces. */}
               <div className="flex justify-center mb-4">
                 <div
                   className="relative overflow-hidden select-none"
-                  style={{ width: 160, height: 160, borderRadius: "50%", border: "3px solid white", cursor: isDraggingAvatarCrop ? "grabbing" : "grab" }}
+                  style={{ width: 160, height: 160, borderRadius: 24, border: "3px solid white", cursor: isDraggingAvatarCrop ? "grabbing" : "grab" }}
                   onMouseDown={(e) => { setIsDraggingAvatarCrop(true); avatarCropDragStart.current = { clientX: e.clientX, clientY: e.clientY, ox: avatarCropOffset.x, oy: avatarCropOffset.y }; }}
                   onMouseMove={(e) => { if (!isDraggingAvatarCrop || !avatarCropDragStart.current) return; const dx = ((e.clientX - avatarCropDragStart.current.clientX) / 160) * 100; const dy = ((e.clientY - avatarCropDragStart.current.clientY) / 160) * 100; setAvatarCropOffset({ x: Math.max(0, Math.min(100, avatarCropDragStart.current.ox - dx)), y: Math.max(0, Math.min(100, avatarCropDragStart.current.oy - dy)) }); }}
                   onMouseUp={() => setIsDraggingAvatarCrop(false)}
@@ -579,7 +580,7 @@ export default function Profile() {
                   />
                 </div>
               </div>
-              <p className="text-white/50 text-[10px] text-center mb-4">Drag to reposition · Your photo will be cropped to a circle</p>
+              <p className="text-white/50 text-[10px] text-center mb-4">Drag to reposition · A square crop keeps your photo consistent</p>
               <div className="flex gap-3 justify-center">
                 <button
                   onClick={discardAvatarDraft}
@@ -590,7 +591,7 @@ export default function Profile() {
                 <button
                   onClick={applyAvatarCrop}
                   disabled={uploading}
-                  className="px-5 py-2 text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2 transition-colors"
+                  className="px-5 py-2 text-xs font-bold uppercase tracking-widest text-primary-foreground flex items-center gap-2 transition-colors"
                   style={{ backgroundColor: "var(--its-red)" }}
                 >
                   {uploading ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
@@ -653,7 +654,7 @@ export default function Profile() {
                 <button
                   onClick={applyCoverCrop}
                   disabled={coverUploading}
-                  className="px-5 py-2 text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2 transition-colors"
+                  className="px-5 py-2 text-xs font-bold uppercase tracking-widest text-primary-foreground flex items-center gap-2 transition-colors"
                   style={{ backgroundColor: "var(--its-red)" }}
                 >
                   {coverUploading ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
@@ -664,11 +665,206 @@ export default function Profile() {
           </div>
         )}
 
-        {/* Profile header */}
-        <div className="bg-card rounded-3xl border border-border/70 shadow-sm overflow-hidden mb-5">
+        {/* Editorial member masthead: portrait and cover never overlap. */}
+        <div className={`ff-profile-masthead${editing ? " is-editing" : ""}`}>
+          <div className="ff-profile-kicker">
+            <span>FacingFace <span aria-hidden="true">/</span> Community</span>
+            <span>{isOwnProfile ? "Your profile" : "Member profile"}</span>
+          </div>
+          <div className="ff-profile-overview">
+            <div className="ff-profile-identity">
+              {/* Avatar — with gradient story ring when user has active stories */}
+              <div className="ff-profile-portrait relative inline-block shrink-0">
+                {/* Story ring */}
+                {hasActiveStory && (
+                  <div
+                    className="ff-profile-story-ring absolute -inset-1 z-10 pointer-events-none story-ring-pulse"
+                    aria-label="Has active stories"
+                  />
+                )}
+                {/* Avatar upload overlay */}
+                {uploading && (
+                  <div className="ff-profile-portrait-loading absolute inset-0 z-30 flex items-center justify-center bg-black/50 pointer-events-none">
+                    <Loader2 size={22} className="animate-spin text-white" />
+                  </div>
+                )}
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name ?? ""}
+                    className="ff-profile-portrait-image object-cover relative z-20 cursor-pointer hover:brightness-90 transition-all"
+                    onClick={() => setAvatarLightboxOpen(true)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View ${user.name ?? "member"}'s profile photo`}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setAvatarLightboxOpen(true);
+                      }
+                    }}
+                    title="View profile photo"
+                  />
+                ) : (
+                  <div
+                    className={`ff-profile-portrait-empty flex flex-col items-center justify-center gap-1 ${isOwnProfile ? "cursor-pointer group/avatar transition-colors" : ""}`}
+                    onClick={isOwnProfile ? () => avatarRef.current?.click() : undefined}
+                    role={isOwnProfile ? "button" : undefined}
+                    tabIndex={isOwnProfile ? 0 : undefined}
+                    aria-label={isOwnProfile ? "Add profile photo" : undefined}
+                    onKeyDown={isOwnProfile ? (event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        avatarRef.current?.click();
+                      }
+                    } : undefined}
+                    title={isOwnProfile ? "Add profile photo" : undefined}
+                  >
+                    {isOwnProfile ? (
+                      <>
+                        <Camera size={20} className="text-current group-hover/avatar:scale-110 transition-transform" />
+                        <span className="text-current text-[9px] font-bold uppercase tracking-wider leading-none">Add Photo</span>
+                      </>
+                    ) : (
+                      <span className="text-current text-2xl font-black">
+                        {(user.name ?? "U").charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {isOwnProfile && (
+                  <>
+                    {user.avatar && (
+                      <button
+                        onClick={() => avatarRef.current?.click()}
+                        disabled={uploading}
+                        className="ff-profile-portrait-edit absolute z-30 bg-card text-foreground p-2 rounded-xl transition-colors shadow"
+                        aria-label="Change profile photo"
+                        title="Change profile photo"
+                      >
+                        {uploading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+                      </button>
+                    )}
+                    <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+                  </>
+                )}
+              </div>
+              <div className="ff-profile-introduction">
+            {/* Name & bio */}
+            {editing ? (
+              <div className="ff-profile-edit-form space-y-3">
+                <input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Your name"
+                  aria-label="Your name"
+                  maxLength={100}
+                  className="w-full border-b border-border bg-transparent px-0 py-1 text-lg font-black text-foreground focus:outline-none"
+                />
+                <textarea
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  placeholder="Write a short bio..."
+                  aria-label="Your bio"
+                  maxLength={500}
+                  rows={3}
+                  className="w-full border-b border-border px-0 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none resize-none"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  {([
+                    { label: "Where are you from?", value: editHometown, setter: setEditHometown, max: 100 },
+                    { label: "Current location", value: editCurrentLocation, setter: setEditCurrentLocation, max: 100 },
+                    { label: "Current role / job title", value: editCurrentRole, setter: setEditCurrentRole, max: 100 },
+                    { label: "Phone (private — not shown publicly)", value: editPhone, setter: setEditPhone, max: 30 },
+                    { label: "Hobby", value: editHobby, setter: setEditHobby, max: 120 },
+                    { label: "Website or blog URL", value: editWebsite, setter: setEditWebsite, max: 255 },
+                    { label: "YouTube channel URL", value: editYoutube, setter: setEditYoutube, max: 255 },
+                  ] as { label: string; value: string; setter: (v: string) => void; max: number }[]).map(({ label, value, setter, max }) => (
+                    <input
+                      key={label}
+                      value={value}
+                      onChange={(e) => setter(e.target.value)}
+                      placeholder={label}
+                      aria-label={label}
+                      maxLength={max}
+                      className="w-full border-b border-border px-0 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none bg-transparent"
+                    />
+                  ))}
+                  <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-3 py-2">
+                    <div><p className="text-xs font-bold text-foreground">Birthday</p><p className="text-[11px] text-muted-foreground">{birthDayMonth || "Day and month only — no year"}</p></div>
+                    <button type="button" onClick={openBirthdayDialog} className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-bold text-[var(--its-red)] hover:bg-muted"><Gift size={12} className="mr-1 inline" />{birthDayMonth ? "Change" : "Add"}</button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <h1 className="ff-profile-name text-foreground">
+                  {user.name ?? "Anonymous"}
+                  {user.isVerified && <span title="Verified"><BadgeCheck className="w-5 h-5 text-blue-500 flex-shrink-0" /></span>}
+                </h1>
+                {/* Inline bio editing */}
+            {inlineBioEditing && isOwnProfile ? (
+              <div className="mb-3">
+                <textarea
+                  ref={inlineBioRef}
+                  value={inlineBioText}
+                  onChange={(e) => setInlineBioText(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="Write a short bio…"
+                  aria-label="Your bio"
+                  className="w-full text-sm text-foreground bg-background border border-border rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--its-red)]/40 leading-relaxed"
+                />
+                <div className="flex items-center justify-between mt-1.5">
+                  <span className="text-xs text-muted-foreground">{inlineBioText.length}/500</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={cancelInlineBioEdit}
+                      className="text-xs px-3 py-1 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={saveInlineBio}
+                      disabled={updateProfile.isPending}
+                      className="text-xs px-3 py-1 rounded-lg bg-[var(--its-red)] text-primary-foreground font-bold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1"
+                    >
+                      {updateProfile.isPending ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              user.bio && (
+                <div className="group relative mb-3">
+                  <p className="ff-profile-bio text-muted-foreground pr-7">{user.bio}</p>
+                  {isOwnProfile && (
+                    <button
+                      onClick={startInlineBioEdit}
+                      title="Edit bio"
+                      aria-label="Edit bio"
+                      className="absolute top-0 right-0 transition-opacity p-1 text-muted-foreground hover:text-[var(--its-red)]"
+                    >
+                      <Edit2 size={12} />
+                    </button>
+                  )}
+                </div>
+              )
+            )}
+                {(user.currentRole || user.currentLocation) && (
+                  <div className="ff-profile-meta">
+                    {user.currentRole && <span>{user.currentRole}</span>}
+                    {user.currentLocation && <span>{user.currentLocation}</span>}
+                  </div>
+                )}
+              </>
+            )}
+              </div>
+            </div>
           {/* Cover photo */}
           <div
-            className={`h-48 sm:h-60 lg:h-64 bg-primary relative overflow-hidden group ${
+            className={`ff-profile-cover relative overflow-hidden group ${
               isOwnProfile && !user.coverPhoto ? "cursor-pointer" : user.coverPhoto ? "cursor-pointer" : ""
             }`}
             onClick={
@@ -678,6 +874,15 @@ export default function Profile() {
                 ? () => { if (!cropSrc && !coverUploading) setCoverLightboxOpen(true); }
                 : undefined
             }
+            role={isOwnProfile || user.coverPhoto ? "button" : undefined}
+            tabIndex={isOwnProfile || user.coverPhoto ? 0 : undefined}
+            aria-label={isOwnProfile && !user.coverPhoto ? "Add cover photo" : user.coverPhoto ? "View cover photo" : "No cover photo"}
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+              event.preventDefault();
+              if (isOwnProfile && !user.coverPhoto) openCoverPicker();
+              else if (user.coverPhoto && !cropSrc && !coverUploading) setCoverLightboxOpen(true);
+            }}
             title={isOwnProfile && !user.coverPhoto ? "Add cover photo" : user.coverPhoto ? "View cover photo" : undefined}
           >
             {user.coverPhoto ? (
@@ -690,12 +895,9 @@ export default function Profile() {
                 }}
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                <div className="grid grid-cols-4 gap-1 w-full h-full">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <div key={i} className={`${i % 3 === 0 ? "bg-background" : i % 3 === 1 ? "bg-[var(--its-red)]" : "bg-transparent"}`} />
-                  ))}
-                </div>
+              <div className="ff-profile-cover-empty" aria-hidden="true">
+                <Camera size={26} strokeWidth={1.4} />
+                {!isOwnProfile && <span>No cover photo yet</span>}
               </div>
             )}
             {/* Cover upload loading overlay */}
@@ -707,7 +909,7 @@ export default function Profile() {
             )}
             {/* Cover upload prompt when blank */}
             {isOwnProfile && !user.coverPhoto && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-primary-foreground opacity-60 hover:opacity-100 transition-opacity pointer-events-none">
+              <div className="ff-profile-cover-prompt absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none">
                 <Camera size={22} />
                 <span className="text-[10px] font-bold uppercase tracking-wider">Add Cover Photo</span>
               </div>
@@ -724,13 +926,12 @@ export default function Profile() {
                       openCoverPicker();
                     }}
                     disabled={coverUploading}
-                    className="absolute bottom-2 right-2 text-white px-3 py-1.5 text-xs font-bold uppercase tracking-widest transition-colors flex items-center gap-1.5"
+                    className="ff-profile-cover-edit absolute bottom-2 right-2 text-white px-3 py-1.5 text-xs font-bold transition-colors flex items-center gap-1.5"
                     style={{
                       backgroundColor: "rgba(0,0,0,0.55)",
                       backdropFilter: "blur(4px)",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--its-red)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(0,0,0,0.55)")}
+                    aria-label="Change cover photo"
                     title="Change cover photo"
                   >
                     {coverUploading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
@@ -748,102 +949,9 @@ export default function Profile() {
               </>
             )}
           </div>
-
-          {/* Avatar + info */}
-          <div className="px-5 pb-6 sm:px-7 sm:pb-7">
-            {/* Avatar row — overlaps cover photo with negative margin */}
-            <div className="-mt-16 mb-3 flex items-start gap-3 sm:gap-4">
-              {/* Avatar — with gradient story ring when user has active stories */}
-              <div className="relative inline-block shrink-0">
-                {/* Story ring */}
-                {hasActiveStory && (
-                  <div
-                    className="absolute -inset-1 rounded-full z-10 pointer-events-none story-ring-pulse"
-                    style={{
-                      background: "linear-gradient(135deg, #f97316 0%, #e63329 40%, #9333ea 100%)",
-                      padding: 2,
-                      borderRadius: "50%",
-                    }}
-                  />
-                )}
-                {/* Avatar upload overlay */}
-                {uploading && (
-                  <div className="absolute inset-0 z-30 flex items-center justify-center rounded-full bg-black/50 pointer-events-none">
-                    <Loader2 size={22} className="animate-spin text-white" />
-                  </div>
-                )}
-                {user.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name ?? ""}
-                    className="h-28 w-28 sm:h-32 sm:w-32 object-cover border-4 border-white rounded-full relative z-20 cursor-pointer hover:brightness-90 transition-all shadow-lg"
-                    onClick={() => setAvatarLightboxOpen(true)}
-                    title="View profile photo"
-                  />
-                ) : (
-                  <div
-                    className={`h-28 w-28 sm:h-32 sm:w-32 bg-primary border-4 border-white rounded-full flex flex-col items-center justify-center gap-0.5 shadow-lg ${isOwnProfile ? "cursor-pointer group/avatar hover:bg-[var(--its-red)] transition-colors" : ""}`}
-                    onClick={isOwnProfile ? () => avatarRef.current?.click() : undefined}
-                    title={isOwnProfile ? "Add profile photo" : undefined}
-                  >
-                    {isOwnProfile ? (
-                      <>
-                        <Camera size={20} className="text-primary-foreground group-hover/avatar:scale-110 transition-transform" />
-                        <span className="text-primary-foreground text-[9px] font-bold uppercase tracking-wider leading-none">Add Photo</span>
-                      </>
-                    ) : (
-                      <span className="text-primary-foreground text-2xl font-black">
-                        {(user.name ?? "U").charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {isOwnProfile && (
-                  <>
-                    {user.avatar && (
-                      <button
-                        onClick={() => avatarRef.current?.click()}
-                        disabled={uploading}
-                        className="absolute bottom-0 right-0 bg-primary text-primary-foreground p-1 rounded-full hover:bg-[var(--its-red)] transition-colors shadow"
-                        title="Change profile photo"
-                      >
-                        {uploading ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
-                      </button>
-                    )}
-                    <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-                  </>
-                )}
-              </div>
-              {isOwnProfile && (
-                <section className="mt-16 min-w-0 flex-1 rounded-xl px-3 py-2.5 shadow-sm sm:px-4" style={{ backgroundColor: "var(--its-surface)" }} aria-label="Profile Viewers">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-sm" style={{ backgroundColor: "var(--its-surface-alt)", color: "var(--its-text-primary)" }}><Eye className="h-3.5 w-3.5" /></span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-black sm:text-sm" style={{ color: "var(--its-text-primary)" }}>Profile viewers</p>
-                        <p className="truncate text-[10px] sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Last 30 days · only you can see this</p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-base font-black sm:text-lg" style={{ color: "var(--its-text-primary)" }}>{profileViewerSummary?.totalCount ?? 0}</span>
-                  </div>
-                  {(profileViewerSummary?.recentViewers?.length ?? 0) > 0 ? (
-                    <div className="mt-2 flex min-w-0 items-center gap-1.5 border-t pt-2" style={{ borderColor: "var(--its-border)" }}>
-                      <div className="flex shrink-0 -space-x-2">
-                        {profileViewerSummary!.recentViewers.slice(0, 5).map((viewer) => (
-                          <a key={viewer.id} href={`/profile/${viewer.id}`} title={viewer.name ?? "Profile viewer"} className="block h-6 w-6 overflow-hidden rounded-full border-2 sm:h-7 sm:w-7" style={{ borderColor: "var(--its-surface)", backgroundColor: "var(--its-surface-alt)" }}>
-                            {viewer.avatar ? <img src={viewer.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-[8px] font-black" style={{ color: "var(--its-text-primary)" }}>{(viewer.name ?? "?").charAt(0).toUpperCase()}</span>}
-                          </a>
-                        ))}
-                      </div>
-                      <p className="min-w-0 truncate text-[10px] sm:text-xs" style={{ color: "var(--its-text-secondary)" }}>{profileViewerSummary!.recentViewers.map((viewer) => viewer.name ?? "A member").join(", ")}</p>
-                    </div>
-                  ) : <p className="mt-1.5 text-[10px] leading-snug sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Views from other signed-in members will appear here.</p>}
-                </section>
-              )}
-            </div>{/* end avatar row */}
-
-            {/* Actions row — arranged to match the requested mobile profile layout */}
-            <div className="relative mb-4">
+          </div>
+            {/* Relationship and member actions retain their existing authorization. */}
+            <div className="ff-profile-actions relative">
               {isOwnProfile ? (
                 editing ? (
                   <div className="flex gap-2">
@@ -857,6 +965,7 @@ export default function Profile() {
                     </button>
                     <button
                       onClick={() => setEditing(false)}
+                      aria-label="Cancel profile edits"
                       className="its-btn border border-foreground text-foreground px-4 py-2 text-xs font-bold tracking-widest uppercase hover:bg-secondary transition-colors"
                     >
                       <X size={12} />
@@ -872,11 +981,12 @@ export default function Profile() {
                     Edit Profile
                   </button>
                   <button type="button" onClick={() => navigate("/member-card")} className="its-btn border border-border text-foreground px-4 py-2 text-xs font-bold tracking-wide hover:bg-secondary transition-colors flex items-center gap-1.5"><Share2 size={13} />My Member Card</button>
+                  <button type="button" onClick={openBirthdayDialog} className="its-btn border border-border text-foreground px-4 py-2 text-xs font-bold tracking-wide hover:bg-secondary transition-colors flex items-center gap-1.5"><Gift size={13} />{birthDayMonth ? "Edit birthday" : "Add birthday"}</button>
                   </div>
                 )
               ) : (
                 <>
-                  <div className="grid grid-cols-[0.75fr_1fr_0.9fr_40px] gap-2 items-center w-full">
+                  <div className="ff-profile-relationship-actions">
                     <button
                       onClick={() => isFollowing ? setShowUnfollowConfirm(true) : toggleFollowMutation.mutate({ targetUserId: targetId! })}
                       disabled={toggleFollowMutation.isPending}
@@ -887,10 +997,7 @@ export default function Profile() {
                       }`}
                     >
                       {isFollowing ? (
-                        <>
-                          <span className="hidden sm:inline">Following</span>
-                          <span className="sm:hidden">Fol.ing</span>
-                        </>
+                        "Fol.ing"
                       ) : (
                         "Follow"
                       )}
@@ -951,6 +1058,8 @@ export default function Profile() {
                       type="button"
                       onClick={() => setProfileActionMenuOpen((open) => !open)}
                       aria-label="More profile actions"
+                      aria-expanded={profileActionMenuOpen}
+                      aria-controls="profile-actions-menu"
                       className="its-btn h-10 border border-border bg-background text-foreground px-1 transition-colors hover:bg-secondary flex items-center justify-center"
                     >
                       <Menu size={20} strokeWidth={2.5} />
@@ -958,7 +1067,7 @@ export default function Profile() {
                   </div>
 
                   {profileActionMenuOpen && (
-                    <div className="absolute right-0 top-full z-20 mt-2 w-56 border border-border bg-background shadow-xl p-2">
+                    <div id="profile-actions-menu" className="ff-profile-action-menu absolute right-0 top-full z-20 mt-2 w-56 border border-border bg-background shadow-xl p-2">
                       <button
                         onClick={() => {
                           setProfileActionMenuOpen(false);
@@ -1091,153 +1200,55 @@ export default function Profile() {
               )}
 
             </div>
-
-            {/* Name & bio */}
-            {editing ? (
-              <div className="space-y-3">
-                <input
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  placeholder="Your name"
-                  maxLength={100}
-                  className="w-full border-b border-black px-0 py-1 text-lg font-black text-foreground focus:outline-none"
-                />
-                <textarea
-                  value={editBio}
-                  onChange={(e) => setEditBio(e.target.value)}
-                  placeholder="Write a short bio..."
-                  maxLength={500}
-                  rows={3}
-                  className="w-full border-b border-border px-0 py-1 text-sm text-foreground placeholder-gray-400 focus:outline-none resize-none"
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {([
-                    { label: "Where are you from?", value: editHometown, setter: setEditHometown, max: 100 },
-                    { label: "Current location", value: editCurrentLocation, setter: setEditCurrentLocation, max: 100 },
-                    { label: "Current role / job title", value: editCurrentRole, setter: setEditCurrentRole, max: 100 },
-                    { label: "Phone (private — not shown publicly)", value: editPhone, setter: setEditPhone, max: 30 },
-                    { label: "Hobby", value: editHobby, setter: setEditHobby, max: 120 },
-                    { label: "Website or blog URL", value: editWebsite, setter: setEditWebsite, max: 255 },
-                    { label: "YouTube channel URL", value: editYoutube, setter: setEditYoutube, max: 255 },
-                  ] as { label: string; value: string; setter: (v: string) => void; max: number }[]).map(({ label, value, setter, max }) => (
-                    <input
-                      key={label}
-                      value={value}
-                      onChange={(e) => setter(e.target.value)}
-                      placeholder={label}
-                      maxLength={max}
-                      className="w-full border-b border-border px-0 py-1 text-sm text-foreground placeholder-gray-400 focus:outline-none bg-transparent"
-                    />
-                  ))}
-                  <div className="sm:col-span-2 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-3 py-2">
-                    <div><p className="text-xs font-bold text-foreground">Birthday</p><p className="text-[11px] text-muted-foreground">{birthDayMonth || "Day and month only — no year"}</p></div>
-                    <button type="button" onClick={openBirthdayDialog} className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-bold text-[var(--its-red)] hover:bg-muted"><Gift size={12} className="mr-1 inline" />{birthDayMonth ? "Change" : "Add"}</button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <>
-                <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight mb-1 flex items-center gap-2">
-                  {user.name ?? "Anonymous"}
-                  {user.isVerified && <span title="Verified"><BadgeCheck className="w-5 h-5 text-blue-500 flex-shrink-0" /></span>}
-                </h1>
-                {user.bio && <p className="text-base text-muted-foreground leading-relaxed mb-3">{user.bio}</p>}
-                <div className="space-y-0.5 mt-1">
-                  {user.currentRole && <p className="text-base font-semibold text-foreground">{user.currentRole}</p>}
-                  {user.hometown && <p className="text-sm text-muted-foreground">From: {user.hometown}</p>}
-                  {user.currentLocation && <p className="text-sm text-muted-foreground">Lives in: {user.currentLocation}</p>}
-                  {birthDayMonth && <p className="text-sm text-muted-foreground">Birthday: {birthDayMonth}</p>}
-                  {isOwnProfile && <button type="button" onClick={openBirthdayDialog} className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--its-red)] hover:underline"><Gift size={13} />{birthDayMonth ? "Edit birthday" : "Add birthday"}</button>}
-                  {user.hobby && <p className="text-sm text-muted-foreground">Hobby: {user.hobby}</p>}
-                  {user.website && (
-                    <a
-                      href={user.website.startsWith('http') ? user.website : `https://${user.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-[var(--its-red)] hover:underline truncate mt-1"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="2" y1="12" x2="22" y2="12"/>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                      </svg>
-                      <span className="truncate">{user.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-                    </a>
-                  )}
-                  {user.youtubeChannel && <a href={user.youtubeChannel.startsWith('http') ? user.youtubeChannel : `https://${user.youtubeChannel}`} target="_blank" rel="noopener noreferrer" className="text-sm text-[var(--its-red)] hover:underline block">YouTube Channel</a>}
-                </div>
-              </>
-            )}
-
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-2 mt-5">
+            <div className="ff-profile-stats" aria-label="Profile statistics">
               {[
                 { label: "Posts", value: postCount },
                 { label: "Followers", value: followerCount },
-                { label: "Following", value: followingCount },
+                { label: "Fol.ing", value: followingCount },
               ].map((stat) => (
-                <div key={stat.label} className="text-center bg-muted/40 border border-border/60 rounded-md py-2 px-1 shadow-sm">
+                <div key={stat.label} className="ff-profile-stat">
                   <p className="text-2xl font-black leading-none text-foreground">{stat.value}</p>
                   <p className="mt-1 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{stat.label}</p>
                 </div>
               ))}
             </div>
-          </div>
         </div>
 
+        <div className="ff-profile-body">
+          <aside className="ff-profile-sidebar" aria-label="Profile details">
+              {isOwnProfile && (
+                <section className="ff-profile-viewers ff-profile-panel min-w-0 px-4 py-4" aria-label="Profile Viewers">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-sm" style={{ backgroundColor: "var(--its-surface-alt)", color: "var(--its-text-primary)" }}><Eye className="h-3.5 w-3.5" /></span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-black sm:text-sm" style={{ color: "var(--its-text-primary)" }}>Profile viewers</p>
+                        <p className="text-[10px] leading-relaxed sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Last 30 days · only you can see this</p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-base font-black sm:text-lg" style={{ color: "var(--its-text-primary)" }}>{profileViewerSummary?.totalCount ?? 0}</span>
+                  </div>
+                  {(profileViewerSummary?.recentViewers?.length ?? 0) > 0 ? (
+                    <div className="mt-2 flex min-w-0 items-center gap-1.5 border-t pt-2" style={{ borderColor: "var(--its-border)" }}>
+                      <div className="flex shrink-0 -space-x-2">
+                        {profileViewerSummary!.recentViewers.slice(0, 5).map((viewer) => (
+                          <a key={viewer.id} href={`/profile/${viewer.id}`} title={viewer.name ?? "Profile viewer"} aria-label={`View ${viewer.name ?? "member"}'s profile`} className="block h-6 w-6 overflow-hidden rounded-full border-2 sm:h-7 sm:w-7" style={{ borderColor: "var(--its-surface)", backgroundColor: "var(--its-surface-alt)" }}>
+                            {viewer.avatar ? <img src={viewer.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-[8px] font-black" style={{ color: "var(--its-text-primary)" }}>{(viewer.name ?? "?").charAt(0).toUpperCase()}</span>}
+                          </a>
+                        ))}
+                      </div>
+                      <p className="min-w-0 truncate text-[10px] sm:text-xs" style={{ color: "var(--its-text-secondary)" }}>{profileViewerSummary!.recentViewers.map((viewer) => viewer.name ?? "A member").join(", ")}</p>
+                    </div>
+                  ) : <p className="mt-1.5 text-[10px] leading-snug sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Views from other signed-in members will appear here.</p>}
+                </section>
+              )}
 
         {/* Bio card — shown when user has bio, role, location, or website */}
-        {!editing && (user.bio || user.currentRole || user.hometown || user.currentLocation || birthDayMonth || user.hobby || user.website || user.youtubeChannel) && (
-          <div className="bg-card rounded-2xl shadow-sm mb-4 px-4 py-4">
-            {/* Inline bio editing */}
-            {inlineBioEditing && isOwnProfile ? (
-              <div className="mb-3">
-                <textarea
-                  ref={inlineBioRef}
-                  value={inlineBioText}
-                  onChange={(e) => setInlineBioText(e.target.value)}
-                  maxLength={500}
-                  rows={3}
-                  placeholder="Write a short bio…"
-                  className="w-full text-sm text-foreground bg-background border border-border rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--its-red)]/40 leading-relaxed"
-                />
-                <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-xs text-muted-foreground">{inlineBioText.length}/500</span>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={cancelInlineBioEdit}
-                      className="text-xs px-3 py-1 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={saveInlineBio}
-                      disabled={updateProfile.isPending}
-                      className="text-xs px-3 py-1 rounded-lg bg-[var(--its-red)] text-white font-bold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1"
-                    >
-                      {updateProfile.isPending ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
-                      Save
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              user.bio && (
-                <div className="group relative mb-3">
-                  <p className="text-base text-foreground leading-relaxed pr-6">{user.bio}</p>
-                  {isOwnProfile && (
-                    <button
-                      onClick={startInlineBioEdit}
-                      title="Edit bio"
-                      className="absolute top-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 text-muted-foreground hover:text-[var(--its-red)]"
-                    >
-                      <Edit2 size={12} />
-                    </button>
-                  )}
-                </div>
-              )
-            )}
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {!editing && (user.currentRole || user.hometown || user.currentLocation || birthDayMonth || user.hobby || user.website || user.youtubeChannel) && (
+          <div className="ff-profile-panel ff-profile-about bg-card rounded-2xl shadow-sm mb-4 px-4 py-4">
+            <h2 className="ff-profile-section-title">Biodata</h2>
+            <div className="ff-profile-facts">
               {user.currentRole && (
                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
@@ -1296,7 +1307,7 @@ export default function Profile() {
                     Add bio
                   </button>
                 )}
-                <button onClick={() => setEditing(true)} className="text-xs font-bold text-muted-foreground hover:text-[var(--its-red)] transition-colors flex items-center gap-1">
+                <button onClick={startEditing} className="text-xs font-bold text-muted-foreground hover:text-[var(--its-red)] transition-colors flex items-center gap-1">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   Edit details
                 </button>
@@ -1304,47 +1315,13 @@ export default function Profile() {
             )}
           </div>
         )}
-        {/* Own profile with no bio/info: show compact add-bio prompt with inline editing */}
+        {/* With no personal details, the masthead still owns the inline bio editor. */}
         {!editing && isOwnProfile && !user.bio && !user.currentRole && !user.hometown && !user.currentLocation && !birthDayMonth && !user.hobby && !user.website && !user.youtubeChannel && (
-          <div className="bg-card rounded-2xl shadow-sm mb-4 px-4 py-3">
-            {inlineBioEditing ? (
-              <div>
-                <textarea
-                  ref={inlineBioRef}
-                  value={inlineBioText}
-                  onChange={(e) => setInlineBioText(e.target.value)}
-                  maxLength={500}
-                  rows={3}
-                  placeholder="Write a short bio…"
-                  className="w-full text-sm text-foreground bg-background border border-border rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-[var(--its-red)]/40 leading-relaxed"
-                />
-                <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-xs text-muted-foreground">{inlineBioText.length}/500</span>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={cancelInlineBioEdit}
-                      className="text-xs px-3 py-1 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={saveInlineBio}
-                      disabled={updateProfile.isPending}
-                      className="text-xs px-3 py-1 rounded-lg bg-[var(--its-red)] text-white font-bold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1"
-                    >
-                      {updateProfile.isPending ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
-                      Save
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground flex-shrink-0"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span className="text-xs text-muted-foreground flex-1">Tell people about yourself</span>
-                <button onClick={startInlineBioEdit} className="text-xs font-black uppercase tracking-widest text-[var(--its-red)] hover:underline">Add Bio →</button>
-              </div>
-            )}
+          <div className="ff-profile-panel px-4 py-4">
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-muted-foreground flex-1">A few words can start a conversation.</span>
+              <button onClick={startInlineBioEdit} className="text-xs font-bold text-[var(--its-red)] hover:underline">Add bio →</button>
+            </div>
           </div>
         )}
 
@@ -1352,11 +1329,11 @@ export default function Profile() {
         {isOwnProfile && (!user.avatar || !user.bio) && !nudgeDismissed && (
           <div
             className="bg-card rounded-2xl shadow-sm mb-4 px-4 py-3 flex items-start gap-3 border border-[var(--its-red)]/30"
-            style={{ backgroundColor: "rgba(230,51,41,0.04)" }}
+            style={{ backgroundColor: "var(--ff-brand-soft)" }}
           >
             <div
               className="flex-shrink-0 w-8 h-8 flex items-center justify-center"
-              style={{ backgroundColor: "var(--its-red)", color: "#fff" }}
+              style={{ backgroundColor: "var(--ff-card)", color: "var(--ff-brand)", borderRadius: 10 }}
             >
               <span className="text-xs font-black">!</span>
             </div>
@@ -1370,7 +1347,7 @@ export default function Profile() {
                   : "Add a bio to tell people a bit about yourself."}
               </p>
               <button
-                onClick={startEditing}
+                onClick={!user.avatar ? () => avatarRef.current?.click() : startInlineBioEdit}
                 className="text-xs font-bold uppercase tracking-widest text-[var(--its-red)] hover:underline"
               >
                 {!user.avatar ? "Add Photo →" : "Add Bio →"}
@@ -1391,11 +1368,11 @@ export default function Profile() {
         {/* Story Highlights */}
         <HighlightsSection userId={targetId!} isOwnProfile={isOwnProfile} />
         {/* Saved profile and cover choices stay available without crowding the profile. */}
-        <details className="group mb-4 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+        <details className="ff-profile-panel ff-profile-history group mb-4 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-bold text-foreground hover:bg-muted/40">
             <Images size={16} className="text-[var(--its-red)]" />
             <span>Profile &amp; Cover History</span>
-            <span className="ml-auto text-xs font-medium text-muted-foreground">Saved choices</span>
+            <span className="ff-profile-history-hint ml-auto text-xs font-medium text-muted-foreground">Saved choices</span>
             <span className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
           </summary>
           <div className="border-t border-border/70 px-3 pb-3 pt-3 sm:px-4">
@@ -1406,8 +1383,11 @@ export default function Profile() {
         </details>
         {/* Passkey Manager — only for own profile */}
         {isOwnProfile && <PasskeyManager />}
-        {/* Content Tabs */}
-        <ProfileContentTabs userId={targetId!} isOwnProfile={isOwnProfile} user={user} postsData={postsData} postsLoading={postsLoading} refetchPosts={refetchPosts} />
+          </aside>
+          <section className="ff-profile-stream" aria-label="Community activity">
+            <ProfileContentTabs userId={targetId!} isOwnProfile={isOwnProfile} user={user} postsData={postsData} postsLoading={postsLoading} refetchPosts={refetchPosts} />
+          </section>
+        </div>
       </div>
 
       {/* Invite Modal */}
@@ -1504,7 +1484,7 @@ function ProfilePhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProf
             </div>
             <div className="flex gap-3 w-full">
               <button onClick={() => { setCropSrcPP(null); setCropFilePP(null); }} className="flex-1 py-2 border border-border rounded text-sm font-bold hover:bg-muted transition-colors">Cancel</button>
-              <button onClick={applyCropPP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-white rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
+              <button onClick={applyCropPP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-primary-foreground rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
                 {uploading ? <Loader2 size={14} className="animate-spin mx-auto" /> : "Save Photo"}
               </button>
             </div>
@@ -1548,7 +1528,7 @@ function ProfilePhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProf
             <p className="text-xs text-muted-foreground text-center">Drag the image to adjust the crop area</p>
             <div className="flex gap-3 w-full">
               <button onClick={() => { setCropSrcPP(null); setCropFilePP(null); }} className="flex-1 py-2 border border-border rounded text-sm font-bold hover:bg-muted transition-colors">Cancel</button>
-              <button onClick={applyCropPP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-white rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
+              <button onClick={applyCropPP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-primary-foreground rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
                 {uploading ? <Loader2 size={14} className="animate-spin mx-auto" /> : "Save Photo"}
               </button>
             </div>
@@ -1589,8 +1569,8 @@ function ProfilePhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProf
             <div key={photo.id} className="relative group aspect-square rounded-xl overflow-hidden">
               <img src={photo.url} alt="Profile" className="w-full h-full object-cover" loading="lazy" />
               {photo.isActive && (
-                <div className="absolute top-1.5 left-1.5 bg-[var(--its-red)] text-white px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow">
-                  <Star size={9} fill="white" />
+                <div className="absolute top-1.5 left-1.5 bg-[var(--its-red)] text-primary-foreground px-1.5 py-0.5 rounded-full flex items-center gap-0.5 shadow">
+                  <Star size={9} fill="currentColor" />
                   <span className="text-[9px] font-black uppercase tracking-wide">Active</span>
                 </div>
               )}
@@ -1599,7 +1579,8 @@ function ProfilePhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProf
                   {!photo.isActive && (
                     <button
                       onClick={() => setActiveMutation.mutate({ photoId: photo.id })}
-                      className="bg-white text-black p-1.5 rounded-full hover:bg-[var(--its-red)] hover:text-white transition-colors shadow"
+                      className="bg-card text-foreground p-1.5 rounded-full hover:bg-[var(--its-red)] hover:text-primary-foreground transition-colors shadow"
+                      aria-label="Set as profile photo"
                       title="Set as profile photo"
                     >
                       <Star size={12} />
@@ -1607,7 +1588,8 @@ function ProfilePhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProf
                   )}
                   <button
                     onClick={() => setConfirmDeleteId(photo.id)}
-                    className="bg-white text-black p-1.5 rounded-full hover:bg-red-600 hover:text-white transition-colors shadow"
+                    className="bg-card text-foreground p-1.5 rounded-full hover:bg-red-600 hover:text-white transition-colors shadow"
+                    aria-label="Delete photo"
                     title="Delete"
                   >
                     <Trash2 size={12} />
@@ -1713,7 +1695,7 @@ function CoverPhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProfil
             <p className="text-xs text-muted-foreground">Drag up/down to adjust the visible area</p>
             <div className="flex gap-3">
               <button onClick={() => { setCropSrcCP(null); setCropFileCP(null); }} className="flex-1 py-2 border border-border rounded text-sm font-bold hover:bg-muted transition-colors">Cancel</button>
-              <button onClick={applyCropCP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-white rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
+              <button onClick={applyCropCP} disabled={uploading} className="flex-1 py-2 bg-[var(--its-red)] text-primary-foreground rounded text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
                 {uploading ? <Loader2 size={14} className="animate-spin mx-auto" /> : "Save Cover"}
               </button>
             </div>
@@ -1754,8 +1736,8 @@ function CoverPhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProfil
             <div key={photo.id} className="relative group aspect-video">
               <img src={photo.url} alt="Cover" className="w-full h-full object-cover rounded" />
               {photo.isActive && (
-                <div className="absolute top-1 left-1 bg-[var(--its-red)] text-white p-0.5 rounded-full">
-                  <Star size={10} fill="white" />
+                <div className="absolute top-1 left-1 bg-[var(--its-red)] text-primary-foreground p-0.5 rounded-full">
+                  <Star size={10} fill="currentColor" />
                 </div>
               )}
               {isOwnProfile && (
@@ -1763,7 +1745,8 @@ function CoverPhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProfil
                   {!photo.isActive && (
                     <button
                       onClick={() => setActiveMutation.mutate({ photoId: photo.id })}
-                      className="bg-white text-black p-1.5 rounded-full hover:bg-[var(--its-red)] hover:text-white transition-colors"
+                      className="bg-card text-foreground p-1.5 rounded-full hover:bg-[var(--its-red)] hover:text-primary-foreground transition-colors"
+                      aria-label="Set as cover photo"
                       title="Set as cover photo"
                     >
                       <Star size={12} />
@@ -1771,7 +1754,8 @@ function CoverPhotoAlbum({ userId, isOwnProfile }: { userId: number; isOwnProfil
                   )}
                   <button
                     onClick={() => setConfirmDeleteId(photo.id)}
-                    className="bg-white text-black p-1.5 rounded-full hover:bg-red-600 hover:text-white transition-colors"
+                    className="bg-card text-foreground p-1.5 rounded-full hover:bg-red-600 hover:text-white transition-colors"
+                    aria-label="Delete photo"
                     title="Delete"
                   >
                     <Trash2 size={12} />
@@ -1835,7 +1819,7 @@ function PasskeyManager() {
   };
 
   return (
-    <details className="group mb-4 overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+    <details className="ff-profile-panel ff-profile-security group mb-4 overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-xs font-bold text-muted-foreground hover:bg-muted/40">
         <Fingerprint size={15} className="text-muted-foreground" />
         <span>Security &amp; Passkeys</span>
@@ -1887,7 +1871,7 @@ function PasskeyManager() {
             <button
               onClick={handleRegister}
               disabled={registering || !deviceName.trim()}
-              className="px-4 py-2 text-xs font-black uppercase tracking-widest text-white bg-primary hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 text-xs font-black uppercase tracking-widest text-primary-foreground bg-primary hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
             >
               {registering ? <Loader2 size={12} className="animate-spin" /> : <Fingerprint size={12} />}
               {registering ? "Registering…" : "Add Passkey"}
@@ -1950,6 +1934,15 @@ function VideoThumbnail({ video, onPlay }: { video: { id: number; url: string; c
   return (
     <div
       className="relative group aspect-video bg-black overflow-hidden rounded cursor-pointer"
+      role="button"
+      tabIndex={0}
+      aria-label="Play video"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handlePlay();
+        }
+      }}
       onClick={handlePlay}
     >
       <video
@@ -1963,8 +1956,8 @@ function VideoThumbnail({ video, onPlay }: { video: { id: number; url: string; c
         }}
       />
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="bg-black/60 rounded-full p-3 group-hover:bg-[var(--its-red)] transition-colors">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+        <div className="bg-black/60 text-white rounded-full p-3 group-hover:bg-[var(--its-red)] group-hover:text-primary-foreground transition-colors">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </div>
       </div>
       {/* Bottom row: views left, duration right */}
@@ -2045,12 +2038,18 @@ function ProfileContentTabs({
   };
 
   return (
-    <div className="mt-6">
-      {/* Tab bar */}
-      <div className="flex border-b border-border mb-4">
+    <div className="ff-profile-content">
+      <div className="ff-profile-content-heading">
+        <div><p className="ff-profile-eyebrow">The community, through your eyes</p><h2>{isOwnProfile ? "Your corner" : "Community activity"}</h2></div>
+        <MessageCircle size={22} aria-hidden="true" />
+      </div>
+      {/* Tab navigation keeps native button keyboard behavior. */}
+      <nav className="ff-profile-tabs" aria-label="Profile content">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 text-xs font-black uppercase tracking-widest transition-colors ${
               activeTab === tab.id
@@ -2061,7 +2060,7 @@ function ProfileContentTabs({
             {tab.label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Posts tab */}
       {activeTab === "posts" && (
@@ -2120,7 +2119,7 @@ function ProfileContentTabs({
                   onClick={() => setPhotoSort(s)}
                   className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-full border transition-colors ${
                     photoSort === s
-                      ? "bg-[var(--its-red)] text-white border-[var(--its-red)]"
+                      ? "bg-[var(--its-red)] text-primary-foreground border-[var(--its-red)]"
                       : "border-border text-muted-foreground hover:border-[var(--its-red)] hover:text-[var(--its-red)]"
                   }`}
                 >
@@ -2158,7 +2157,7 @@ function ProfileContentTabs({
                         setIsDownloading(false);
                       }
                     }}
-                    className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-full bg-[var(--its-red)] text-white border border-[var(--its-red)] flex items-center gap-1 disabled:opacity-60"
+                    className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-full bg-[var(--its-red)] text-primary-foreground border border-[var(--its-red)] flex items-center gap-1 disabled:opacity-60"
                   >
                     {isDownloading ? "Zipping..." : `Download ${selectedPhotos.size}`}
                   </button>
@@ -2210,6 +2209,16 @@ function ProfileContentTabs({
                   return (
                 <div
                   key={`${photo.id}-${photo.url}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={bulkSelect ? `${isSelected ? "Deselect" : "Select"} photo ${idx + 1}` : `View photo ${idx + 1}`}
+                  aria-pressed={bulkSelect ? isSelected : undefined}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      event.currentTarget.click();
+                    }
+                  }}
                   className={`relative group aspect-square bg-muted overflow-hidden cursor-pointer ${isSelected ? "ring-2 ring-[var(--its-red)] ring-offset-1" : ""} ${
                     idx === 0 && (photoSort === "most_liked" || photoSort === "most_commented") && ((photo.likeCount ?? 0) > 0 || (photo.commentCount ?? 0) > 0)
                       ? "ring-2 ring-yellow-400 ring-offset-1"
@@ -2264,9 +2273,9 @@ function ProfileContentTabs({
                   {/* Bulk select checkbox */}
                   {bulkSelect && (
                     <div className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      isSelected ? "bg-[var(--its-red)] border-[var(--its-red)]" : "bg-black/40 border-white"
+                      isSelected ? "bg-[var(--its-red)] border-[var(--its-red)] text-primary-foreground" : "bg-black/40 border-white text-white"
                     }`}>
-                      {isSelected && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
+                      {isSelected && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
                     </div>
                   )}
                 </div>
@@ -2298,7 +2307,7 @@ function ProfileContentTabs({
                   onClick={() => setVideoSort(s)}
                   className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-full border transition-colors ${
                     videoSort === s
-                      ? "bg-[var(--its-red)] text-white border-[var(--its-red)]"
+                      ? "bg-[var(--its-red)] text-primary-foreground border-[var(--its-red)]"
                       : "border-border text-muted-foreground hover:border-[var(--its-red)] hover:text-[var(--its-red)]"
                   }`}
                 >
@@ -2513,7 +2522,7 @@ function HighlightViewer({
               Delete highlight
             </button>
           )}
-          <button className="block mx-auto mt-4 text-white/60 hover:text-white" onClick={onClose}>
+          <button aria-label="Close highlight" className="block mx-auto mt-4 text-white/60 hover:text-white" onClick={onClose}>
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -2543,6 +2552,7 @@ function HighlightViewer({
           {isOwn && item && (
             <button
               className="text-white/60 hover:text-red-400 transition-colors"
+              aria-label="Remove from highlight"
               title="Remove from highlight"
               onClick={() => {
                 removeItem.mutate({ itemId: item.id, highlightId: highlight.id });
@@ -2555,13 +2565,14 @@ function HighlightViewer({
           {isOwn && (
             <button
               className="text-white/60 hover:text-red-400 transition-colors"
+              aria-label="Delete highlight"
               title="Delete highlight"
               onClick={() => deleteHighlight.mutate({ highlightId: highlight.id })}
             >
               <X className="w-4 h-4 text-red-400" />
             </button>
           )}
-          <button className="text-white/80 hover:text-white" onClick={onClose}>
+          <button aria-label="Close highlight" className="text-white/80 hover:text-white" onClick={onClose}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -2583,8 +2594,8 @@ function HighlightViewer({
             </div>
           )}
           {/* Tap zones */}
-          <button className="absolute left-0 top-0 bottom-0 w-1/2" onClick={() => setIndex(i => Math.max(0, i - 1))} />
-          <button className="absolute right-0 top-0 bottom-0 w-1/2" onClick={() => {
+          <button aria-label="Previous highlight item" className="absolute left-0 top-0 bottom-0 w-1/2" onClick={() => setIndex(i => Math.max(0, i - 1))} />
+          <button aria-label="Next highlight item" className="absolute right-0 top-0 bottom-0 w-1/2" onClick={() => {
             if (index + 1 >= typedItems.length) onClose();
             else setIndex(i => i + 1);
           }} />

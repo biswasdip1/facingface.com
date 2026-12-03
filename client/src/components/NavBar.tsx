@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useMobileNavigation } from "@/contexts/MobileNavigationContext";
 import { isFreeNativeEdition } from "@/_core/nativeIntegration";
 import "./header-navigation.css";
+import "./community-navigation.css";
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string; bg: string; fg: string; ring: string; title: string }[] = [
   { mode: "white",     label: "W",  bg: "#ffffff", fg: "#111111", ring: "#cccccc", title: "White" },
@@ -62,7 +63,10 @@ export default function NavBar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [homeExpanded, setHomeExpanded] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const mobileDropdownRef = useRef<HTMLDivElement>(null);
+  const desktopDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const desktopMenuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setNavigationPinned(dropdownOpen || mobileSearchOpen);
     return () => setNavigationPinned(false);
@@ -152,19 +156,43 @@ export default function NavBar() {
     // the button's own onClick handler — prevents the dropdown from being
     // destroyed before Sign Out / any menu item click can execute.
     function handleClickOutside(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+      // Theme changes can replace menu children during the React click handler.
+      // The event path still contains the stable wrapper when target is detached.
+      const eventPath = e.composedPath();
+      const isWithin = (element: HTMLDivElement | null) => !!element &&
+        (element.contains(e.target as Node) || eventPath.includes(element));
+      if (searchRef.current && !isWithin(searchRef.current)) {
         setSearchOpen(false);
       }
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (!isWithin(mobileDropdownRef.current) && !isWithin(desktopDropdownRef.current)) {
         setDropdownOpen(false);
       }
-      if (mobileSearchRef.current && !mobileSearchRef.current.contains(e.target as Node)) {
+      if (mobileSearchRef.current && !isWithin(mobileSearchRef.current)) {
         setMobileSearchOpen(false);
       }
     }
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (dropdownOpen) {
+        const trigger = window.innerWidth < 640 ? mobileMenuButtonRef.current : desktopMenuButtonRef.current;
+        trigger?.focus();
+      } else if (mobileSearchOpen) {
+        mobileDropdownRef.current?.querySelector<HTMLButtonElement>("[data-mobile-search-trigger]")?.focus();
+      }
+      setDropdownOpen(false);
+      setSearchOpen(false);
+      setMobileSearchOpen(false);
+      setHomeExpanded(false);
+      setMoreExpanded(false);
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [dropdownOpen, mobileSearchOpen]);
 
   // Open mobile search and auto-focus
   const openMobileSearch = (e?: React.MouseEvent) => {
@@ -194,9 +222,11 @@ export default function NavBar() {
   ];
 
   // Shared dropdown content (used by both mobile profile tap and desktop gear)
-  const DropdownMenu = ({ alignLeft, showSignOut = true }: { alignLeft?: boolean; showSignOut?: boolean }) => (
+  const DropdownMenu = ({ id, alignLeft, showSignOut = true }: { id: string; alignLeft?: boolean; showSignOut?: boolean }) => (
     <div
-      className="absolute top-full mt-1 border shadow-lg z-50 min-w-[240px]"
+      id={id}
+      aria-label="Account and community navigation"
+      className="ff-account-menu absolute top-full mt-1 border shadow-lg z-50 min-w-[240px]"
       style={{
         ...(alignLeft ? { left: 0 } : { right: 0 }),
         maxWidth: "calc(100vw - 16px)",
@@ -206,6 +236,10 @@ export default function NavBar() {
         borderColor: "var(--its-border)",
       }}
     >
+      {user && <div className="ff-account-menu-identity">
+        <DesktopAvatar user={user} isActive={false} />
+        <div className="min-w-0"><strong>{user.name || "Your account"}</strong><span>Your FacingFace community</span></div>
+      </div>}
       {/* Mobile keeps Sign Out in the account flyout; desktop shows it in the header. */}
       {showSignOut && <button
         onClick={() => { void logout(); setDropdownOpen(false); }}
@@ -242,9 +276,10 @@ export default function NavBar() {
 
       {/* Routes moved out of the crowded header remain one click away. */}
       <div className="ff-header-overflow-links border-b" aria-label="More navigation" style={{ borderColor: "var(--its-border)" }}>
-        {navItems.filter(({ label }) => !["Home", "Profile", "Messages"].includes(label)).map(({ href, label, icon: Icon }) => (
-          <a key={label} href={href} data-header-route={href} className="ff-header-overflow-link flex items-center gap-3 px-4 py-2.5 text-xs font-semibold no-underline hover:bg-muted" style={{ color: "var(--its-text-primary)" }} onClick={() => setDropdownOpen(false)}>
+        {navItems.filter(({ label }) => !["Home", "Messages"].includes(label)).map(({ href, label, icon: Icon }) => (
+          <a key={label} href={href} data-header-route={href} aria-current={(href === "/" ? location === "/" : location.startsWith(href)) ? "page" : undefined} className="ff-header-overflow-link flex items-center gap-3 px-4 py-2.5 text-xs font-semibold no-underline hover:bg-muted" style={{ color: "var(--its-text-primary)" }} onClick={() => setDropdownOpen(false)}>
             <Icon size={14} style={{ color: "var(--its-text-muted)", flexShrink: 0 }} />{label}
+            {((label === "Friends" && friendPendingCount > 0) || (label === "Calls" && missedCallCount > 0) || (label === "Notifications" && unreadCount > 0)) && <span className="ff-overflow-badge">{Math.min(label === "Friends" ? friendPendingCount : label === "Calls" ? missedCallCount : unreadCount, 99)}{(label === "Friends" ? friendPendingCount : label === "Calls" ? missedCallCount : unreadCount) > 99 ? "+" : ""}</span>}
           </a>
         ))}
       </div>
@@ -317,6 +352,7 @@ export default function NavBar() {
               onClick={() => setThemeMode(mode)}
               title={`${title} theme`}
               aria-label={`${title} theme`}
+              aria-pressed={themeMode === mode}
               className="w-8 h-8 text-[10px] font-black tracking-tight flex items-center justify-center transition-all"
               style={{
                 backgroundColor: bg,
@@ -524,7 +560,7 @@ export default function NavBar() {
       data-testid="mobile-top-navigation"
       data-scroll-hidden={hidden ? "true" : "false"}
       inert={hidden}
-      className="ff-scroll-navigation ff-mobile-top-navigation fixed top-0 left-0 right-0 z-50 border-b"
+      className={`ff-scroll-navigation ff-mobile-top-navigation fixed top-0 left-0 right-0 z-50 border-b${user ? " ff-community-header" : ""}`}
       style={{
         backgroundColor: "var(--its-nav-bg)",
         borderColor: "var(--its-nav-border)",
@@ -548,7 +584,7 @@ export default function NavBar() {
       {mobileSearchOpen && (
         <div
           ref={mobileSearchRef}
-          className="sm:hidden absolute top-0 left-0 right-0 z-50 h-16 flex items-center gap-2 px-3"
+          className="ff-mobile-search-overlay sm:hidden absolute top-0 left-0 right-0 z-50 h-16 flex items-center gap-2 px-3"
           style={{
             backgroundColor: "var(--its-nav-bg)",
             borderBottom: "1px solid var(--its-nav-border)",
@@ -556,7 +592,7 @@ export default function NavBar() {
           }}
         >
           <div
-            className="flex items-center gap-2 px-3 py-2 border flex-1"
+            className="ff-search-field flex items-center gap-2 px-3 py-2 border flex-1"
             style={{ borderColor: "var(--its-border)", backgroundColor: "var(--its-surface)" }}
           >
             <Search size={13} style={{ color: "var(--its-text-muted)", flexShrink: 0 }} />
@@ -564,6 +600,7 @@ export default function NavBar() {
               ref={mobileSearchInputRef}
               type="text"
               placeholder="Search people..."
+              aria-label="Search people"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -591,7 +628,7 @@ export default function NavBar() {
           {/* Mobile search results dropdown */}
           {searchQuery.trim().length >= 2 && searchResults && searchResults.length > 0 && (
             <div
-              className="absolute top-full left-0 right-0 border shadow-lg"
+              className="ff-search-results absolute top-full left-0 right-0 border shadow-lg"
               style={{ backgroundColor: "var(--its-surface)", borderColor: "var(--its-border)", maxHeight: 280, overflowY: "auto" }}
             >
               {searchResults.map((u) => (
@@ -620,7 +657,7 @@ export default function NavBar() {
           )}
           {searchQuery.trim().length >= 2 && (!searchResults || searchResults.length === 0) && (
             <div
-              className="absolute top-full left-0 right-0 border shadow-lg px-4 py-3"
+              className="ff-search-results absolute top-full left-0 right-0 border shadow-lg px-4 py-3"
               style={{ backgroundColor: "var(--its-surface)", borderColor: "var(--its-border)" }}
             >
               <p className="text-xs" style={{ color: "var(--its-text-muted)" }}>No users found for "{searchQuery}"</p>
@@ -639,7 +676,7 @@ export default function NavBar() {
         <Link
           href="/"
           className="ff-mobile-brand sm:hidden flex-1 min-w-0 flex items-center justify-start gap-1.5 no-underline"
-          style={{ pointerEvents: dropdownOpen ? "none" : "auto", opacity: dropdownOpen ? 0 : 1 }}
+          aria-label="FacingFace home"
         >
           <BrandMark size={24} decorative />
           <span
@@ -655,21 +692,22 @@ export default function NavBar() {
 
         {/* Mobile Right: Search + Notifications + Settings */}
         <div
-          ref={dropdownRef}
+          ref={mobileDropdownRef}
           className="ff-mobile-header-tools sm:hidden flex items-center gap-0.5 flex-shrink-0 relative"
           style={{ marginLeft: 4 }}
         >
           {/* Search — active when mobile search overlay is open */}
           <button
+            data-mobile-search-trigger
             onClick={(e) => openMobileSearch(e)}
-            className="w-10 h-10 flex items-center justify-center rounded-full transition-colors"
+            className="ff-header-tool w-10 h-10 flex items-center justify-center rounded-full transition-colors"
             style={{
               color: mobileSearchOpen ? "var(--its-red)" : "var(--its-text-muted)",
               backgroundColor: mobileSearchOpen ? "rgba(230,51,41,0.1)" : "transparent",
               position: "relative",
-              zIndex: 60, // ensure above the dropdown overlay
             }}
-            aria-label="Search"
+            aria-label="Search people"
+            aria-expanded={mobileSearchOpen}
           >
             <Search size={24} strokeWidth={mobileSearchOpen ? 2.4 : 1.8} />
           </button>
@@ -677,12 +715,13 @@ export default function NavBar() {
           {/* Notifications — active when on /notifications, red dot when unread */}
           <Link
             href="/notifications"
-            className="relative w-10 h-10 flex items-center justify-center rounded-full transition-colors no-underline"
+            className="ff-header-tool relative w-10 h-10 flex items-center justify-center rounded-full transition-colors no-underline"
             style={{
               color: isActive("/notifications") ? "var(--its-red)" : "var(--its-text-muted)",
               backgroundColor: isActive("/notifications") ? "rgba(230,51,41,0.1)" : "transparent",
             }}
-            aria-label="Notifications"
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            aria-current={isActive("/notifications") ? "page" : undefined}
           >
             <Bell size={24} strokeWidth={isActive("/notifications") ? 2.4 : 1.8} />
             {/* Red dot — small solid circle when there are unread notifications */}
@@ -701,7 +740,7 @@ export default function NavBar() {
           {user && (
             <Link
               href="/messages"
-              className="relative w-10 h-10 flex items-center justify-center rounded-full transition-colors no-underline"
+              className="ff-mobile-message-shortcut relative w-10 h-10 flex items-center justify-center rounded-full transition-colors no-underline"
               style={{
                 color: isActive("/messages") ? "var(--its-red)" : "var(--its-text-muted)",
                 backgroundColor: isActive("/messages") ? "rgba(230,51,41,0.1)" : "transparent",
@@ -722,18 +761,21 @@ export default function NavBar() {
           {/* Settings gear — opens dropdown, right-aligned */}
           {user && (
             <button
+              ref={mobileMenuButtonRef}
               onClick={(e) => { e.stopPropagation(); setDropdownOpen((v) => !v); }}
-              className="w-10 h-10 flex items-center justify-center rounded-full transition-colors"
+              className="ff-header-tool w-10 h-10 flex items-center justify-center rounded-full transition-colors"
               style={{
                 color: dropdownOpen ? "var(--its-red)" : "var(--its-text-muted)",
                 backgroundColor: dropdownOpen ? "rgba(230,51,41,0.1)" : "transparent",
               }}
-              aria-label="More"
+              aria-label="Account, settings and more navigation"
+              aria-expanded={dropdownOpen}
+              aria-controls="ff-mobile-account-menu"
             >
               <Settings size={24} strokeWidth={dropdownOpen ? 2.4 : 1.8} />
             </button>
           )}
-          {dropdownOpen && <DropdownMenu />}
+          {dropdownOpen && <DropdownMenu id="ff-mobile-account-menu" />}
         </div>
 
         {/* ══════════════════════════════════════════════
@@ -741,7 +783,7 @@ export default function NavBar() {
         ══════════════════════════════════════════════ */}
 
         {/* Desktop Left: Logo */}
-        <Link href="/" className="hidden sm:flex items-center gap-2 no-underline flex-shrink-0">
+        <Link href="/" aria-label="FacingFace home" className="ff-desktop-brand hidden sm:flex items-center gap-2 no-underline flex-shrink-0">
           <BrandMark size={30} decorative />
           <span
             className="ff-desktop-brand-wordmark font-black text-sm xl:text-base select-none whitespace-nowrap"
@@ -757,13 +799,14 @@ export default function NavBar() {
         {/* Desktop Search bar */}
         <div ref={searchRef} className="ff-desktop-search relative hidden xl:flex items-center flex-1 max-w-sm 2xl:max-w-md">
           <div
-            className="flex items-center gap-2 px-3 py-1.5 border w-full"
+            className="ff-search-field flex items-center gap-2 px-3 py-1.5 border w-full"
             style={{ borderColor: "var(--its-border)", backgroundColor: "var(--its-surface)" }}
           >
             <Search size={13} style={{ color: "var(--its-text-muted)", flexShrink: 0 }} />
             <input
               type="text"
               placeholder="Search people..."
+              aria-label="Search people"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true); }}
               onFocus={() => setSearchOpen(true)}
@@ -784,7 +827,7 @@ export default function NavBar() {
           </div>
           {searchOpen && searchQuery.trim().length >= 2 && (
             <div
-              className="absolute top-full left-0 right-0 mt-1 border shadow-lg z-50"
+              className="ff-search-results absolute top-full left-0 right-0 mt-1 border shadow-lg z-50"
               style={{ backgroundColor: "var(--its-surface)", borderColor: "var(--its-border)", maxHeight: 320, overflowY: "auto" }}
             >
               {!searchResults || searchResults.length === 0 ? (
@@ -819,7 +862,7 @@ export default function NavBar() {
           )}
         </div>
 
-        <Link href="/search" className="hidden sm:flex xl:hidden w-9 h-9 items-center justify-center flex-shrink-0 rounded-full no-underline" aria-label="Search people" style={{ color: "var(--its-text-muted)" }}>
+        <Link href="/search" className="ff-desktop-search-shortcut hidden sm:flex xl:hidden w-9 h-9 items-center justify-center flex-shrink-0 rounded-full no-underline" aria-label="Search people" style={{ color: "var(--its-text-muted)" }}>
           <Search size={20} />
         </Link>
 
@@ -848,8 +891,9 @@ export default function NavBar() {
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }
                   }}
-                  className="relative flex flex-col items-center justify-center px-2 sm:px-3 xl:px-3.5 h-16 text-[9px] xl:text-[10px] font-bold tracking-widest uppercase transition-colors no-underline"
+                  className="ff-primary-link relative flex flex-col items-center justify-center px-2 sm:px-3 xl:px-3.5 h-16 text-[9px] xl:text-[10px] font-bold tracking-widest uppercase transition-colors no-underline"
                   aria-label={label === "Messages" && unreadMsgCount > 0 ? `Messages, ${unreadMsgCount > 9 ? "9 or more" : unreadMsgCount} unread` : label}
+                  aria-current={isActive ? "page" : undefined}
                   style={{
                     color: isSuperAdminItem ? "#b45309" : isActive ? "var(--its-text-primary)" : "var(--its-text-muted)",
                     borderBottom: isActive ? `2px solid ${isSuperAdminItem ? "#d97706" : "var(--its-text-primary)"}` : "2px solid transparent",
@@ -900,7 +944,11 @@ export default function NavBar() {
         </nav>
 
         {/* Desktop Right: account controls stay visible together at the far right. */}
-        <div className="hidden sm:flex items-center gap-1.5 flex-shrink-0 pl-2" aria-label="Account controls">
+        <div className="ff-desktop-account-tools hidden sm:flex items-center gap-1.5 flex-shrink-0 pl-2" aria-label="Account controls">
+          {user && <Link href="/notifications" className="ff-desktop-notifications ff-header-tool relative w-9 h-9 items-center justify-center rounded-full no-underline" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"} aria-current={isActive("/notifications") ? "page" : undefined}>
+            <Bell size={19} strokeWidth={1.8} />
+            {unreadCount > 0 && <span className="ff-notification-dot" aria-hidden="true" />}
+          </Link>}
           {canAccessAdmin && (
             <Link
               href="/admin"
@@ -915,24 +963,26 @@ export default function NavBar() {
           )}
           {user && (
             <>
-              <div ref={dropdownRef} className="relative">
+              <div ref={desktopDropdownRef} className="relative">
                 <button
+                  ref={desktopMenuButtonRef}
                   onClick={(e) => { e.stopPropagation(); setDropdownOpen((v) => !v); }}
-                  title="Settings"
-                  aria-label="Open settings menu"
+                  title="Account and settings"
+                  aria-label="Account, settings and more navigation"
                   aria-expanded={dropdownOpen}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border transition-colors"
+                  aria-controls="ff-desktop-account-menu"
+                  className="ff-account-trigger ff-header-tool w-9 h-9 flex items-center justify-center rounded-full border transition-colors"
                   style={{ borderColor: "var(--its-border)", color: "var(--its-text-muted)", backgroundColor: "transparent" }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--its-border)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                 >
                   <Settings size={18} strokeWidth={1.8} />
                 </button>
-                {dropdownOpen && <DropdownMenu showSignOut={false} />}
+                {dropdownOpen && <DropdownMenu id="ff-desktop-account-menu" showSignOut={false} />}
               </div>
               <button
                 onClick={() => { void logout(); }}
-                className="h-9 inline-flex items-center gap-1.5 px-2.5 rounded text-xs font-bold transition-colors"
+                className="ff-signout-button h-9 inline-flex items-center gap-1.5 px-2.5 rounded text-xs font-bold transition-colors"
                 style={{ backgroundColor: "var(--its-red)", color: "#fff" }}
                 title="Sign out"
                 aria-label="Sign out"

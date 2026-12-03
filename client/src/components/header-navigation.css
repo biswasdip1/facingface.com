@@ -1,4 +1,5 @@
-/* Keep entire navigation items visible; never crop the next label behind gear/sign-out. */
+/* Visitor navigation keeps its established layout. Community overrides below
+   are deliberately gated by the authenticated header class. */
 .ff-desktop-primary {
   flex: 1 1 auto;
   min-width: max-content;
@@ -14,6 +15,9 @@
   display: none;
 }
 .ff-header-overflow-links {
+  display: none;
+}
+.ff-desktop-notifications {
   display: none;
 }
 @media (min-width: 640px) {
@@ -61,5 +65,186 @@
   .ff-header-overflow-link[data-header-route="/friends"],
   .ff-header-overflow-link[data-header-route="/saved"] {
     display: flex;
+  }
+}
+
+/* A single 64px community bar, with horizontal navigation rather than a
+   second row of tabs. All non-primary routes remain in the account flyout. */
+.ff-community-header {
+  height: 64px;
+}
+.ff-community-header > .container {
+  height: 64px;
+  gap: 12px;
+  padding-inline: 20px;
+}
+.ff-community-header .ff-desktop-brand-wordmark {
+  display: block;
+}
+.ff-community-header .ff-desktop-primary {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 3px;
+}
+.ff-community-header .ff-header-primary-item {
+  display: none;
+}
+.ff-community-header .ff-header-primary-item[data-header-route="/"],
+.ff-community-header .ff-header-primary-item[data-header-route="/friends"],
+.ff-community-header .ff-header-primary-item[data-header-route="/messages"] {
+  display: block;
+}
+.ff-community-header .ff-primary-link {
+  height: 40px;
+  flex-direction: row;
+  gap: 7px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  border-bottom: 0 !important;
+  cursor: pointer !important;
+}
+.ff-community-header .ff-primary-link > span:last-child {
+  margin-top: 0;
+}
+.ff-community-header .ff-desktop-search {
+  min-width: 0;
+  flex: 0 1 210px;
+  max-width: 240px;
+}
+.ff-community-header .ff-header-overflow-links {
+  display: block;
+  padding-block: 6px;
+}
+.ff-community-header .ff-header-overflow-link {
+  display: flex;
+}
+.ff-community-header .ff-desktop-account-tools {
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--ff-border, var(--its-border));
+}
+@media (min-width: 640px) {
+  .ff-community-header .ff-desktop-notifications {
+    display: flex;
+  }
+}
+@media (min-width: 1024px) {
+  .ff-community-header .ff-desktop-search {
+    display: flex;
+  }
+  .ff-community-header .ff-desktop-search-shortcut {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .ff-community-header .ff-header-primary-item[data-header-route="/groups"],
+  .ff-community-header .ff-header-primary-item[data-header-route="/reels"] {
+    display: block;
+  }
+  .ff-community-header > .container {
+    padding-inline: 28px;
+    gap: 18px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ff-community-header > .container {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .ff-community-header .ff-primary-link {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .ff-community-header .ff-desktop-account-tools {
+    gap: 4px;
+    padding-left: 6px;
+  }
+  .ff-community-header .ff-desktop-account-tools > a[href="/admin"] {
+    width: 32px;
+    padding-inline: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+  .ff-community-header .ff-signout-button {
+    width: 32px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .ff-community-header .ff-signout-button > span {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .ff-community-header > .container {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .ff-community-header .ff-header-primary-item[data-header-route="/friends"] {
+    display: none;
+  }
+  .ff-community-header .ff-desktop-brand-wordmark {
+    font-size: 16px;
+  }
+  .ff-community-header .ff-desktop-brand > img {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .ff-community-header .ff-desktop-brand-wordmark > span {
+    font-size: 10px !important;
+  }
+  .ff-community-header .ff-desktop-primary {
+    gap: 0;
+  }
+  .ff-community-header .ff-primary-link {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .ff-community-header .ff-desktop-account-tools .ff-header-tool,
+  .ff-community-header .ff-desktop-search-shortcut {
+    width: 32px;
+    height: 36px;
+  }
+}
+@media (max-width: 639px) {
+  .ff-community-header > .container {
+    gap: 0;
+    padding-inline: 12px;
+  }
+  .ff-community-header .ff-mobile-brand {
+    gap: 8px;
+  }
+  .ff-community-header .ff-mobile-header-tools {
+    gap: 0;
+  }
+  .ff-community-header .ff-mobile-header-tools > .ff-header-tool {
+    width: 38px;
+    height: 40px;
+  }
+  /* The live Messages badge is retained in the dock, not duplicated above it. */
+  .ff-community-header .ff-mobile-message-shortcut {
+    display: none;
+  }
+  .ff-community-header .ff-mobile-search-overlay {
+    gap: 8px;
+  }
+  .ff-community-header .ff-mobile-search-overlay input {
+    width: 0;
+    min-width: 0;
+  }
+}
+@media (max-width: 359px) {
+  .ff-community-header .ff-mobile-header-tools > .ff-header-tool {
+    width: 34px;
+  }
+  .ff-community-header .ff-mobile-brand > span {
+    font-size: 15px;
+  }
+  .ff-community-header .ff-mobile-brand > span > span {
+    font-size: 10px !important;
   }
 }

@@ -932,8 +932,9 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
 
   return (
     <>
-      {/* ── LinkedIn-style collapsed trigger card ── */}
-      <div className="bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3">
+      {/* Community invitation; every creation tool keeps its existing handler. */}
+      <div className="ff-community-composer bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3">
+        <p className="ff-composer-eyebrow">{pageHandle ? "Your page" : groupHandle ? "Your group" : "A little from your world"}</p>
         {/* Avatar + rounded input row */}
         <div className="flex items-center gap-3 mb-3">
           <a
@@ -946,19 +947,21 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
           <button
             type="button"
             onClick={() => openModal()}
-            className="flex-1 text-left px-4 py-2.5 rounded-full border border-border bg-background hover:bg-muted transition-colors text-sm text-muted-foreground font-medium cursor-text flex items-center justify-between gap-2"
+            className="ff-composer-invitation flex-1 text-left px-4 py-2.5 rounded-full border border-border bg-background hover:bg-muted transition-colors text-sm text-muted-foreground font-medium cursor-text flex items-center justify-between gap-2"
+            aria-label={hasSavedDraft ? "Continue your saved post draft" : "Create a post"}
           >
-            <span>{pageHandle ? `Post to ${pageName ?? pageHandle}…` : groupHandle ? `Post to ${groupName ?? groupHandle}…` : `Start a post, ${user?.name?.split(" ")[0] ?? "share something"}…`}</span>
+            <span>{pageHandle ? `Post to ${pageName ?? pageHandle}…` : groupHandle ? `Post to ${groupName ?? groupHandle}…` : `What would you like to share, ${user?.name?.split(" ")[0] ?? "friend"}?`}</span>
             {hasSavedDraft && (
               <span className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-[var(--its-red)] border border-[var(--its-red)] px-1.5 py-0.5 rounded-full leading-none">
                 Draft
               </span>
             )}
+            <Plus size={18} aria-hidden="true" />
           </button>
         </div>
 
         {/* Quick-action chips */}
-        <div className="flex items-center gap-1 flex-wrap">
+        <div className="ff-composer-quick-actions flex items-center gap-1 flex-wrap">
           {quickActions.map(({ icon, label, onClick }) => (
             <button
               key={label}

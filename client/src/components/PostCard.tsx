@@ -688,10 +688,10 @@ function useReactionMutationUpdates(postId: number) {
   };
 }
 
-// ─── PostReactButton (Facebook-style reaction picker) ─────────────────────────
+// ─── Community reactions: direct toggle plus an explicit, accessible chooser ──
 
 const REACTION_DEFS: { type: string; emoji: string; label: string; color: string }[] = [
-  { type: "like",  emoji: "👍", label: "Like",  color: "#1877f2" },
+  { type: "like",  emoji: "👍", label: "Like",  color: "var(--its-red)" },
   { type: "love",  emoji: "❤️", label: "Love",  color: "#f33e58" },
   { type: "haha",  emoji: "😂", label: "Haha",  color: "#f7b125" },
   { type: "wow",   emoji: "😮", label: "Wow",   color: "#f7b125" },
@@ -737,6 +737,11 @@ function PostReactButton({ postId, initialCount = 0 }: { postId: number; initial
     return () => document.removeEventListener("mousedown", handler);
   }, [showPicker]);
 
+  useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    if (longPressTimer.current) clearTimeout(longPressTimer.current);
+  }, []);
+
   const handleReact = (type: string) => {
     if (!user) return;
     const newReaction = myReaction === type ? null : type as "like" | "love" | "haha" | "wow" | "sad" | "angry" | "seen";
@@ -747,7 +752,7 @@ function PostReactButton({ postId, initialCount = 0 }: { postId: number; initial
   const currentDef = REACTION_DEFS.find((r) => r.type === myReaction);
 
   return (
-    <div className="relative">
+    <div ref={pickerRef} className="relative inline-flex items-center" onKeyDown={(event) => { if (event.key === "Escape") setShowPicker(false); }}>
       {/* Main button */}
       <button
         onClick={() => {
@@ -780,7 +785,7 @@ function PostReactButton({ postId, initialCount = 0 }: { postId: number; initial
         onTouchMove={() => {
           if (longPressTimer.current) clearTimeout(longPressTimer.current);
         }}
-        className={`flex items-center gap-1.5 justify-center py-1.5 text-xs font-bold tracking-widest uppercase transition-colors ${
+        className={`ff-post-reaction-main flex items-center gap-1.5 justify-center py-1.5 text-xs font-bold tracking-widest uppercase transition-colors ${
           myReaction ? "" : "text-muted-foreground hover:text-[var(--its-red)]"
         }`}
         style={myReaction ? { color: currentDef?.color } : {}}
@@ -790,12 +795,15 @@ function PostReactButton({ postId, initialCount = 0 }: { postId: number; initial
         <span className="text-sm leading-none"><ReactionIcon type={currentDef?.type ?? "like"} emoji={currentDef?.emoji ?? "👍"} size="sm" /></span>
         <span>{currentDef ? (currentDef.label === "Seen, no comment" ? "Seen" : currentDef.label) : "Like"}</span>
       </button>
+      <button type="button" className="ff-reaction-options" onClick={() => setShowPicker((open) => !open)} disabled={!user} aria-label="Choose a reaction" aria-expanded={showPicker} aria-controls={`post-reactions-${postId}`} title="Choose a reaction"><ChevronDown size={12} aria-hidden="true" /></button>
 
       {/* Reaction picker popup */}
       {showPicker && (
         <div
-          ref={pickerRef}
-          className="absolute bottom-full left-0 mb-2 z-50 flex items-center gap-1 bg-background border border-border rounded-full px-3 py-2 shadow-xl"
+          id={`post-reactions-${postId}`}
+          role="group"
+          aria-label="Post reactions"
+          className="ff-reaction-picker absolute bottom-full left-0 mb-2 z-50 bg-background border border-border shadow-xl"
           onMouseEnter={() => { if (hoverTimer.current) clearTimeout(hoverTimer.current); }}
           onMouseLeave={() => setShowPicker(false)}
         >
@@ -1235,13 +1243,13 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         <ImageLightbox src={author.avatar} alt={author.name ?? ""} onClose={() => setAvatarLightboxOpen(false)} />
       )}
 
-      <article className="post-card bg-background py-5">
+      <article className="post-card bg-background py-5" aria-label={`Post by ${author?.name ?? "a member"}`}>
         {/* Author row */}
         <div className="flex items-start justify-between mb-4">
-          <Link href={`/profile/${post.authorId}`} className="flex items-center gap-3 no-underline group">
+          <Link href={`/profile/${post.authorId}`} className="ff-post-identity flex items-center gap-3 no-underline group">
             {/* Avatar with optional story ring — tap avatar to open lightbox */}
             <div
-              className="relative flex-shrink-0"
+              className="ff-post-avatar relative flex-shrink-0"
               style={{ width: 40, height: 40 }}
               onClick={(e) => { if (author?.avatar) { e.preventDefault(); e.stopPropagation(); setAvatarLightboxOpen(true); } }}
             >
@@ -1277,7 +1285,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                 {author?.name ?? "Unknown User"}
                 {author?.isVerified && <BadgeCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />}
               </p>
-              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <p className="ff-post-meta flex items-center gap-1 text-xs text-muted-foreground">
                 <span>{timeAgo}</span>
                 {!post.pageId && !post.linkSiteName?.startsWith("page:") && (post.audience === "private" ? (
                   <span className="inline-flex items-center gap-0.5" title="Private — accepted friends only"><span>·</span><Lock size={11} /><span>Private</span></span>
@@ -1817,11 +1825,12 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         {/* Poll */}
         <PollCard postId={post.id} />
 
-        {/* ── Action Bar: Icons Only (No Text) ── */}
-        <div className="flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5">
-          {/* React (Facebook-style with Like, Love, Haha, Wow, Sad, Angry, Seen) */}
-          <div className="flex-1 flex items-center justify-center border-r border-border/30">
-            <PostReactionSummary postId={post.id} />
+        <div className="ff-post-reaction-summary"><PostReactionSummary postId={post.id} /></div>
+
+        {/* Community action dock; compact labels expand on larger screens. */}
+        <div className="ff-post-actions flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5">
+          {/* Existing reaction types and server persistence remain unchanged. */}
+          <div className="ff-reaction-group flex-1 flex items-center justify-center border-r border-border/30">
             <PostReactButton postId={post.id} initialCount={likes} />
           </div>
 
@@ -1834,6 +1843,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
             title="Comments"
           >
             <MessageCircle size={18} />
+            <span className="ff-post-action-label">Reply</span>
             {commentCount > 0 && <span className="text-[10px] sm:text-xs font-semibold">{commentCount}</span>}
           </button>
 
@@ -1846,6 +1856,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
               title="Reshare"
             >
               <Repeat2 size={18} />
+              <span className="ff-post-action-label">Reshare</span>
               {reshareCount > 0 && <span className="text-[10px] sm:text-xs font-semibold">{reshareCount}</span>}
             </button>
           )}
@@ -1858,6 +1869,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
             title="Share"
           >
             <Share2 size={18} />
+            <span className="ff-post-action-label">Share</span>
             {shareCount > 0 && <span className="text-[10px] sm:text-xs font-semibold">{shareCount}</span>}
           </button>
 
@@ -1874,6 +1886,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
               aria-pressed={bookmarked}
             >
               <Bookmark size={18} fill={bookmarked ? "currentColor" : "none"} />
+              <span className="ff-post-action-label">{bookmarked ? "Saved" : "Save"}</span>
               {bookmarked && <span className="text-[10px] sm:text-xs font-semibold">✓</span>}
             </button>
           )}
