@@ -673,6 +673,7 @@ export default function Profile() {
           </div>
           <div className="ff-profile-overview">
             <div className="ff-profile-identity">
+              <div className="ff-profile-photo-column">
               {/* Avatar — with gradient story ring when user has active stories */}
               <div className="ff-profile-portrait relative inline-block shrink-0">
                 {/* Story ring */}
@@ -748,6 +749,36 @@ export default function Profile() {
                     <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
                   </>
                 )}
+              </div>
+              {isOwnProfile && (
+                <section className="ff-profile-viewers" aria-labelledby="profile-viewers-title">
+                  <div className="ff-profile-viewers-heading">
+                    <h2 id="profile-viewers-title">Profile viewers</h2>
+                    <span className="ff-profile-viewers-count">{profileViewerSummary?.totalCount ?? 0}</span>
+                  </div>
+                  {(profileViewerSummary?.recentViewers?.length ?? 0) > 0 ? (
+                    <>
+                      <ul className="ff-profile-viewer-pile" aria-label="Recent profile viewers">
+                        {profileViewerSummary!.recentViewers.slice(0, 5).map((viewer) => {
+                          const viewerName = viewer.name?.trim() || "FacingFace member";
+                          return (
+                            <li key={viewer.id}>
+                              <a href={`/profile/${viewer.id}`} title={viewerName} aria-label={`View ${viewerName}'s profile`} className="ff-profile-viewer-avatar">
+                                <span aria-hidden="true">{viewerName.charAt(0).toUpperCase()}</span>
+                                {viewer.avatar && <img src={viewer.avatar} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <p className="ff-profile-viewer-names" title={profileViewerSummary!.recentViewers.map((viewer) => viewer.name?.trim() || "A member").join(", ")}>
+                        {profileViewerSummary!.recentViewers.map((viewer) => viewer.name?.trim() || "A member").join(", ")}
+                      </p>
+                    </>
+                  ) : <p className="ff-profile-viewers-empty">Views from other signed-in members will appear here.</p>}
+                  <p className="ff-profile-viewers-privacy"><Eye size={11} aria-hidden="true" /><span>Last 30 days · only you</span></p>
+                </section>
+              )}
               </div>
               <div className="ff-profile-introduction">
             {/* Name & bio */}
@@ -951,6 +982,7 @@ export default function Profile() {
           </div>
           </div>
             {/* Relationship and member actions retain their existing authorization. */}
+            <div className="ff-profile-toolbar">
             <div className="ff-profile-actions relative">
               {isOwnProfile ? (
                 editing ? (
@@ -1213,36 +1245,11 @@ export default function Profile() {
                 </div>
               ))}
             </div>
+            </div>
         </div>
 
         <div className="ff-profile-body">
           <aside className="ff-profile-sidebar" aria-label="Profile details">
-              {isOwnProfile && (
-                <section className="ff-profile-viewers ff-profile-panel min-w-0 px-4 py-4" aria-label="Profile Viewers">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-sm" style={{ backgroundColor: "var(--its-surface-alt)", color: "var(--its-text-primary)" }}><Eye className="h-3.5 w-3.5" /></span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-black sm:text-sm" style={{ color: "var(--its-text-primary)" }}>Profile viewers</p>
-                        <p className="text-[10px] leading-relaxed sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Last 30 days · only you can see this</p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-base font-black sm:text-lg" style={{ color: "var(--its-text-primary)" }}>{profileViewerSummary?.totalCount ?? 0}</span>
-                  </div>
-                  {(profileViewerSummary?.recentViewers?.length ?? 0) > 0 ? (
-                    <div className="mt-2 flex min-w-0 items-center gap-1.5 border-t pt-2" style={{ borderColor: "var(--its-border)" }}>
-                      <div className="flex shrink-0 -space-x-2">
-                        {profileViewerSummary!.recentViewers.slice(0, 5).map((viewer) => (
-                          <a key={viewer.id} href={`/profile/${viewer.id}`} title={viewer.name ?? "Profile viewer"} aria-label={`View ${viewer.name ?? "member"}'s profile`} className="block h-6 w-6 overflow-hidden rounded-full border-2 sm:h-7 sm:w-7" style={{ borderColor: "var(--its-surface)", backgroundColor: "var(--its-surface-alt)" }}>
-                            {viewer.avatar ? <img src={viewer.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-[8px] font-black" style={{ color: "var(--its-text-primary)" }}>{(viewer.name ?? "?").charAt(0).toUpperCase()}</span>}
-                          </a>
-                        ))}
-                      </div>
-                      <p className="min-w-0 truncate text-[10px] sm:text-xs" style={{ color: "var(--its-text-secondary)" }}>{profileViewerSummary!.recentViewers.map((viewer) => viewer.name ?? "A member").join(", ")}</p>
-                    </div>
-                  ) : <p className="mt-1.5 text-[10px] leading-snug sm:text-xs" style={{ color: "var(--its-text-muted)" }}>Views from other signed-in members will appear here.</p>}
-                </section>
-              )}
 
         {/* Bio card — shown when user has bio, role, location, or website */}
         {!editing && (user.currentRole || user.hometown || user.currentLocation || birthDayMonth || user.hobby || user.website || user.youtubeChannel) && (

@@ -132,15 +132,15 @@
 .ff-home-news-column { display: none; min-width: 0; }
 
 @media (min-width: 1024px) {
-  .ff-home-grid { grid-template-columns: 216px minmax(0, 700px); gap: 28px; }
+  .ff-home-grid { grid-template-columns: 200px minmax(0, 1fr); gap: 28px; }
   .ff-home-menu { display: block; position: sticky; top: 92px; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ff-border) transparent; }
 }
 @media (min-width: 1280px) {
-  .ff-home-grid { grid-template-columns: 216px minmax(0, 700px) 264px; gap: 24px; }
+  .ff-home-grid { grid-template-columns: 200px minmax(0, 1fr) 320px; gap: 24px; }
   .ff-home-news-column { display: block; position: sticky; top: 92px; }
 }
 @media (min-width: 1536px) {
-  .ff-home-grid { grid-template-columns: 224px minmax(0, 700px) 276px; gap: 28px; }
+  .ff-home-grid { grid-template-columns: 216px minmax(0, 1fr) 360px; gap: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -104,6 +104,10 @@ with sync_playwright() as p:
         picker.get_by_role('button',name='Love',exact=True).click()
         expect(card.get_by_role('button',name='Remove Love reaction')).to_have_attribute('aria-pressed','true')
         expect(card.locator('.ff-post-reaction-summary')).to_be_visible()
+        # The resident fixture server may retain a prior run's memory-only bookmark.
+        if card.get_by_role('button',name='Remove from saved',exact=True).count():
+            card.get_by_role('button',name='Remove from saved',exact=True).click()
+            expect(card.get_by_role('button',name='Save post',exact=True)).to_be_visible()
         card.get_by_role('button',name='Save post',exact=True).click();expect(card.get_by_role('button',name='Remove from saved')).to_be_visible()
         card.get_by_role('button',name='Show comments',exact=True).click()
         require(card.get_by_text('That view never gets old.',exact=False).count()>0,'Comments missing')

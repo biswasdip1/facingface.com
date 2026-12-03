@@ -1,7 +1,7 @@
 /* Signed-in Home only. Palette and fonts are owned by the member theme. */
 .ff-community-feed {
   width: 100%;
-  max-width: 1408px;
+  max-width: 1600px;
   padding-block: 28px 44px;
   color: var(--ff-ink);
   font-family: "Inter", sans-serif;
@@ -142,7 +142,7 @@
 .ff-news-source { display: flex; align-items: start; justify-content: space-between; gap: 12px; color: var(--ff-brand); font-size: 9px; font-weight: 700; line-height: 1.6; letter-spacing: 0.06em; text-transform: uppercase; }
 .ff-news-source > span { overflow-wrap: anywhere; }
 .ff-news-source > svg { flex-shrink: 0; margin-top: 1px; color: var(--ff-muted); opacity: 0.65; }
-.ff-news-item h3 { margin: 7px 0 0; color: var(--ff-ink); font-size: 12px; line-height: 1.65; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; transition: color 160ms ease; }
+.ff-news-item h3 { margin: 7px 0 0; color: var(--ff-ink); font-size: 13px; line-height: 1.7; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; transition: color 160ms ease; }
 .ff-news-item:hover h3 { color: var(--ff-brand); }
 .ff-news-item:hover .ff-news-source > svg { color: var(--ff-brand); opacity: 1; }
 .ff-news-date { margin: 8px 0 0; color: var(--ff-muted); font-size: 9px; line-height: 1.5; }
@@ -207,11 +207,12 @@
   .ff-mobile-discovery > a { min-height: 60px; font-size: 12px; }
 }
 @media (min-width: 1024px) {
+  .ff-community-feed { padding-inline: 24px; }
   .ff-mobile-discovery { display: none; }
   .ff-feed-intro { padding-bottom: 25px; }
 }
 @media (min-width: 1536px) {
-  .ff-community-feed { max-width: 1440px; padding-inline: 40px; }
+  .ff-community-feed { max-width: 1600px; padding-inline: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ff-mobile-discovery > a,

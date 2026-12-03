@@ -10,9 +10,15 @@ Home has an editorial heading, a clearer community shortcut rail, a compact mobi
 
 Navigation retains the 64px header, existing routes/search/account controls and badges. Mobile keeps all six destinations, scroll-hide/inert behavior and the open-direct-conversation dock exclusion. Desktop route overflow and the existing chat-tray interaction remain. The account flyout closes on outside click or Escape and restores focus to its trigger.
 
-Profiles now use a non-overlapping portrait/identity masthead with a compact cover panel, clear relationship actions, readable statistics and an organized activity/sidebar layout. Existing editing, uploads, crop/view/history tools, owner-only profile-viewer information, photos, member card, relationships and private controls remain wired to their original queries/mutations. Visible Following labels use **Fol.ing**, including the Reels tab and Page-follow success message.
+Profiles use a non-overlapping portrait/identity masthead with a larger landscape cover, clear relationship actions, readable statistics and an organized activity/sidebar layout. Existing editing, uploads, crop/view/history tools, owner-only profile-viewer information, photos, member card, relationships and private controls remain wired to their original queries/mutations. Visible Following labels use **Fol.ing**, including the Reels tab and Page-follow success message.
 
 The composer still opens without an audience-selection popup. New posts default to **Public**; its audience dropdown offers only **Public** and **Private**. Media, poll, live, document, schedule, draft and social-metadata tools retain their existing logic. Page/Public Group content isolation and URL-preview suppression are unchanged. Their media, thumbnails, clickable links, comments and reactions remain handled by the original implementation.
+
+## Latest refinement included
+
+This cumulative revision also includes the requested layout follow-up. Home now uses a more open, fluid desktop main column inside a 1600px maximum shell; its news rail is 320px from 1280px viewport width and 360px from 1536px. These rules affect Home only, not every app container. News headlines have a slightly larger reading size.
+
+The private profile-viewer summary now sits directly beneath the portrait rather than in a separate sidebar panel. Up to five recent viewers form an overlapping photo pile, using their real avatar or an initial fallback; the total, named profile links and private 30-day caption remain. A larger cover occupies roughly half the desktop masthead and becomes a full-width landscape region on phones. Actions/statistics share a compact desktop toolbar, with responsive stacking. Existing saved cover positioning and change/view controls are retained. The sample preview has invented English/Nepali news and several invented viewers for inspecting these layouts; production data is not replaced.
 
 ## Preview is sample-only and unpublished
 

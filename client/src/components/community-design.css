@@ -143,14 +143,16 @@
   overflow-wrap: anywhere;
 }
 :root[data-ff-experience="member"] .post-card:hover { background: var(--ff-card); }
-:root[data-ff-experience="member"] .ff-post-identity { gap: 12px; }
+:root[data-ff-experience="member"] .ff-post-identity { flex: 1; min-width: 0; gap: 12px; margin-right: 10px; }
+:root[data-ff-experience="member"] .ff-post-identity > div:last-child { min-width: 0; }
+:root[data-ff-experience="member"] .ff-post-identity + :is(div, button) { flex-shrink: 0; }
 :root[data-ff-experience="member"] .ff-post-avatar,
 :root[data-ff-experience="member"] .ff-post-avatar > img,
 :root[data-ff-experience="member"] .ff-post-avatar > div {
   border-radius: 14px !important;
 }
 :root[data-ff-experience="member"] .ff-post-identity p:first-child { line-height: 1.45; }
-:root[data-ff-experience="member"] .ff-post-meta { font-size: 11px; gap: 7px; }
+:root[data-ff-experience="member"] .ff-post-meta { flex-wrap: wrap; font-size: 11px; gap: 2px 7px; }
 :root[data-ff-experience="member"] .ff-post-actions {
   display: flex;
   gap: 4px;
