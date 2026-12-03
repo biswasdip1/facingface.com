@@ -3,6 +3,7 @@ import { BadgeCheck, Globe2, Heart, MessageCircle, Pause, Play, ImageOff, LockKe
 import { trpc } from "@/lib/trpc";
 import { useThemeMode, type ThemeMode } from "@/contexts/ThemeModeContext";
 import { LANDING_PREVIEW_REFRESH_MS, type LandingPreviewPost } from "@shared/landingPreview";
+import { getLandingPreviewDurationSeconds } from "@shared/landingPreviewMotion";
 import styles from "./LandingPostPreview.module.css";
 
 // Same five themes as the signed-in header menu; the choice is saved in the same browser setting.
@@ -47,7 +48,7 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [paused, setPaused] = useState(false);
   const [reading, setReading] = useState(false);
-  const [duration, setDuration] = useState(70);
+  const [duration, setDuration] = useState(() => getLandingPreviewDurationSeconds(0));
   const [sequenceHeight, setSequenceHeight] = useState(0);
   const [copyCount, setCopyCount] = useState(1);
   const stopped = paused || reading || suspend || reducedMotion || !visible || !tabVisible;
@@ -83,7 +84,7 @@ export default function LandingPostPreview({ onRequestSignIn, suspend = false }:
       const height = node.getBoundingClientRect().height;
       if (height <= 0) return;
       setSequenceHeight(height);
-      setDuration(Math.max(45, height / 15));
+      setDuration(getLandingPreviewDurationSeconds(height));
       // Two short posts may be shorter than the viewport. Fill the remaining
       // space with decorative copies, not invented posts or extra API requests.
       setCopyCount(Math.max(1, Math.ceil((viewportRef.current?.clientHeight ?? height) / height)));
