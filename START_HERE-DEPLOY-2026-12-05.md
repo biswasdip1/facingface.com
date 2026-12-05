@@ -1,17 +1,27 @@
-# FacingFace — deploy this complete website update
+# FacingFace — complete refined website update
 
-**Latest complete source handoff: 5 December 2026.** Use this one ZIP as the website update. It includes the earlier Option 2 redesign, readable fonts/flexible widths and themes, plus the landing theme correction, larger rectangular Little moments cards and full profile-header cover with photo adjustment. You do not need to install earlier ZIPs separately.
+**Latest cumulative handoff: 5 December 2026, evening refinement.** This ZIP includes all earlier Option 2 redesign, font/width, six-theme, landing selection, rectangular story and cover-adjustment changes, plus the latest home, news and profile refinements. Earlier ZIPs do not need to be applied separately.
 
-This guide supersedes earlier START_HERE and deployment notes for this handoff. Older notes and dated evidence remain as history. In particular, the older fixed-blue landing behavior and small side-panel profile cover are no longer current.
+This guide supersedes older handoffs. In particular, the previous tall full-masthead cover and large home introduction are no longer the current design. Previous dated QA reports remain as history, not fresh evidence for this layout.
 
-## Deploy to your existing GitHub/Render setup
+## What changed in this refinement
 
-1. **Download and extract the ZIP.** `package.json`, `render.yaml`, `client/` and `server/` are directly at the archive root; there is no extra enclosing folder.
-2. **Update the same existing GitHub deployment repository.** Replace matching source files and include the new files/folders from the extracted archive, then commit/push using your usual process. Do not upload the ZIP itself as the website source. Do not copy old `node_modules` or compiled `dist` output.
-3. **Keep the existing Render service, database, media disk and environment variables.** Preserve your database/media backup, `DATABASE_URL`, `JWT_SECRET`, chat encryption key if configured, SMTP, payment/webhook, TURN and push settings. Do not overwrite live values with `.env.example`, rotate secrets, detach `/var/data` or create a replacement database/service.
-4. **Deploy the updated commit on the existing Render service.** Keep these existing settings:
+The home introduction is now simply **“your daily connection”**. Redundant introduction, story and “Your feed” labels are removed; the existing **Latest / For You** controls remain. The personal sharing area is a real, clearly outlined typing field: type a draft there and choose **Continue** to open the existing full editor. Nothing is posted by typing or pressing Continue. Drafts and all creation tools, audience settings and Page/Group context behavior are retained.
 
-| Render setting | Value |
+The desktop news column is slightly wider and headed **“Today's Latest News”**. Articles show thumbnails where their RSS/Atom feed supplies an image. Missing or failed images use a tidy news-icon fallback, not an invented article photograph. Existing source configuration, news links, refresh intervals and administration are unchanged; no article-page scraping or additional server-side image fetch is introduced.
+
+The profile has a **clear, short cover: 230 px desktop / 180 px mobile**. The avatar overlaps its lower edge; name, biography, details, cover controls, relationship actions and statistics sit below the photograph on the selected theme. Empty covers stay compact. The cover adjustment preview now measures the photograph stage rather than the whole header. Current-cover position-only Save, explicit Cancel, new-cover upload/history, photo viewing, avatar crop, privacy and day/month birthday behavior remain available.
+
+All six themes remain included: White, Light Blue, Soft Beige, Light Dark, midnight Dark Blue and FacingFace Red. Landing theme selection still switches and persists; with no saved choice visitors start Light Blue and members White. Existing rectangular home photo/video stories and compact Messenger uses remain unchanged.
+
+## Update through your existing GitHub Desktop setup
+
+1. Download and extract this **complete ZIP**. `package.json`, `render.yaml`, `client/` and `server/` are at the archive root, without an extra enclosing folder.
+2. Copy the extracted contents into the local folder of your **same existing deployment repository**, replacing matching files and including the new files/folders. Use GitHub Desktop to review, commit and push the changes. Do not upload the ZIP itself as source or copy old `node_modules` / `dist`. No repository deletion is needed.
+3. Keep the existing Render service, PostgreSQL database, `/var/data` media disk, backups and live environment variables. Do not replace secrets with `.env.example`, rotate credentials, detach the disk or create a replacement database/service.
+4. Deploy the updated commit to your existing Render service when you are ready. Keep the existing settings below.
+
+| Render setting | Existing value to keep |
 | --- | --- |
 | Build command | `npm ci && npm run build` |
 | Start command | `node dist/_core/index.js` |
@@ -19,25 +29,16 @@ This guide supersedes earlier START_HERE and deployment notes for this handoff. 
 | `NODE_ENV` | `production` |
 | `RUN_DATABASE_MIGRATIONS_ON_STARTUP` | `false` |
 
-The included `render.yaml`, npm lockfile, production runtime, PostgreSQL connection and media-storage configuration are unchanged. **These new interface amendments introduce no new schema or manual migration steps.** Keep the existing targeted startup compatibility checks; do not replay the full migration history or run a database reset/schema push for this update.
+The dependency lockfiles, Render configuration, production startup and PostgreSQL schema are unchanged. **No new manual migration or schema reset is required for this interface update.** Retain the existing startup compatibility checks; do not replay the full migration history or run a database reset/schema push.
 
-After Render reports the new commit live, check `https://www.facingface.com/api/health`, reload the website and sign in with your existing account. Confirm your existing profile, posts and messages are present. Try the six landing themes before sign-in, then check Little moments and Adjust photo on your profile. Existing remote-backed apps can be closed/reopened to load the updated website; no new native binary is included or claimed tested.
+After Render reports your new commit live, check `https://www.facingface.com/api/health`, reload and sign in with your existing account. Confirm your existing content is present, then check inline draft → Continue, Latest / For You, news thumbnails, profile layout and Adjust photo. A saved vertical cover position can frame differently across screen shapes; position-only Save does not rewrite an older history row's crop. Existing remote-backed apps may load the website update after closing/reopening; no new native binary is included or claimed tested.
 
-## What is included
+## Evidence and boundaries
 
-- **Readable fonts and flexible layout:** earlier home/navigation typography and responsive widths remain included.
-- **All six themes:** genuine White, improved midnight Dark Blue, FacingFace Red, Light Blue, Soft Beige and Light Dark.
-- **Working landing theme selection:** all six choices visibly switch and persist. With no saved choice, visitors start Light Blue and members start White. A deliberate choice is retained rather than forcibly locking the landing page blue.
-- **Larger Little moments:** portrait rectangular photo/video cards, 128×176 px on desktop and 112×156 px on mobile, readable names and a video indicator. Compact Messenger story uses remain unchanged.
-- **Full profile-header photo background:** the cover spans the entire masthead, with readable themed identity, action and statistics surfaces. This is the profile header, not a wallpaper behind the entire profile feed.
-- **Owner-only cover adjustment:** vertical dragging, accessible slider, Top/Centre/Bottom, explicit Save/Cancel and preview framing matched to the current header. Current-cover repositioning saves only its position; a new selected cover retains the existing upload/history path. View photo, avatar crop, profile editing, privacy and day/month birthday behavior are retained.
+Detailed fresh checks, prior evidence and operational limits are in `WEBSITE-DEPLOY-TEST-NOTES-2026-12-05.md` and the generated `PACKAGE-MANIFEST.json`.
 
-A saved vertical position is reused across screen sizes, but different header shapes can show different framing. Position-only Save updates the current cover position; activating an older history photo still restores that history entry's stored position.
+**Dependency security note:** unchanged dependencies retain production advisories, including high-severity findings. Review relevant advisories before a live production rollout. Passing installation/build/UI checks is not security clearance; no forced upgrades were applied.
 
-## Checks and boundaries
+This package is website source, not a database/media backup, IPA/AAB or store-submission package. No live deployment, GitHub account operation, database/media write, native build, TestFlight upload or Apple action was performed while preparing it. Live authentication, real uploads/durable persistence and physical-device behavior still require your normal post-deployment checks. Supplied screenshots were not reopened.
 
-**Dependency security note:** the unchanged production dependency audit reports 16 advisory findings, including 6 high-severity findings. Review/remediate relevant advisories before a live production rollout. This ZIP passed clean installation/build checks, but is not security-cleared. The full audit counts and output are recorded in the test notes/evidence; no unrequested force upgrades were applied.
-
-Detailed evidence and limits are in `WEBSITE-DEPLOY-TEST-NOTES-2026-12-05.md`. This package is source for your existing deployment, not a database/media backup, an IPA/AAB or a store-submission package. Live sign-in, durable uploads/persistence and physical-device behavior still require your normal post-deployment check. No live deployment, account/database operation, TestFlight upload or Apple action was performed while preparing this ZIP.
-
-Do **not** deploy `node qa/preview.mjs`: that is the separate invented-data QA harness, not the production start command. QA evidence is included for traceability, without dependencies, build output, Git metadata, caches or real credentials.
+Do **not** deploy `node qa/preview.mjs`: it is the separate invented-data QA harness, not the production start command. The ZIP excludes dependencies, compiled output, Git metadata, caches and real credentials; QA evidence is retained for traceability.

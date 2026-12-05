@@ -1,42 +1,62 @@
-# FacingFace deployment ZIP — verification and limits
+# FacingFace complete refined ZIP — verification and limits
 
-Prepared 5 December 2026 from the complete accumulated website source. The new ZIP preserves all 432 files / 457 entries from the last delivered themes-and-fonts archive, adding the landing/story/profile changes and latest handoff/evidence. The archive's generated `PACKAGE-MANIFEST.json` records the saved source checkpoint, verification summary and file hashes. `START_HERE-DEPLOY-2026-12-05.md` is the current deployment guide; older notes are history.
+Prepared 5 December 2026, evening refinement, from the complete accumulated source. The new archive retains all **523 entries / 498 files** from the last complete ready-to-deploy ZIP, adds the latest source/evidence and regenerates the existing `PACKAGE-MANIFEST.json` entry. Earlier redesign, font/width, themes, landing selection, rectangular story and cover-adjustment amendments remain included. Source is at the ZIP root, without a redundant enclosing folder.
 
-## Fresh clean-source deployment check
+`START_HERE-DEPLOY-2026-12-05.md` is the current handoff. Older handoffs and dated QA remain as history. The previous tall full-masthead cover, large home introduction and fixed-blue visitor expectations are superseded; their historical reports are not evidence for the new layout.
 
-The saved implementation checkpoint `58aee20f1e9144d157d51590e79ac8c075c6c191` was extracted to a separate directory without the existing dependency/build tree. With live database and application-secret variables removed from these commands:
+## Fresh clean-source checks
 
-| Check | Result |
+A separate source snapshot was installed without the workspace's dependency/build tree. Commands received a minimal environment, without application/database secrets. No production server was started or live backend connected.
+
+| Check | Final result |
 | --- | --- |
-| `npm ci` | Passed, fresh dependency installation |
+| `npm ci` | Passed, fresh installation |
 | `npm run check` | Passed, TypeScript |
-| `npm test` | 526 passed / 18 skipped / 0 failed; 34 test files passed / 3 skipped |
-| `npm run build` | Passed, frontend and backend output |
-| Production entries | `dist/public/index.html` and `dist/_core/index.js` both present and nonempty |
+| `npm test` | **603 passed / 18 skipped / 0 failed** |
+| `npm run build` | Passed, frontend and backend |
+| Production output | `dist/public/index.html` and `dist/_core/index.js` present and nonempty |
+| Pure news parser | **77 synthetic cases passed**, strict targeted TypeScript passed; no network calls |
 
-Build-size warnings remain non-fatal. The new handoff, TODO and QA evidence were added after this clean check; the packager independently asserts that all other packaged source is byte-identical to the clean-verified source. Build outputs and dependencies are intentionally excluded from the source ZIP; Render builds them using the existing commands.
+The initial coherent source and clean checks passed 591 tests. Independent review then identified a real compatibility gap for Atom body photographs; only the pure helper and its tests were amended. The correction supports declared HTML/XHTML content/summary images while ignoring plain-text and out-of-line content, preserving URL safety, tracking-pixel exclusion and enclosure priority. Those two files were synchronized into the clean-installed snapshot, and TypeScript, the full suite and production build were rerun successfully to the final 603-test result. Installation and initial logs remain retained separately; no forced dependency changes were applied.
 
-Logs and the machine-readable verification are under `qa/results/deployment-package-2026-12-05/`. No production server was started, no live backend was connected and no deployment was performed.
+Non-fatal build-size warnings remain. New documentation and QA evidence are not compiled runtime code. The packager checks every packaged non-QA/non-Markdown source file against the final clean-verified snapshot.
+
+Evidence: `qa/results/feed-profile-refinements-2026-12-05/clean-verification.json`, `clean-verification-initial.json`, `clean-*-post-review.log`, `clean-regression-post-review.json`, `parser-post-review.log` and `release-verification.json`. Initial TypeScript and obsolete full-masthead contract failures are preserved as initial evidence, not final failures; only superseded layout expectations were updated. Crop ownership, bounds, Save/Cancel, file/MIME/upload-history and persistence contracts remain enforced. Router bytes outside the intentional news extraction/import/feed-URL argument remain frozen.
+
+## Focused sample-only UI checks
+
+The new bounded Chromium suite executed all 25 cases once: **24 passed**, one story geometry check ran before sample stories finished loading. The report and failure screenshot are retained unchanged. An explicit wait for sample media was added only to the new QA script; the separate targeted **story geometry and network audit recheck passed 2/2**. All 25 unique outcomes now have successful evidence, but **no fresh full 25-case rerun is claimed**.
+
+The primary and targeted runs reported zero page errors, missing selected cases or forbidden mutation attempts. Coverage includes:
+
+- Only lowercase “your daily connection”; redundant personal composer, introduction, story and feed headings absent. Latest / For You, their accessible panel linkage and existing creation-tool controls retained.
+- Genuine inline typing, continuation into the existing editor, local draft autosave/reload, full-editor changes and Cancel continuity; no publication or audience-setting writes.
+- News image success, missing-image icon and failed-image icon, using only local invented fixtures. The failed image was browser-mocked 404; external article links were not clicked.
+- Visible field boundary, text/placeholder contrast and keyboard focus across six themes and five widths: 1536 / 1280 / 1024 / 390 / 320 px. Desktop news rail measured 304–368 px; existing below-1280 hiding behavior and no horizontal page overflow verified.
+- Short, clear photo stage and avatar overlap at all five widths; no image filter, opacity reduction or decorative overlay; details/actions/stats/tools below the photo. Six-theme identity readability, own/other/blank controls and mobile framing verified.
+- Existing-cover presets, slider, pointer capture and drag, Cancel/Escape, measured photo-stage editor ratio, pending locks, position-only Save/reload/reopen, licensed-file selection + Cancel, lightbox and profile Edit + Cancel.
+- Preserved rectangular story geometry and internal scrolling at all five widths in the successful targeted recheck. Story viewing was not triggered by this refinement suite.
+
+Only exact single-item, integer `coverCropY` sample-memory writes 23 and 17 were forwarded in the primary run. All other mutations, uploads/auth, external/original image reads and live backend access were blocked; ambient presence/profile-view writes were mocked in the browser. The targeted run forwarded no mutations. Offline guards accepted positions 0/17/100 and rejected 19 unsafe mutation shapes plus six unsafe router changes. Websockets never connected to a server.
+
+Reports: `browser-results.json`, `browser-run.log`, `offline-guard-self-check.json`, and `story-loading-recheck/browser-results.json` under the new dated folder. Screenshots are fresh sample-only captures, not reopened user attachments. Some layout captures include normal loading states; loaded-news and specific interaction assertions are separate. This is focused defect QA, not a full-feature or accessibility certification.
+
+## Preservation and historical evidence
+
+Independent source review confirmed the entire profile-body JSX suffix and non-header CSS rules, including responsive body/sidebar/content sections, unchanged. The news router/source administration is unchanged after normalizing the helper extraction/import/feed-URL argument. Package/lockfiles, Render configuration, Express entrypoint, PostgreSQL implementation/schema, Vite configuration and theme context remain byte-identical. Landing/theme/story files and compact Messenger story uses are unchanged.
+
+The packager retains all prior archive paths, checks unrelated source byte equality, verifies the normalized router and profile body, confirms ZIP CRC/duplicates/path exclusions and matches all payload bytes to saved source. The prior integrity manifest path is retained with regenerated content. Dependencies, compiled output, Git metadata, caches and real credentials are excluded; `.env.example` is only a template.
+
+Earlier landing/story evidence retains 22 primary passes plus two successful targeted corrections, not a newly rerun full 24-case suite. Earlier profile-cover and theme/font reports remain unchanged as history; the old tall-masthead geometry and fixed-blue visitor assertions are no longer current. The latest refinement suite does not freshly certify every older feature.
 
 ## Dependency audit — not security-cleared
 
-The unchanged lockfile's clean installation reported **27 advisory findings: 7 low, 11 moderate, 7 high and 2 critical** across the full dependency tree. A separate `npm audit --omit=dev --json` reported **16 production-dependency findings: 7 low, 3 moderate, 6 high and 0 critical**. The production audit output is included with the release evidence.
+The unchanged lockfile's fresh installation still reports full-tree advisories. The new production-only `npm audit --omit=dev --json` reports **16 findings: 7 low, 3 moderate, 6 high, 0 critical**. Its output is `production-audit.json` in the new evidence folder. Relevant high-severity production advisories should be reviewed/remediated before live rollout. These are advisory counts, not proof each issue is exploitable here; passing build/UI checks is not security clearance. No `npm audit fix` or forced upgrade was applied.
 
-These counts are dependency advisories, not a finding that every issue is exploitable in this application. Nevertheless, review/remediate the relevant high-severity production advisories before live production rollout. This interface amendment deliberately preserved existing dependencies and is **build-ready, not a security certification**. No `npm audit fix`, force upgrade or unrequested dependency/backend change was applied.
+## Operational limits
 
-## Current functional evidence
+No new schema or manual migration is introduced. Keep the existing Render service, PostgreSQL database, `/var/data` disk, backups, secrets and disabled global startup migration flag. Existing compatibility checks remain in place; do not reset/schema-push the database for this update.
 
-- Full profile cover: fresh bounded sample Chromium run passed **16/16** cases, with no missing cases, page errors or forbidden mutations. It covered full header geometry at 1536/390/320 px, identity readability across six member themes, own/other/blank controls, presets/keyboard slider, pointer capture and outside-preview drag, mobile preview ratio/reachability, pending locks, current-cover position-only Save/reload/reopen, licensed-file picker + Cancel, lightbox open/close and profile Edit + Cancel. Only sample-memory coverCropY writes 23 and 17 were forwarded. The initial Vite-module guard failures and successful final report are retained separately.
-- Landing/Little moments: the earlier focused run retained 22 passing cases; its two harness-only failures were corrected and the two targeted rechecks passed with no page errors. All six landing palettes visibly switch/persist, no-preference visitor/member defaults are Light Blue/White, and larger home story cards preserve compact Messenger uses. No fresh full 24-case run is claimed for this packaging step. See `qa/results/landing-moments-2026-12-05/`.
-- Themes/fonts/redesign: prior dated evidence remains included. Those reports are historical, not newly rerun browser evidence. The old fixed-blue visitor assertions in `qa/theme_checks.py` are superseded by the landing correction.
-- Read-only profile integration review found no confirmed significant new defect. The exact profile-body JSX and 89 non-header CSS rules were preserved. The production backend/schema/runtime, earlier typography/width and all earlier accumulated source are retained.
+Live authentication, real uploads/history, durable persistence, production feed image availability, cross-browser behavior and physical iOS/Android behavior remain outside these invented-data/source checks. Feeds without a usable image show the neutral fallback; different screen shapes may frame the same saved vertical cover position differently. Position-only Save does not rewrite an older history row's stored crop.
 
-## Preservation and operational limits
-
-The packager verifies all prior archive entries are retained, all 93 protected production files remain byte-identical, the main font/width files remain unchanged, required cumulative source is present, ZIP integrity passes and every payload file matches the source. Source is directly at the archive root, without a redundant enclosing directory. Git metadata, dependencies, compiled output, caches and real environment/credential files are excluded. `.env.example` is only a template: do not overwrite your live secrets with it.
-
-These UI changes require no new schema or manual migration. Keep the existing Render service, persistent `/var/data` disk, PostgreSQL database, secrets and disabled global migration flag. Existing startup compatibility checks are retained, not newly introduced by these changes.
-
-Live authentication, real media uploads/history, durable persistence, cross-browser behavior and physical Android/iOS device behavior are not certified by these sample/source checks. Perform your normal non-destructive post-deployment checks with your existing account. A saved vertical cover position can frame differently on different header shapes; position-only Save does not rewrite an older history row's stored crop.
-
-The website source ZIP is not a database/media backup, native binary or store-submission package. No supplied attachment was reopened for these amendments. No Render deployment, live account/database operation, native build, TestFlight upload or Apple action was performed.
+No live GitHub/Render deployment, live account/database/media operation, native build, TestFlight upload or Apple action was performed. The ZIP is website source, not a database/media backup or native/store-submission package. Do not deploy the invented-data `qa/preview.mjs` server. Use the existing production start command from the handoff.

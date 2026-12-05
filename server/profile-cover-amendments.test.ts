@@ -82,24 +82,33 @@ const cssDeclarations = (selectorClass: string) => {
 // intentionally excluded: only the established production persistence is frozen.
 const unchanged = {
   "server/db.ts": "cf10a8f3601319c0e4a11ff53969006081ad23ec014214afa702eeeb72837bc2",
-  "server/routers.ts": "05666bda0df6a65cd7caac55f8d039defa2db31b2be6c8cb8328d8eec79d8b13",
   "drizzle/schema.ts": "d08f4a66c5fc79206e493be4e61c323fe44cb85cc91ef2b220ccdec56e6fff4b",
   "client/src/contexts/ThemeModeContext.tsx": "1f20e351a10eccf43acd8d47e949999bb3af080686e497c014186b4a38758b70",
 };
 
-describe("Profile full-masthead cover and position amendments", () => {
+// The latest request intentionally extracts the news parser and supplies its
+// feed URL. Freeze every other router byte, including the profile mutation.
+const normalizeNewsWiring = (source: string) => source
+  .replace('import { parseRssItems } from "./newsFeed";\n', "")
+  .replace(/\/\/ ─── Home News Feed Router[^\n]*\n[\s\S]*?(?=const newsFeedRouter)/, "// Home News Feed Router\n")
+  .replace("perSource, source.feedUrl);", "perSource);");
+
+describe("Profile short clear cover and preserved position amendments", () => {
   it("reuses the existing crop field without changing backend, schema or theme defaults", () => {
     for (const [file, baseline] of Object.entries(unchanged)) {
       expect(createHash("sha256").update(read(file)).digest("hex"), `${file} changed outside the cover UI scope`).toBe(baseline);
     }
+    expect(createHash("sha256").update(normalizeNewsWiring(read("server/routers.ts"))).digest("hex"))
+      .toBe("78d5ae6a15d3ce23784054fd448414aee54074ff8c67b65a188d72a766e1f30b");
     expect(read("drizzle/schema.ts")).toMatch(/coverCropY:\s*integer\("coverCropY"\)\.default\(50\)/);
     expect(read("server/routers.ts")).toMatch(/coverCropY:\s*z\.number\(\)\.int\(\)\.min\(0\)\.max\(100\)\.optional\(\)/);
   });
 
-  it("makes cover and tools direct masthead children and persists image object-position", () => {
+  it("keeps the cover stage separate from information and tools and persists image object-position", () => {
     const profile = parse("client/src/pages/Profile.tsx");
     const masthead = elements(profile).find(node => classToken(node, "ff-profile-masthead"));
     const cover = elements(profile).find(node => classToken(node, "ff-profile-cover"));
+    const information = elements(profile).find(node => classToken(node, "ff-profile-information"));
     const tools = elements(profile).find(node => classToken(node, "ff-profile-cover-tools"));
     const image = elements(profile).find(node => classToken(node, "ff-profile-cover-image"));
     expect(masthead).toBeDefined();
@@ -107,7 +116,10 @@ describe("Profile full-masthead cover and position amendments", () => {
     expect(cover).toBeDefined();
     expect(tools).toBeDefined();
     expect(closestElement(cover!)).toBe(masthead);
-    expect(closestElement(tools!)).toBe(masthead);
+    expect(closestElement(information!)).toBe(masthead);
+    expect(contains(information!, tools!)).toBe(true);
+    expect(contains(cover!, tools!)).toBe(false);
+    expect(cover!.end).toBeLessThan(information!.pos);
     expect(opening(image!)?.tagName.getText()).toBe("img");
     expect(attribute(image!, "src")).toContain("user.coverPhoto");
     expect(attribute(image!, "style")).toMatch(/objectPosition:\s*`center \$\{savedCropY\}%`/);
@@ -115,12 +127,16 @@ describe("Profile full-masthead cover and position amendments", () => {
     expect(routine(profile, "savedCropY").getText()).toContain("rawCropY");
   });
 
-  it("uses full-inset cover CSS rather than a right-column thumbnail", () => {
+  it("uses a short clear photo stage with an overlapping avatar and unclipped information", () => {
     const cover = cssDeclarations("ff-profile-cover");
-    expect(cover.position).toBe("absolute");
-    expect(cover.inset).toMatch(/^0(?:px)?$/);
+    expect(cover.position).toBe("relative");
+    expect(cover.inset).toBeUndefined();
     expect(cover.width).toBe("100%");
-    expect(cover.height).toBe("100%");
+    expect(cover.height).toBe("180px"); // Last declaration is the mobile override.
+    const css = read("client/src/components/profile-community.css");
+    expect(css).toMatch(/ff-profile-masthead > \.ff-profile-cover\s*\{[^}]*height:\s*230px/);
+    expect(css).not.toMatch(/ff-profile-cover::after/);
+    expect(cssDeclarations("ff-profile-portrait")["margin-top"]).toContain("--ff-profile-avatar-overlap");
     const image = cssDeclarations("ff-profile-cover-image");
     expect(image["object-fit"]).toBe("cover");
     expect(image.width).toBe("100%");
@@ -128,7 +144,7 @@ describe("Profile full-masthead cover and position amendments", () => {
     const masthead = cssDeclarations("ff-profile-masthead");
     expect(masthead.position).toBe("relative");
     expect(["hidden", "clip"]).toContain(cover.overflow);
-    expect(cover["border-radius"]).toBe("inherit");
+    expect(["hidden", "clip"]).not.toContain(masthead.overflow);
     expect(masthead.isolation).toBe("isolate");
     // Clipping only the cover preserves foreground relationship menus.
     // Computed desktop/320/390 geometry, stacking and legibility are browser cases.
@@ -212,7 +228,7 @@ describe("Profile full-masthead cover and position amendments", () => {
     expect(discard).not.toMatch(/\.mutate(?:Async)?\(|localStorage\.setItem/);
   });
 
-  it("passes a controlled owner-only editor and measured masthead ratio", () => {
+  it("passes a controlled owner-only editor and measured photo-stage ratio", () => {
     const profile = parse("client/src/pages/Profile.tsx");
     const editor = elements(profile).find(node => opening(node)?.tagName.getText() === "ProfileCoverEditor");
     expect(editor).toBeDefined();
@@ -226,7 +242,8 @@ describe("Profile full-masthead cover and position amendments", () => {
     expect(attribute(editor!, "onCancel")).toContain("discardCoverDraft");
     expect(profile.getText()).toMatch(/\.getBoundingClientRect\(\)/);
     expect(profile.getText()).toMatch(/\.width\s*\/\s*[\w.]+\.height/);
-    expect(elements(profile).some(node => classToken(node, "ff-profile-masthead") && attribute(node, "ref") !== "")).toBe(true);
+    expect(elements(profile).some(node => classToken(node, "ff-profile-cover") && attribute(node, "ref") !== "")).toBe(true);
+    expect(elements(profile).some(node => classToken(node, "ff-profile-masthead") && attribute(node, "ref") !== "")).toBe(false);
   });
 
   it("provides an accessible Dialog with slider, presets and pointer capture", () => {

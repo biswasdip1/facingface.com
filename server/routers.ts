@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { registrationInputSchema } from "@shared/registration";
+import { parseRssItems } from "./newsFeed";
 import { landingRouter } from "./landingRouter";
 import { toPublicProfile, toProfileForViewer } from "./publicProfile";
 import { assertDirectMessagingAllowed, directMessageRecipient } from "./dmSafety";
@@ -4671,42 +4672,6 @@ const feedAdsRouter = router({
 });
 
 // ─── Home News Feed Router ──────────────────────────────────────────────────
-type NewsFeedItem = {
-  title: string;
-  link: string;
-  sourceName: string;
-  language: string;
-  publishedAt: string | null;
-};
-
-function decodeXmlEntities(value: string): string {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .trim();
-}
-
-function readXmlTag(block: string, tag: string): string | null {
-  const match = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
-  return match ? decodeXmlEntities(match[1].replace(/<[^>]+>/g, "")) : null;
-}
-
-function parseRssItems(xml: string, sourceName: string, language: string, limit: number): NewsFeedItem[] {
-  const itemBlocks = Array.from(xml.matchAll(/<item[\s\S]*?<\/item>/gi)).map((m) => m[0]);
-  const entryBlocks = itemBlocks.length > 0 ? itemBlocks : Array.from(xml.matchAll(/<entry[\s\S]*?<\/entry>/gi)).map((m) => m[0]);
-  return entryBlocks.slice(0, limit).map((block) => {
-    const title = readXmlTag(block, "title") ?? "News update";
-    const atomLink = block.match(/<link[^>]+href=["']([^"']+)["'][^>]*>/i)?.[1] ?? null;
-    const link = readXmlTag(block, "link") ?? atomLink ?? "#";
-    const publishedAt = readXmlTag(block, "pubDate") ?? readXmlTag(block, "published") ?? readXmlTag(block, "updated");
-    return { title, link, sourceName, language, publishedAt };
-  }).filter((item) => item.title && item.link);
-}
-
 const newsFeedRouter = router({
   headlines: publicProcedure
     .input(z.object({ perSource: z.number().int().min(1).max(8).default(4) }).optional())
@@ -4721,7 +4686,7 @@ const newsFeedRouter = router({
           });
           if (!response.ok) throw new Error(`RSS fetch failed: ${response.status}`);
           const xml = await response.text();
-          return parseRssItems(xml, source.name, source.language, perSource);
+          return parseRssItems(xml, source.name, source.language, perSource, source.feedUrl);
         })
       );
       return results.flatMap((result) => result.status === "fulfilled" ? result.value : []).slice(0, 12);

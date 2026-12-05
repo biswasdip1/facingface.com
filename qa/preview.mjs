@@ -75,9 +75,9 @@ function resolve(name,input={},guest=false,method='GET'){
  if(name==='users.search'||name==='search.users')return Object.values(users).filter(u=>u.name.toLowerCase().includes((i.query??i.search??'').toLowerCase()));
  // Invented headlines for typography QA, never fetched from a real news source.
  if(name==='newsFeed.headlines')return [
-  {title:'A little more room for community conversations',link:'https://example.invalid/sample-news/community',sourceName:'Sample community news',language:'en',publishedAt:date.toISOString()},
-  {title:'स्थानीय समुदायमा नयाँ विचार र अनुभव बाँड्ने अवसर',link:'https://example.invalid/sample-news/nepali',sourceName:'नमुना नेपाली समाचार',language:'ne',publishedAt:date.toISOString()},
-  {title:'Weekend walks bring neighbours together',link:'https://example.invalid/sample-news/walks',sourceName:'Sample local stories',language:'en',publishedAt:date.toISOString()}
+  {title:'A little more room for community conversations',link:'https://example.invalid/sample-news/community',sourceName:'Sample community news',language:'en',publishedAt:date.toISOString(),imageUrl:photo},
+  {title:'स्थानीय समुदायमा नयाँ विचार र अनुभव बाँड्ने अवसर',link:'https://example.invalid/sample-news/nepali',sourceName:'नमुना नेपाली समाचार',language:'ne',publishedAt:date.toISOString(),imageUrl:null},
+  {title:'Weekend walks bring neighbours together',link:'https://example.invalid/sample-news/walks',sourceName:'Sample local stories',language:'en',publishedAt:date.toISOString(),imageUrl:'/__preview__/assets/missing-news-thumbnail.jpg'}
  ];
  if(name==='feedNews.list')return [];
  if(method==='POST')throw new Error('Preview only: this action is disabled. No live data has been changed.');

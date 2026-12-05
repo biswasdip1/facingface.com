@@ -10,7 +10,7 @@
   font-family: "Inter", sans-serif;
 }
 .ff-feed-main { width: 100%; min-width: 0; }
-.ff-feed-intro { padding: 3px 3px 23px; }
+.ff-feed-intro { padding: 0 3px 16px; }
 .ff-section-eyebrow {
   display: flex;
   align-items: center;
@@ -25,13 +25,14 @@
 }
 .ff-feed-intro .ff-section-eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: var(--ff-warm); }
 .ff-feed-intro h1 {
-  margin: 10px 0 8px;
+  margin: 0;
   font-family: "Manrope", "Inter", sans-serif;
-  font-size: clamp(1.875rem, 2.7vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1.2;
-  color: var(--ff-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--ff-brand);
   overflow-wrap: anywhere;
 }
 .ff-feed-intro h1 > span { color: var(--ff-brand); }
@@ -136,14 +137,17 @@
   box-shadow: var(--ff-shadow);
   overflow: hidden;
 }
-.ff-news-heading { display: flex; align-items: center; gap: 11px; }
+.ff-news-heading { display: flex; align-items: center; gap: 11px; padding-bottom: 14px; border-bottom: 1px solid var(--ff-border); }
 .ff-news-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 40px; border-radius: 12px; background: var(--ff-brand-soft); color: var(--ff-brand); }
 .ff-news-heading .ff-section-eyebrow { font-size: .75rem; letter-spacing: 0.1em; }
-.ff-news-heading h2 { margin: 4px 0 0; color: var(--ff-ink); font-family: "Manrope", "Inter", sans-serif; font-size: 1.375rem; font-weight: 750; line-height: 1.3; letter-spacing: -0.04em; }
+.ff-news-heading h2 { margin: 0; color: var(--ff-ink); font-family: "Manrope", "Inter", sans-serif; font-size: 1.125rem; font-weight: 750; line-height: 1.4; letter-spacing: -0.02em; }
 .ff-news-language { margin: 16px 0 0; padding-bottom: 15px; border-bottom: 1px solid var(--ff-border); color: var(--ff-muted); font-size: .75rem; line-height: 1.5; }
-.ff-news-list { max-height: calc(100dvh - 325px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ff-border) transparent; }
-.ff-news-item { display: block; padding: 17px 0; border-bottom: 1px solid var(--ff-border); text-decoration: none; }
+.ff-news-list { max-height: calc(100dvh - 240px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ff-border) transparent; }
+.ff-news-item { display: flex; align-items: flex-start; gap: 12px; padding: 17px 0; border-bottom: 1px solid var(--ff-border); text-decoration: none; }
 .ff-news-item:last-child { border-bottom: 0; }
+.ff-news-item-copy { flex: 1; min-width: 0; }
+.ff-news-thumbnail { display: grid; place-items: center; flex: 0 0 88px; height: 72px; margin-top: 2px; overflow: hidden; border: 1px solid var(--ff-border); border-radius: 10px; background: var(--ff-brand-soft); color: var(--ff-brand); }
+.ff-news-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ff-news-source { display: flex; align-items: start; justify-content: space-between; gap: 12px; color: var(--ff-brand); font-size: .75rem; font-weight: 700; line-height: 1.6; letter-spacing: 0.06em; text-transform: uppercase; }
 .ff-news-source > span { overflow-wrap: anywhere; }
 .ff-news-source > svg { flex-shrink: 0; margin-top: 1px; color: var(--ff-muted); opacity: 0.65; }
@@ -186,8 +190,8 @@
 
 @media (max-width: 639px) {
   .ff-community-feed { padding: 21px 12px 32px; }
-  .ff-feed-intro { padding: 0 3px 19px; }
-  .ff-feed-intro h1 { margin-top: 9px; font-size: clamp(1.75rem, 6.5vw, 2.125rem); }
+  .ff-feed-intro { padding: 0 3px 14px; }
+  .ff-feed-intro h1 { margin: 0; font-size: 1rem; }
   .ff-feed-intro-copy { max-width: 38ch; font-size: .9375rem; line-height: 1.7; }
   .ff-section-eyebrow { font-size: .75rem; }
   .ff-story-card { padding: 15px 14px 12px; margin-bottom: 21px; }
@@ -213,7 +217,7 @@
 }
 @media (min-width: 1024px) {
   .ff-mobile-discovery { display: none; }
-  .ff-feed-intro { padding-bottom: 25px; }
+  .ff-feed-intro { padding-bottom: 16px; }
 }
 @media (min-width: 1536px) {
   .ff-community-feed { max-width: 1664px; padding-inline: 32px; }

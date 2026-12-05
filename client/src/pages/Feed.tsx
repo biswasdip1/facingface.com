@@ -9,6 +9,7 @@ import PeopleYouMayKnow from "@/components/PeopleYouMayKnow";
 import SuggestedPages from "@/components/SuggestedPages";
 import ForYouFeed from "@/components/ForYouFeed";
 import HomeMenuFrame from "@/components/HomeMenuFrame";
+import NewsThumbnail from "@/components/NewsThumbnail";
 import "@/components/community-feed.css";
 
 import { AlertTriangle, Loader2, Radio, Users, RefreshCw, Mail, Play, Eye, MessageCircle, Newspaper, ExternalLink, BadgeCheck, ChevronDown, Gift, CalendarDays, Building2, UsersRound, Megaphone, MoreHorizontal, Clock3, Sparkles } from "lucide-react";
@@ -35,6 +36,7 @@ type NewsHeadline = {
   sourceName: string;
   language: string;
   publishedAt: string | null;
+  imageUrl?: string | null;
 };
 
 function RightNewsFeed() {
@@ -48,12 +50,8 @@ function RightNewsFeed() {
     <aside className="ff-news-card" aria-labelledby="ff-news-heading">
       <div className="ff-news-heading">
         <span className="ff-news-icon"><Newspaper size={18} aria-hidden="true" /></span>
-        <div>
-          <p className="ff-section-eyebrow">A wider perspective</p>
-          <h2 id="ff-news-heading">In the news</h2>
-        </div>
+        <h2 id="ff-news-heading">Today's Latest News</h2>
       </div>
-      <p className="ff-news-language">Headlines in English & Nepali</p>
 
       {isLoading ? (
         <div className="ff-news-status" role="status">
@@ -75,6 +73,8 @@ function RightNewsFeed() {
               rel="noopener noreferrer"
               className="ff-news-item"
             >
+              <NewsThumbnail src={item.imageUrl} />
+              <div className="ff-news-item-copy">
               <div className="ff-news-source">
                 <span>{item.sourceName}</span>
                 <ExternalLink size={12} aria-hidden="true" />
@@ -87,6 +87,7 @@ function RightNewsFeed() {
                     : item.language.toUpperCase()}
                 </p>
               )}
+              </div>
             </a>
           ))}
         </div>
@@ -409,9 +410,7 @@ export default function Feed() {
 
         <main className="ff-feed-main min-w-0" aria-label="Community feed">
         <header className="ff-feed-intro">
-          <p className="ff-section-eyebrow"><span aria-hidden="true" />Your daily connection</p>
-          <h1>Your community, <span>closer.</span></h1>
-          <p className="ff-feed-intro-copy">The people, moments and conversations that matter to you.</p>
+          <h1>your daily connection</h1>
         </header>
 
         <nav className="ff-mobile-discovery" aria-label="Discover your community">
@@ -555,15 +554,10 @@ export default function Feed() {
         )}
 
         {/* Stories */}
-        <section id="story-bar" className="ff-story-card" aria-labelledby="ff-stories-heading">
-          <div className="ff-story-heading"><h2 id="ff-stories-heading">Little moments</h2><span>Stories from your circle</span></div>
+        <section id="story-bar" className="ff-story-card" aria-label="Stories">
           <StoryBar variant="card" />
         </section>
 
-        <div className="ff-feed-order-heading">
-          <h2>Your feed</h2>
-          <span>{feedMode === "latest" ? "Newest first" : "Picked for you"}</span>
-        </div>
         <div role="tablist" aria-label="Home feed order" className="ff-feed-tabs">
           <button type="button" role="tab" id="latest-feed-tab" aria-selected={feedMode === "latest"} aria-controls="home-feed-panel" onClick={showLatest}><Clock3 size={15} aria-hidden="true" />Latest</button>
           <button type="button" role="tab" id="for-you-feed-tab" aria-selected={feedMode === "forYou"} aria-controls="home-feed-panel" onClick={() => setFeedMode("forYou")}><Sparkles size={15} aria-hidden="true" />For You</button>
@@ -635,8 +629,7 @@ export default function Feed() {
                   {showVideoReel && <InlineVideoReel reels={inlineReels} slot={cycleSlot} />}
                   {showPeopleYouMayKnow && <PeopleYouMayKnow />}
                   {showStoryReel && (
-                    <div className="ff-story-card ff-story-card-inline">
-                      <div className="ff-story-heading"><h2>More little moments</h2><span>From your circle</span></div>
+                    <div className="ff-story-card ff-story-card-inline" role="region" aria-label="More stories">
                       <StoryBar variant="card" />
                     </div>
                   )}

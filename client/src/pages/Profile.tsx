@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { startRegistration, startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -91,6 +91,7 @@ export default function Profile() {
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [cropPosition, setCropPosition] = useState({ y: 50 }); // percent
   const [coverAspectRatio, setCoverAspectRatio] = useState(3);
+  // This ref measures only the photo stage, never the information below it.
   const mastheadRef = useRef<HTMLDivElement>(null);
   // Avatar crop state
   const [avatarCropSrc, setAvatarCropSrc] = useState<string | null>(null);
@@ -506,6 +507,21 @@ export default function Profile() {
     if (cropSrc) setCoverLightboxOpen(false);
   }, [cropSrc]);
 
+  // Keep the editor framing in sync with the actual stage on resize and when
+  // a first-cover draft expands the compact, empty stage to its photo height.
+  useLayoutEffect(() => {
+    const stage = mastheadRef.current;
+    if (!stage) return;
+    measureCoverPreview();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureCoverPreview);
+    observer?.observe(stage);
+    window.addEventListener("resize", measureCoverPreview);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measureCoverPreview);
+    };
+  }, [profileData?.user.id, cropSrc]);
+
   if (!targetId) return null;
 
   if (profileLoading) {
@@ -636,9 +652,10 @@ export default function Profile() {
           />
         )}
 
-        {/* Full-header photo background; profile controls remain separate foreground elements. */}
-        <div ref={mastheadRef} className={`ff-profile-masthead${user.coverPhoto ? " has-cover" : ""}${editing ? " is-editing" : ""}`}>
+        {/* Only the portrait overlaps the short cover; all information stays below. */}
+        <div className={`ff-profile-masthead${user.coverPhoto ? " has-cover" : ""}${cropSrc ? " is-cover-preview" : ""}${editing ? " is-editing" : ""}`}>
           <div
+            ref={mastheadRef}
             className={`ff-profile-cover relative overflow-hidden${user.coverPhoto ? " cursor-pointer" : " ff-profile-cover-blank"}`}
             onClick={user.coverPhoto ? () => { if (!cropSrc && !coverUploading) setCoverLightboxOpen(true); } : undefined}
             role={user.coverPhoto ? "button" : undefined}
@@ -654,18 +671,7 @@ export default function Profile() {
             {user.coverPhoto && <img src={user.coverPhoto} alt="Cover" className="ff-profile-cover-image w-full h-full object-cover" style={{ objectPosition: `center ${savedCropY}%` }} />}
             {coverUploading && <div className="absolute inset-0 z-30 flex items-center justify-center gap-2 bg-black/50 text-white pointer-events-none"><Loader2 size={28} className="animate-spin" /><span>Saving cover…</span></div>}
           </div>
-          <div className="ff-profile-kicker">
-            <span>FacingFace <span aria-hidden="true">/</span> Community</span>
-            <span>{isOwnProfile ? "Your profile" : "Member profile"}</span>
-          </div>
-          <div className="ff-profile-cover-tools">
-            {user.coverPhoto && <button type="button" disabled={coverUploading} onClick={() => { if (!cropSrc) setCoverLightboxOpen(true); }} aria-label="Open cover photo viewer"><Eye size={15} aria-hidden="true" />View photo</button>}
-            {isOwnProfile && <>
-              {user.coverPhoto && <button type="button" disabled={coverUploading} onClick={openCurrentCoverAdjustment} aria-label="Adjust cover photo"><Edit2 size={15} aria-hidden="true" />Adjust photo</button>}
-              <button type="button" disabled={coverUploading} onClick={openCoverPicker} aria-label={user.coverPhoto ? "Change cover photo" : "Add cover photo"}><Camera size={15} aria-hidden="true" />{user.coverPhoto ? "Change Cover" : "Add Cover Photo"}</button>
-              <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} />
-            </>}
-          </div>
+          <div className="ff-profile-information">
           <div className="ff-profile-overview">
             <div className="ff-profile-identity">
               {/* Avatar — with gradient story ring when user has active stories */}
@@ -745,6 +751,10 @@ export default function Profile() {
                 )}
               </div>
               <div className="ff-profile-introduction">
+                <div className="ff-profile-kicker">
+                  <span>FacingFace <span aria-hidden="true">/</span> Community</span>
+                  <span>{isOwnProfile ? "Your profile" : "Member profile"}</span>
+                </div>
             {/* Name & bio */}
             {editing ? (
               <div className="ff-profile-edit-form space-y-3">
@@ -856,6 +866,14 @@ export default function Profile() {
               </>
             )}
               </div>
+            </div>
+            <div className="ff-profile-cover-tools">
+              {user.coverPhoto && <button type="button" disabled={coverUploading} onClick={() => { if (!cropSrc) setCoverLightboxOpen(true); }} aria-label="Open cover photo viewer"><Eye size={15} aria-hidden="true" />View photo</button>}
+              {isOwnProfile && <>
+                {user.coverPhoto && <button type="button" disabled={coverUploading} onClick={openCurrentCoverAdjustment} aria-label="Adjust cover photo"><Edit2 size={15} aria-hidden="true" />Adjust photo</button>}
+                <button type="button" disabled={coverUploading} onClick={openCoverPicker} aria-label={user.coverPhoto ? "Change cover photo" : "Add cover photo"}><Camera size={15} aria-hidden="true" />{user.coverPhoto ? "Change Cover" : "Add Cover Photo"}</button>
+                <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} />
+              </>}
             </div>
           </div>
             {/* Relationship and member actions retain their existing authorization. */}
@@ -1121,6 +1139,7 @@ export default function Profile() {
                 </div>
               ))}
             </div>
+          </div>
         </div>
 
         <div className="ff-profile-body">

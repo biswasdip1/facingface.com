@@ -143,7 +143,7 @@
   .ff-home-menu { display: block; position: sticky; top: 92px; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ff-border) transparent; }
 }
 @media (min-width: 1280px) {
-  .ff-home-grid { grid-template-columns: clamp(224px, 18vw, 272px) minmax(0, 880px) clamp(272px, 21vw, 320px); gap: clamp(20px, 1.7vw, 28px); }
+  .ff-home-grid { grid-template-columns: clamp(224px, 17vw, 264px) minmax(0, 880px) clamp(304px, 24vw, 368px); gap: clamp(20px, 1.7vw, 28px); }
   .ff-home-news-column { display: block; position: sticky; top: 92px; max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ff-border) transparent; }
 }
 

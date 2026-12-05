@@ -22,34 +22,36 @@
 }
 
 .ff-community-profile .ff-profile-masthead {
+  --ff-profile-inset: clamp(20px, 2.8vw, 30px);
+  --ff-profile-avatar-size: 112px;
+  --ff-profile-avatar-overlap: 52px;
   position: relative;
   isolation: isolate;
   margin-bottom: 24px;
-  padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--ff-border, var(--its-border));
   border-radius: var(--ff-radius, 20px);
   background: var(--ff-card, var(--its-surface));
   box-shadow: var(--ff-shadow, 0 4px 22px rgb(0 0 0 / 4%));
 }
 
-/* Clip only the photo, never the masthead or its relationship menus. */
-.ff-community-profile .ff-profile-masthead > :is(.ff-profile-kicker, .ff-profile-cover-tools, .ff-profile-overview, .ff-profile-actions, .ff-profile-stats) {
+/* The photo alone is clipped; the portrait and relationship menus can overflow. */
+.ff-community-profile .ff-profile-information {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  padding: var(--ff-profile-inset);
 }
 
-.ff-community-profile .ff-profile-masthead.has-cover {
-  min-height: 360px;
+.ff-community-profile .ff-profile-information > :is(.ff-profile-overview, .ff-profile-actions, .ff-profile-stats) {
+  position: relative;
 }
 
 .ff-community-profile .ff-profile-kicker {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 26px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--ff-border, var(--its-border));
+  gap: 4px 12px;
+  margin-bottom: 12px;
   color: var(--ff-muted, var(--its-text-muted));
   font-size: 10px;
   font-weight: 650;
@@ -69,9 +71,9 @@
 
 .ff-community-profile .ff-profile-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: clamp(20px, 3vw, 36px);
+  gap: 20px 24px;
 }
 
 .ff-community-profile .ff-profile-identity {
@@ -79,13 +81,15 @@
   align-items: flex-start;
   gap: 22px;
   min-width: 0;
-  padding-block: 8px;
 }
 
 .ff-community-profile .ff-profile-portrait {
-  width: 104px;
-  height: 104px;
-  margin: 0;
+  width: var(--ff-profile-avatar-size);
+  height: var(--ff-profile-avatar-size);
+  margin-top: calc(-1 * (var(--ff-profile-inset) + var(--ff-profile-avatar-overlap)));
+  border-radius: 23px;
+  background: var(--ff-card, var(--its-surface));
+  box-shadow: 0 0 0 4px var(--ff-card, var(--its-surface));
   isolation: isolate;
 }
 
@@ -195,15 +199,14 @@
 }
 
 .ff-community-profile .ff-profile-masthead > .ff-profile-cover {
-  position: absolute;
-  inset: 0;
+  position: relative;
   z-index: 0;
   width: 100%;
-  height: 100%;
+  height: 230px;
   min-height: 0;
   overflow: hidden;
   border: 0;
-  border-radius: inherit;
+  border-radius: var(--ff-radius, 20px) var(--ff-radius, 20px) 0 0;
 }
 
 .ff-community-profile .ff-profile-cover-image {
@@ -214,20 +217,14 @@
 }
 
 .ff-community-profile .ff-profile-cover-blank {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--ff-brand-soft, var(--its-surface-alt)) 45%, transparent), transparent 70%);
+  background: var(--ff-brand-soft, var(--its-surface-alt));
   pointer-events: none;
 }
 
-.ff-community-profile .has-cover > .ff-profile-cover::after {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(115deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 4%) 65%),
-    linear-gradient(0deg, color-mix(in srgb, var(--ff-card, var(--its-surface)) 32%, transparent), transparent 55%);
-  pointer-events: none;
-  content: "";
+/* Empty profiles stay compact. A first-cover draft uses the eventual photo
+   height so the measured editor preview matches the saved cover framing. */
+.ff-community-profile .ff-profile-masthead:not(.is-cover-preview) > .ff-profile-cover-blank {
+  height: 112px;
 }
 
 .ff-community-profile .ff-profile-cover-tools {
@@ -237,9 +234,8 @@
   justify-content: flex-end;
   gap: 8px;
   width: fit-content;
-  max-width: min(100%, 560px);
+  max-width: 310px;
   margin-left: auto;
-  margin-bottom: 20px;
 }
 
 .ff-community-profile .ff-profile-cover-tools:empty {
@@ -282,50 +278,13 @@
   flex-shrink: 0;
 }
 
-.ff-community-profile .has-cover .ff-profile-kicker {
-  margin-bottom: 12px;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.ff-community-profile .has-cover .ff-profile-kicker > span {
-  padding: 6px 9px;
-  border-radius: 7px;
-  background: var(--ff-card, var(--its-surface));
-}
-
-/* The open space above and to the right of the identity keeps the photo visible. */
-.ff-community-profile .has-cover .ff-profile-cover-tools {
-  margin-bottom: 32px;
-}
-
-.ff-community-profile .has-cover .ff-profile-identity {
-  width: 100%;
-  max-width: 680px;
-  padding: 18px;
-  border: 1px solid var(--ff-border, var(--its-border));
-  border-radius: 16px;
-  background: var(--ff-card, var(--its-surface));
-  box-shadow: 0 4px 18px rgb(0 0 0 / 8%);
-}
-
 .ff-community-profile .ff-profile-actions {
   margin-top: 25px;
   margin-bottom: 24px;
 }
 
-.ff-community-profile .ff-profile-masthead > .ff-profile-actions {
+.ff-community-profile .ff-profile-information > .ff-profile-actions {
   z-index: 3;
-}
-
-.ff-community-profile .has-cover .ff-profile-actions {
-  width: fit-content;
-  max-width: min(100%, 680px);
-  margin-block: 14px;
-  padding: 10px;
-  border: 1px solid var(--ff-border, var(--its-border));
-  border-radius: 14px;
-  background: var(--ff-card, var(--its-surface));
 }
 
 .ff-community-profile .ff-profile-actions .its-btn {
@@ -390,15 +349,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-top: 20px;
   border-top: 1px solid var(--ff-border, var(--its-border));
-}
-
-.ff-community-profile .has-cover .ff-profile-stats {
-  width: 100%;
-  max-width: 680px;
-  padding: 16px 10px;
-  border: 1px solid var(--ff-border, var(--its-border));
-  border-radius: 14px;
-  background: var(--ff-card, var(--its-surface));
 }
 
 .ff-community-profile .ff-profile-stat {
@@ -669,13 +619,23 @@
     gap: 17px;
   }
 
-  .ff-community-profile .ff-profile-portrait {
-    width: 88px;
-    height: 88px;
+  .ff-community-profile .ff-profile-masthead {
+    --ff-profile-avatar-size: 96px;
+    --ff-profile-avatar-overlap: 44px;
   }
 }
 
 @media (max-width: 900px) {
+  .ff-community-profile .ff-profile-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ff-community-profile .ff-profile-cover-tools {
+    justify-content: flex-start;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
   .ff-community-profile .ff-profile-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -698,15 +658,24 @@
   }
 
   .ff-community-profile .ff-profile-masthead {
-    padding: 18px;
+    --ff-profile-inset: 18px;
+    --ff-profile-avatar-size: 88px;
+    --ff-profile-avatar-overlap: 40px;
     margin-bottom: 16px;
+  }
+
+  .ff-community-profile .ff-profile-masthead > .ff-profile-cover {
+    height: 180px;
+  }
+
+  .ff-community-profile .ff-profile-masthead:not(.is-cover-preview) > .ff-profile-cover-blank {
+    height: 96px;
   }
 
   .ff-community-profile .ff-profile-kicker {
     align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 18px;
-    padding-bottom: 12px;
+    gap: 4px 8px;
+    margin-bottom: 10px;
     font-size: 9px;
     letter-spacing: 0.08em;
   }
@@ -721,13 +690,11 @@
   }
 
   .ff-community-profile .ff-profile-identity {
-    gap: 16px;
-    padding-block: 0;
+    gap: 14px;
   }
 
   .ff-community-profile .ff-profile-portrait {
-    width: 76px;
-    height: 76px;
+    border-radius: 19px;
   }
 
   .ff-community-profile :is(.ff-profile-portrait-image, .ff-profile-portrait-empty, .ff-profile-portrait-loading) {
@@ -756,24 +723,6 @@
     flex: 0 1 auto;
     padding-inline: 10px;
     font-size: 11px;
-  }
-
-  .ff-community-profile .has-cover .ff-profile-kicker {
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  .ff-community-profile .has-cover .ff-profile-cover-tools {
-    margin-bottom: 48px;
-  }
-
-  .ff-community-profile .has-cover .ff-profile-identity {
-    gap: 12px;
-    padding: 14px;
-  }
-
-  .ff-community-profile .has-cover .ff-profile-stats {
-    padding: 14px 6px;
   }
 
   .ff-community-profile .ff-profile-actions {
