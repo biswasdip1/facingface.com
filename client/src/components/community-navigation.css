@@ -1,0 +1,444 @@
+/* Community navigation is opt-in: visitor Page headers never receive these
+   styles. The dock only renders for authenticated users. */
+.ff-community-header {
+  background: var(--ff-card, var(--its-nav-bg)) !important;
+  border-color: var(--ff-border, var(--its-nav-border)) !important;
+  box-shadow: 0 2px 18px
+    color-mix(in srgb, var(--ff-ink, #183c3c) 3%, transparent);
+}
+.ff-community-header .ff-desktop-brand-wordmark,
+.ff-community-header .ff-mobile-brand > span {
+  color: var(--ff-brand, #17635e) !important;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.055em !important;
+}
+.ff-community-header .ff-mobile-brand > span {
+  font-size: 1.125rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ff-community-header .ff-desktop-brand-wordmark > span,
+.ff-community-header .ff-mobile-brand > span > span {
+  color: var(--ff-muted, var(--its-text-muted)) !important;
+  font-weight: 500;
+  font-size: 0.8125rem !important;
+  letter-spacing: -0.02em !important;
+}
+.ff-community-header .ff-primary-link {
+  border-radius: 999px;
+  color: var(--ff-muted, var(--its-text-muted)) !important;
+  background: transparent !important;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+.ff-community-header .ff-primary-link:hover {
+  background: var(--ff-canvas, var(--its-surface)) !important;
+  color: var(--ff-ink, var(--its-text-primary)) !important;
+}
+.ff-community-header .ff-primary-link[aria-current="page"] {
+  color: var(--ff-brand, #17635e) !important;
+  background: var(--ff-brand-soft, #e8f2ed) !important;
+}
+.ff-community-header .ff-header-tool,
+.ff-community-header .ff-desktop-search-shortcut {
+  color: var(--ff-muted, var(--its-text-muted)) !important;
+  background: transparent !important;
+  border-color: var(--ff-border, var(--its-border)) !important;
+  border-radius: 50%;
+}
+.ff-community-header .ff-header-tool:hover,
+.ff-community-header .ff-desktop-search-shortcut:hover,
+.ff-community-header .ff-header-tool[aria-expanded="true"],
+.ff-community-header .ff-header-tool[aria-current="page"] {
+  color: var(--ff-brand, #17635e) !important;
+  background: var(--ff-brand-soft, #e8f2ed) !important;
+}
+.ff-community-header .ff-mobile-header-tools .ff-header-tool > svg {
+  width: 21px;
+  height: 21px;
+}
+.ff-community-header .ff-account-trigger {
+  background: var(--ff-canvas, var(--its-surface)) !important;
+}
+.ff-community-header .ff-signout-button {
+  border: 1px solid var(--ff-border, var(--its-border));
+  color: var(--ff-muted, var(--its-text-muted)) !important;
+  background: transparent !important;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.ff-community-header .ff-signout-button:hover {
+  color: var(--ff-warm, #a6553c) !important;
+  background: var(--ff-canvas, var(--its-surface)) !important;
+}
+.ff-community-header .ff-desktop-account-tools > a[href="/admin"] {
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.ff-community-header .ff-notification-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ff-warm, #a6553c);
+  box-shadow: 0 0 0 2px var(--ff-card, var(--its-surface));
+}
+.ff-community-header .ff-search-field {
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--ff-canvas, var(--its-surface)) !important;
+}
+.ff-community-header .ff-search-field:focus-within {
+  border-color: var(--ff-brand, #17635e) !important;
+  box-shadow: 0 0 0 3px var(--ff-brand-soft, #e8f2ed);
+}
+.ff-community-header .ff-search-field input {
+  min-width: 0;
+  font-size: max(1rem, 16px);
+  line-height: 1.4;
+  color: var(--ff-ink, var(--its-text-primary)) !important;
+}
+.ff-community-header .ff-search-field input::placeholder {
+  color: var(--ff-muted, var(--its-text-muted));
+  opacity: 1;
+}
+.ff-community-header .ff-search-field > svg {
+  width: 16px;
+  height: 16px;
+}
+.ff-community-header .ff-mobile-search-overlay {
+  background: var(--ff-card, var(--its-nav-bg)) !important;
+  border-color: var(--ff-border, var(--its-nav-border)) !important;
+}
+.ff-community-header .ff-mobile-search-overlay > button {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.ff-community-header .ff-search-results {
+  margin-top: 8px;
+  border-radius: 16px;
+  background: var(--ff-card, var(--its-surface)) !important;
+  border-color: var(--ff-border, var(--its-border)) !important;
+  box-shadow: var(--ff-shadow, 0 12px 36px #183c3c14);
+  overflow: auto;
+  min-width: 0;
+  width: min(20.75rem, calc(100vw - 2rem));
+  font-size: 0.875rem;
+  line-height: 1.45;
+  /* Inline result limits remain capped by the visible, zoomed viewport. */
+  max-height: min(20rem, calc(100vh - 88px)) !important;
+  max-height: min(20rem, calc(100dvh - 88px)) !important;
+  overscroll-behavior: contain;
+}
+.ff-community-header .ff-mobile-search-overlay .ff-search-results {
+  width: auto;
+  left: 12px;
+  right: 12px;
+}
+.ff-community-header .ff-search-results button > div:last-child > :first-child {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ff-community-header
+  .ff-search-results
+  button
+  > div:last-child
+  > :not(:first-child) {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.ff-community-header .ff-search-results .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ff-community-header .ff-search-results > div,
+.ff-community-header .ff-search-results > p {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ff-community-header .ff-account-menu {
+  width: min(20.75rem, calc(100vw - 2rem));
+  min-width: 0;
+  box-sizing: border-box;
+  /* Override the JSX viewport limit to reserve the flyout gap and bottom inset. */
+  max-height: calc(100vh - 88px - env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px)) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-top: 12px;
+  border-radius: var(--ff-radius, 20px);
+  border-color: var(--ff-border, var(--its-border)) !important;
+  background: var(--ff-card, var(--its-surface)) !important;
+  box-shadow: var(--ff-shadow, 0 16px 48px #183c3c1a);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: 6px;
+}
+.ff-community-header .ff-account-menu-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 16px;
+  border-bottom: 1px solid var(--ff-border, var(--its-border));
+}
+.ff-community-header .ff-account-menu-identity > span {
+  width: 36px !important;
+  height: 36px !important;
+  border-width: 1px;
+  flex-shrink: 0;
+}
+.ff-community-header .ff-account-menu-identity > span > span {
+  font-size: 1rem;
+}
+.ff-community-header .ff-account-menu-identity > div {
+  min-width: 0;
+}
+.ff-community-header .ff-account-menu-identity strong,
+.ff-community-header .ff-account-menu-identity div > span {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.ff-community-header .ff-account-menu-identity strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ff-ink, var(--its-text-primary));
+}
+.ff-community-header .ff-account-menu-identity div > span {
+  color: var(--ff-muted, var(--its-text-muted));
+  font-size: 0.8125rem;
+  margin-top: 2px;
+}
+.ff-community-header .ff-account-menu a,
+.ff-community-header .ff-account-menu button:not([aria-pressed]) {
+  min-height: 44px;
+  padding-block: 0.625rem;
+  font-size: 1rem;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ff-community-header .ff-account-menu a > svg,
+.ff-community-header .ff-account-menu button:not([aria-pressed]) > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.ff-community-header .ff-account-menu a > span {
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.ff-community-header .ff-account-menu button:not([aria-pressed]) > span {
+  min-width: 0;
+}
+.ff-community-header .ff-account-menu > button[aria-label="Sign out"] {
+  justify-content: flex-start;
+  background: var(--ff-canvas, var(--its-surface)) !important;
+  color: var(--ff-warm, #a6553c) !important;
+}
+.ff-community-header .ff-account-menu button[aria-pressed] {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  line-height: 1;
+  border-radius: 10px;
+}
+.ff-community-header .ff-account-menu > div > p {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+.ff-community-header .ff-account-menu > div > p + div {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ff-community-header .ff-account-menu a[aria-current="page"] {
+  color: var(--ff-brand, #17635e) !important;
+  background: var(--ff-brand-soft, #e8f2ed) !important;
+}
+.ff-community-header .ff-overflow-badge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--ff-brand-soft, #e8f2ed);
+  color: var(--ff-brand, #17635e);
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+.ff-community-header a:focus-visible,
+.ff-community-header button:focus-visible,
+.ff-community-dock .ff-dock-link:focus-visible {
+  outline: 2px solid var(--ff-brand, #17635e);
+  outline-offset: 3px;
+}
+
+/* The dock occupies the existing page's 4rem clearance. Safe-area space remains
+   additive, and scroll transforms/visibility still belong to navigation policy. */
+.ff-community-dock {
+  display: none;
+}
+@media (max-width: 639px) {
+  /* Account/search content scrolls above the dock, including enlarged rem text. */
+  .ff-community-header .ff-account-menu {
+    max-height: calc(
+      100vh - 80px - 4rem - env(safe-area-inset-bottom, 0px)
+    ) !important;
+    max-height: calc(
+      100dvh - 80px - 4rem - env(safe-area-inset-bottom, 0px)
+    ) !important;
+  }
+  .ff-community-header .ff-mobile-search-overlay .ff-search-results {
+    max-height: min(
+      20rem,
+      calc(100vh - 80px - 4rem - env(safe-area-inset-bottom, 0px))
+    ) !important;
+    max-height: min(
+      20rem,
+      calc(100dvh - 80px - 4rem - env(safe-area-inset-bottom, 0px))
+    ) !important;
+  }
+  .ff-community-dock.ff-mobile-bottom-navigation {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: calc(4rem + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    right: 8px;
+    padding: 4px 3px calc(4px + env(safe-area-inset-bottom, 0px));
+    border: 1px solid var(--ff-border, var(--its-border));
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--ff-card, var(--its-surface));
+    box-shadow: 0 -5px 28px
+      color-mix(in srgb, var(--ff-ink, #183c3c) 8%, transparent);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .ff-community-dock .ff-dock-link {
+    position: relative;
+    display: flex;
+    flex: 1 0 2.875rem;
+    min-width: 2.875rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 15px;
+    padding: 0;
+    background: transparent;
+    color: var(--ff-muted, var(--its-text-muted));
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ff-community-dock .ff-dock-link[href="/messages"] {
+    flex-basis: 3.75rem;
+    min-width: 3.75rem;
+  }
+  .ff-community-dock .ff-dock-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    max-width: 100%;
+    height: 29px;
+    border-radius: 999px;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .ff-community-dock .ff-dock-label {
+    max-width: 100%;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    font-weight: 550;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    text-align: center;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .ff-community-dock .ff-dock-link[aria-current="page"] {
+    color: var(--ff-brand, #17635e);
+  }
+  .ff-community-dock .ff-dock-link[aria-current="page"] .ff-dock-icon {
+    background: var(--ff-brand-soft, #e8f2ed);
+  }
+  .ff-community-dock .ff-dock-link[aria-current="page"] .ff-dock-label {
+    font-weight: 750;
+  }
+  .ff-community-dock .ff-dock-link:hover .ff-dock-icon {
+    background: var(--ff-canvas, var(--its-surface));
+  }
+  .ff-community-dock .ff-dock-badge {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 16px;
+    min-width: 16px;
+    padding: 0 4px;
+    border: 2px solid var(--ff-card, var(--its-surface));
+    border-radius: 999px;
+    background: var(--ff-warm, #a6553c);
+    color: #fff;
+    box-sizing: content-box;
+    font-size: 0.6875rem;
+    font-weight: 750;
+    line-height: 1;
+  }
+}
+@media (max-width: 399px) {
+  /* Messages may wrap at 12px: reserve two label lines within the same 4rem dock. */
+  .ff-community-dock .ff-dock-link {
+    gap: 2px;
+  }
+  .ff-community-dock .ff-dock-icon {
+    height: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-community-header .ff-primary-link,
+  .ff-community-dock .ff-dock-icon {
+    transition: none;
+  }
+  .ff-community-header .ff-mobile-search-overlay {
+    animation: none !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .ff-community-header .ff-desktop-brand-wordmark {
+    font-size: 1.125rem;
+  }
+}
+@media (max-width: 359px) {
+  .ff-community-header .ff-mobile-brand > span {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "routes": [
+    {
+      "path": "/"
+    },
+    {
+      "path": "/profile/:id?"
+    },
+    {
+      "path": "/member-card"
+    },
+    {
+      "path": "/notifications"
+    },
+    {
+      "path": "/friends"
+    },
+    {
+      "path": "/messages"
+    },
+    {
+      "path": "/calls"
+    },
+    {
+      "path": "/groups"
+    },
+    {
+      "path": "/calls/group/:roomId"
+    },
+    {
+      "path": "/admin"
+    },
+    {
+      "path": "/admin-stop-streams"
+    },
+    {
+      "path": "/post/:id"
+    },
+    {
+      "path": "/search"
+    },
+    {
+      "path": "/forgot-password"
+    },
+    {
+      "path": "/reset-password"
+    },
+    {
+      "path": "/tag/:tag"
+    },
+    {
+      "path": "/security"
+    },
+    {
+      "path": "/blocked-users"
+    },
+    {
+      "path": "/subscription/success"
+    },
+    {
+      "path": "/subscription-tiers"
+    },
+    {
+      "path": "/subscription"
+    },
+    {
+      "path": "/reels"
+    },
+    {
+      "path": "/reels/:id"
+    },
+    {
+      "path": "/saved"
+    },
+    {
+      "path": "/contact-support"
+    },
+    {
+      "path": "/scheduled"
+    },
+    {
+      "path": "/trending"
+    },
+    {
+      "path": "/p"
+    },
+    {
+      "path": "/p/:handle"
+    },
+    {
+      "path": "/g"
+    },
+    {
+      "path": "/g/:handle"
+    },
+    {
+      "path": "/shop/new"
+    },
+    {
+      "path": "/shop/my"
+    },
+    {
+      "path": "/shop/:id"
+    },
+    {
+      "path": "/shop"
+    },
+    {
+      "path": "/birthdays"
+    },
+    {
+      "path": "/events"
+    },
+    {
+      "path": "/member/:linkId"
+    },
+    {
+      "path": "/verify-email"
+    },
+    {
+      "path": "/check-your-email"
+    },
+    {
+      "path": "/about"
+    },
+    {
+      "path": "/help"
+    },
+    {
+      "path": "/privacy"
+    },
+    {
+      "path": "/delete-account"
+    },
+    {
+      "path": "/delete-data"
+    },
+    {
+      "path": "/terms"
+    },
+    {
+      "path": "/child-safety"
+    },
+    {
+      "path": "/child-safety/"
+    },
+    {
+      "path": "/advertising"
+    },
+    {
+      "path": "/cookies"
+    }
+  ]
+}

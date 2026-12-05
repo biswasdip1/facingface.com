@@ -1,0 +1,51 @@
+/* Colours come from the variables set by the landing page so every saved theme works. */
+.panel { min-width: 0; color: var(--l-text, #292e36); }
+.heading { padding: 2px 3px 18px; }
+.titleRow { display: flex; align-items: center; justify-content: space-between; }
+.dot { display: inline-block; width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--l-accent, #b52f27); }
+.heading h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 26px; font-weight: 760; line-height: 1.35; letter-spacing: -.025em; }
+.subheading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; justify-content: space-between; }
+.subheading p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--l-muted, #5d636e); }
+.controls { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.themes { display: inline-flex; align-items: center; gap: 5px; }
+.themeButton { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; padding: 0; }
+.themeButton[aria-pressed="true"] { outline: 2px solid var(--l-accent, #b52f27); outline-offset: 1px; }
+.themeButton:focus-visible { outline: 3px solid var(--l-accent, #b52f27); outline-offset: 2px; }
+.pauseButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; min-height: 40px; padding: 8px 14px; border: 1px solid var(--l-border, #e0e3e8); border-radius: 8px; background: var(--l-card, #fff); color: var(--l-muted, #606774); font-size: 14px; font-weight: 650; cursor: pointer; }
+.pauseButton:hover:not(:disabled) { color: var(--l-accent, #a22a23); border-color: var(--l-accent, #d5b7b4); }
+.pauseButton:disabled { opacity: .45; cursor: default; }
+.viewport { height: 700px; position: relative; overflow: hidden; padding: 14px; border-radius: 14px; background: var(--l-panel, #f5f6f8); isolation: isolate; mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%); }
+.staticViewport { overflow-y: auto; mask-image: none; overscroll-behavior: auto; }
+.stateViewport { height: auto; min-height: 290px; mask-image: none; overflow: visible; }
+.track { animation: previewRoll var(--preview-duration, 70s) linear infinite; }
+.track[data-rolling="false"] { animation: none; }
+.sequence { display: grid; gap: 14px; padding-bottom: 14px; }
+.card { display: block; width: 100%; text-align: left; border: 1px solid var(--l-border, #e7e9ee); border-radius: 12px; background: var(--l-card, #fff); color: var(--l-text, #30343c); padding: 20px; cursor: pointer; }
+button.card:hover { border-color: var(--l-accent, #d5b7b4); }
+.card:focus-visible, .pauseButton:focus-visible, .empty button:focus-visible { outline: 3px solid #b52f27; outline-offset: -3px; }
+.authorLine { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar, .initial { display: block; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--l-line, #f8eae8); }
+.initial { display: inline-flex; align-items: center; justify-content: center; color: var(--l-accent, #a22a23); font-size: 17px; font-weight: 750; }
+.authorDetails { display: block; flex: 1; min-width: 0; }
+.authorName { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.authorName svg { color: #2375b7; flex-shrink: 0; }
+.metadata { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; color: var(--l-muted, #777e8a); }
+.cardLock { color: var(--l-muted, #a3a9b3); flex-shrink: 0; }
+.excerpt { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.65; letter-spacing: .005em; }
+.imageBox { position: relative; display: block; width: 100%; height: 200px; margin-top: 14px; border-radius: 8px; overflow: hidden; background: var(--l-line, #f0f1f4); }
+.imageBox img { width: 100%; height: 100%; object-fit: cover; }
+.imageUnavailable { display: flex; height: 100%; align-items: center; justify-content: center; gap: 10px; font-size: 14px; color: var(--l-muted, #777d88); }
+.videoLabel { position: absolute; left: 10px; bottom: 10px; display: inline-flex; gap: 5px; align-items: center; padding: 6px 10px; border-radius: 6px; color: #fff; background: #242a34d9; font-size: 12px; }
+.cardActions { display: flex; gap: 20px; align-items: center; border-top: 1px solid var(--l-line, #f0f1f4); padding-top: 13px; margin-top: 16px; color: var(--l-muted, #777e8a); font-size: 14px; }
+.cardActions > span { display: inline-flex; align-items: center; gap: 6px; }
+.signInHint { margin-left: auto; color: var(--l-accent, #a22a23); font-weight: 650; }
+.footer { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 4px 0; font-size: 14px; line-height: 1.5; color: var(--l-muted, #777e8a); }
+.footer svg { flex-shrink: 0; }
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 266px; padding: 28px 20px; }
+.empty > svg { color: var(--l-muted, #a9aeba); margin-bottom: 14px; }
+.empty h3 { font-size: 19px; font-weight: 650; line-height: 1.5; max-width: 340px; margin: 0 0 9px; }
+.empty p { max-width: 340px; font-size: 15px; color: var(--l-muted, #777e8a); line-height: 1.7; margin: 0; }
+.empty button { cursor: pointer; min-height: 44px; font-size: 15px; font-weight: 650; color: var(--l-accent, #a22a23); padding: 9px 16px; border: 1px solid var(--l-border, #dfcbc9); border-radius: 8px; margin-top: 17px; background: var(--l-card, #fff); }
+@keyframes previewRoll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-1 * var(--preview-distance, 0px)), 0); } }
+@media (max-width: 767px) { .viewport { height: 460px; padding: 10px; } .stateViewport { height: auto; min-height: 240px; } .heading h2 { font-size: 22px; } .subheading p { font-size: 14px; } .card { padding: 16px; } .imageBox { height: 160px; } .cardActions { gap: 12px; font-size: 13px; } .footer { font-size: 13px; } .empty { min-height: 222px; } }
+@media (prefers-reduced-motion: reduce) { .track { animation: none !important; } .viewport { overflow-y: auto; mask-image: none; } }
