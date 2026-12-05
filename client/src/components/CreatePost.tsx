@@ -934,7 +934,7 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
   return (
     <>
       {/* Community invitation; every creation tool keeps its existing handler. */}
-      <div className="ff-community-composer bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3">
+      <div hidden={modalOpen} className="ff-community-composer bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3">
         {isContextPost && <p className="ff-composer-eyebrow">{pageHandle ? "Your page" : "Your group"}</p>}
         {/* Avatar + rounded input row */}
         <div className="flex items-center gap-3 mb-3">
@@ -956,8 +956,15 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
               className="ff-composer-entry-input"
             />
             <div className="ff-composer-entry-footer">
-              <span>Type here, then continue to post.</span>
-              <button type="button" onClick={() => openModal()} disabled={uploading || isSubmitting} aria-haspopup="dialog" aria-label={hasSavedDraft ? "Continue your saved post draft" : "Create a post"} className="ff-composer-entry-continue"><Plus size={16} aria-hidden="true" />Continue</button>
+              <button
+                type="button"
+                onClick={() => openModal()}
+                disabled={uploading || isSubmitting}
+                aria-haspopup="dialog"
+                aria-label={hasSavedDraft ? "Continue your saved post draft" : "Create a post"}
+                title="Open full post editor"
+                className="ff-composer-entry-continue"
+              ><Plus size={20} aria-hidden="true" /></button>
             </div>
           </div> : <button
             type="button"

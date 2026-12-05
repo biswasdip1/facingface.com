@@ -71,15 +71,16 @@
 
 .ff-community-profile .ff-profile-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 20px 24px;
 }
 
 .ff-community-profile .ff-profile-identity {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -141,6 +142,7 @@
 
 .ff-community-profile .ff-profile-introduction {
   flex: 1;
+  width: 100%;
   min-width: 0;
 }
 
@@ -168,7 +170,7 @@
 }
 
 .ff-community-profile .ff-profile-bio {
-  max-width: 48ch;
+  max-width: none;
   margin-bottom: 13px;
   color: var(--ff-muted, var(--its-text-muted));
   font-size: 14px;
@@ -347,7 +349,7 @@
 .ff-community-profile .ff-profile-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--ff-border, var(--its-border));
 }
 
@@ -368,8 +370,8 @@
 .ff-community-profile .ff-profile-stat > p:first-child {
   color: var(--ff-brand, var(--its-red));
   font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 23px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -616,7 +618,7 @@
   }
 
   .ff-community-profile .ff-profile-identity {
-    gap: 17px;
+    gap: 16px;
   }
 
   .ff-community-profile .ff-profile-masthead {
@@ -757,7 +759,7 @@
   }
 
   .ff-community-profile .ff-profile-stats {
-    padding-top: 16px;
+    padding-top: 12px;
   }
 
   .ff-community-profile .ff-profile-stat {
@@ -768,7 +770,7 @@
   }
 
   .ff-community-profile .ff-profile-stat > p:first-child {
-    font-size: 23px;
+    font-size: 15px;
   }
 
   .ff-community-profile .ff-profile-sidebar {

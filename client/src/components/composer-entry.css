@@ -1,4 +1,5 @@
 /* Personal post entry: an actual editable draft, using the existing full editor. */
+.ff-community-composer[hidden] { display: none; }
 .ff-community-composer .ff-composer-entry {
   flex: 1;
   min-width: 0;
@@ -25,9 +26,11 @@
   color: var(--ff-muted, var(--its-text-muted));
   opacity: 1;
 }
+:root[data-ff-experience="member"] .ff-community-composer .ff-composer-entry-input:focus-visible,
 .ff-community-composer .ff-composer-entry-input:focus-visible {
   outline: 2px solid var(--ff-brand, var(--its-red));
-  outline-offset: 3px;
+  outline-offset: 0;
+  border-color: transparent;
 }
 .ff-community-composer .ff-composer-entry-footer {
   display: flex;
@@ -37,18 +40,15 @@
   gap: 7px 12px;
   margin-top: 9px;
 }
-.ff-community-composer .ff-composer-entry-footer > span {
-  color: var(--ff-muted, var(--its-text-muted));
-  font-size: .75rem;
-  line-height: 1.5;
-}
 .ff-community-composer .ff-composer-entry-continue {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 7px 12px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 9px;
   margin-left: auto;
   border: 1px solid var(--ff-border, var(--its-border));
   border-radius: 9px;

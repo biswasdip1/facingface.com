@@ -1,16 +1,16 @@
 # FacingFace — complete refined website update
 
-**Latest cumulative handoff: 5 December 2026, evening refinement.** This ZIP includes all earlier Option 2 redesign, font/width, six-theme, landing selection, rectangular story and cover-adjustment changes, plus the latest home, news and profile refinements. Earlier ZIPs do not need to be applied separately.
+**Latest cumulative handoff: 5 December 2026, late-evening profile/composer refinement.** This ZIP includes all earlier Option 2 redesign, font/width, six-theme, landing selection, rectangular story and cover-adjustment changes, plus the latest home, news and profile refinements. Earlier ZIPs do not need to be applied separately.
 
-This guide supersedes older handoffs. In particular, the previous tall full-masthead cover and large home introduction are no longer the current design. Previous dated QA reports remain as history, not fresh evidence for this layout.
+This guide supersedes older handoffs. In particular, the previous tall full-masthead cover, narrow identity column, large home introduction and visible Continue label are no longer the current design. Previous dated QA reports remain as history, not fresh evidence for this layout.
 
 ## What changed in this refinement
 
-The home introduction is now simply **“your daily connection”**. Redundant introduction, story and “Your feed” labels are removed; the existing **Latest / For You** controls remain. The personal sharing area is a real, clearly outlined typing field: type a draft there and choose **Continue** to open the existing full editor. Nothing is posted by typing or pressing Continue. Drafts and all creation tools, audience settings and Page/Group context behavior are retained.
+The home introduction is simply **“your daily connection”**. Redundant introduction, story and “Your feed” labels are removed; the existing **Latest / For You** controls remain. Type in the personal sharing field and choose the accessible **+** button to open the existing full editor. The underlying entry card is hidden while that editor is open, so only one writing area is visible. The Continue label/helper is removed, and keyboard focus uses one clean boundary. Typing or pressing + does not publish a post. Drafts and all creation tools, audience settings and Page/Group context behavior are retained.
 
 The desktop news column is slightly wider and headed **“Today's Latest News”**. Articles show thumbnails where their RSS/Atom feed supplies an image. Missing or failed images use a tidy news-icon fallback, not an invented article photograph. Existing source configuration, news links, refresh intervals and administration are unchanged; no article-page scraping or additional server-side image fetch is introduced.
 
-The profile has a **clear, short cover: 230 px desktop / 180 px mobile**. The avatar overlaps its lower edge; name, biography, details, cover controls, relationship actions and statistics sit below the photograph on the selected theme. Empty covers stay compact. The cover adjustment preview now measures the photograph stage rather than the whole header. Current-cover position-only Save, explicit Cancel, new-cover upload/history, photo viewing, avatar crop, privacy and day/month birthday behavior remain available.
+The profile has a **clear, short cover: 230 px desktop / 180 px mobile**. The avatar overlaps its lower edge; the name now starts below the avatar, with biography/details using the full available width. Cover controls, relationship actions and statistics remain in normal flow below. Posts, Followers and **Fol.ing** numbers are quieter: 16 px desktop / 15 px mobile, with values unchanged. Empty covers stay compact. The adjustment preview measures the photograph stage rather than the whole header. Current-cover position-only Save, Cancel, new-cover upload/history, photo viewing, avatar crop, privacy and day/month birthday behavior remain available.
 
 All six themes remain included: White, Light Blue, Soft Beige, Light Dark, midnight Dark Blue and FacingFace Red. Landing theme selection still switches and persists; with no saved choice visitors start Light Blue and members White. Existing rectangular home photo/video stories and compact Messenger uses remain unchanged.
 
@@ -31,7 +31,7 @@ All six themes remain included: White, Light Blue, Soft Beige, Light Dark, midni
 
 The dependency lockfiles, Render configuration, production startup and PostgreSQL schema are unchanged. **No new manual migration or schema reset is required for this interface update.** Retain the existing startup compatibility checks; do not replay the full migration history or run a database reset/schema push.
 
-After Render reports your new commit live, check `https://www.facingface.com/api/health`, reload and sign in with your existing account. Confirm your existing content is present, then check inline draft → Continue, Latest / For You, news thumbnails, profile layout and Adjust photo. A saved vertical cover position can frame differently across screen shapes; position-only Save does not rewrite an older history row's crop. Existing remote-backed apps may load the website update after closing/reopening; no new native binary is included or claimed tested.
+After Render reports your new commit live, check `https://www.facingface.com/api/health`, reload and sign in with your existing account. Confirm your existing content is present, then check inline draft → + → one full editor, Latest / For You, news thumbnails, profile layout and Adjust photo. A saved vertical cover position can frame differently across screen shapes; position-only Save does not rewrite an older history row's crop. Existing remote-backed apps may load the website update after closing/reopening; no new native binary is included or claimed tested.
 
 ## Evidence and boundaries
 
