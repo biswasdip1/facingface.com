@@ -934,9 +934,9 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
   return (
     <>
       {/* Community invitation; every creation tool keeps its existing handler. */}
-      <div hidden={modalOpen} className="ff-community-composer bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3">
+      <div hidden={modalOpen} className="ff-community-composer bg-card border border-border rounded-xl shadow-sm px-4 pt-4 pb-3" data-personal-entry={!isContextPost ? "compact" : undefined}>
         {isContextPost && <p className="ff-composer-eyebrow">{pageHandle ? "Your page" : "Your group"}</p>}
-        {/* Avatar + rounded input row */}
+        {/* Avatar and compact invitation; typing happens only in the full editor. */}
         <div className="flex items-center gap-3 mb-3">
           <a
             href={user ? `/profile/${user.id}` : "/"}
@@ -945,32 +945,13 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
           >
             <ComposerAvatar src={pageHandle ? pageAvatar : user?.avatar} name={pageHandle ? (pageName ?? pageHandle) : user?.name} />
           </a>
-          {!isContextPost ? <div className="ff-composer-entry">
-            <textarea
-              aria-label="Write a post"
-              value={text}
-              onChange={event => setText(event.target.value)}
-              placeholder={`What would you like to share, ${user?.name?.split(" ")[0] ?? "friend"}?`}
-              rows={2}
-              disabled={uploading || isSubmitting}
-              className="ff-composer-entry-input"
-            />
-            <div className="ff-composer-entry-footer">
-              <button
-                type="button"
-                onClick={() => openModal()}
-                disabled={uploading || isSubmitting}
-                aria-haspopup="dialog"
-                aria-label={hasSavedDraft ? "Continue your saved post draft" : "Create a post"}
-                title="Open full post editor"
-                className="ff-composer-entry-continue"
-              ><Plus size={20} aria-hidden="true" /></button>
-            </div>
-          </div> : <button
+          <button
             type="button"
             onClick={() => openModal()}
+            disabled={uploading || isSubmitting}
             className="ff-composer-invitation flex-1 text-left px-4 py-2.5 rounded-full border border-border bg-background hover:bg-muted transition-colors text-sm text-muted-foreground font-medium cursor-text flex items-center justify-between gap-2"
             aria-label={hasSavedDraft ? "Continue your saved post draft" : "Create a post"}
+            aria-haspopup="dialog"
           >
             <span>{pageHandle ? `Post to ${pageName ?? pageHandle}…` : groupHandle ? `Post to ${groupName ?? groupHandle}…` : `What would you like to share, ${user?.name?.split(" ")[0] ?? "friend"}?`}</span>
             {hasSavedDraft && (
@@ -979,7 +960,7 @@ export default function CreatePost({ onSuccess, pageHandle, pageAvatar, pageName
               </span>
             )}
             <Plus size={18} aria-hidden="true" />
-          </button>}
+          </button>
         </div>
 
         {/* Quick-action chips */}

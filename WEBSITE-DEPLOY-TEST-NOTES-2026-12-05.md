@@ -1,6 +1,37 @@
-# FacingFace complete profile/composer ZIP — verification and limits
+# FacingFace complete compact-entry ZIP — verification and limits
 
-## Latest amendment — 5 December 2026 late evening
+## Latest amendment — 5 December 2026 night
+
+The current cumulative archive is `FacingFace-Website-Complete-Compact-Entry-2026-12-05.zip`, based on the previously delivered complete profile/composer archive with **634 entries / 609 files**. Every baseline path is retained, with the existing manifest regenerated. All previous redesign, fonts/widths, six themes, landing theme selection, larger rectangular stories, RSS thumbnails, clear short cover, full-width identity and smaller counts remain included. Project files are at the ZIP root.
+
+The personal feed now uses the **same compact invitation pattern as the Page feed**: avatar, sharing prompt and +, followed by the retained quick tools. Clicking the invitation or + opens the existing full editor, which is now the only typing area. The previous inline textarea was intentionally removed in response to the user's clarification; saved local drafts and the full editor remain unchanged. The invitation is hidden while the full editor is open, with no duplicate entry or visible Continue wording. Page/Group-specific prompts and their established shared presentation remain intact.
+
+**View photo, Adjust photo and Change Cover now share one tidy row directly below the cover and before the name/biography.** Desktop places the row beside the overlapping avatar; mobile uses one full-width, equal-cell row below the portrait, with labels wrapping inside buttons when needed. Only scoped CSS changes the header layout. The entire Profile component and every cover/view/upload/history/adjustment handler remain byte-identical.
+
+### Fresh final verification
+
+| Check | Result |
+| --- | --- |
+| Fresh isolated `npm ci` | Passed |
+| TypeScript | Passed |
+| Full regression suite | **609 passed / 18 skipped / 0 failed** |
+| Frontend/backend production build | Passed; entry files present and nonempty |
+| Updated source preservation contracts | 6/6 passed; existing handler/backend hashes retained |
+| New focused sample-only browser suite | **9/9 passed in one 99.548-second invocation** |
+| Compact entry keyboard/theme/width matrix | **18/18 passed** |
+| Profile cover-row theme/width matrix | **18/18 passed** |
+
+The clean checks used a separate source snapshot and minimal environment, without application secrets, a live backend or a production server. The source contracts update genuinely superseded inline-entry and flex-layout expectations only; frozen posting/full-modal/Profile/backend/Render/theme/landing/story hashes remain enforced, with Page/Group source checks added.
+
+The new browser run covers all six themes at 1536, 390 and 320px: zero editable areas in the closed entry, one invitation, visible + and quick tools, keyboard focus/Enter and prompt opening one existing full editor, seeded synthetic draft autosave/reload/reopen, Keep editing and Discard cleanup, retained full-editor controls and Public/Private choices. Profile checks cover one-row controls below the photo and before full-width identity, no portrait/control intersection or overflow, preserved avatar overlap and 16/15px counts, own/other/blank control ownership, View/Close, Adjust/Cancel and Edit Profile/Cancel. No post, upload, schedule or audience change was submitted. Page/Group preservation is source evidence, not a fresh live Page/Group browser pass.
+
+Safety audit: zero forwarded mutations (including cover position), zero file-picker/upload/publish/auth/live/download attempts, zero server websocket connections, unchanged invented profiles and zero page JavaScript errors. Thirty-two ambient requests were fulfilled only in-browser. All forwarded requests were exact-loopback allowlisted reads; only the licensed local lake image was allowed as an image. Supplied attachments were not reopened. Initial offline guard-assumption diagnostics are preserved separately; the successful offline-ready-v2 check preceded the sole browser invocation. There was no failed browser run or second invocation.
+
+Evidence: `qa/results/compact-entry-cover-row-2026-12-05/` contains `summary.md`, `browser-results.json`, `browser-run.log`, `offline-ready-v2/self-check.json`, fresh unannotated screenshots, `clean-verification.json`, clean logs/results, `source-preservation.json` and `release-verification.json`. Source guards preserve 280 production text files, the entire Profile/Page/Group components, posting prefix/full editor and all 92 non-header profile CSS rules. Exactly three existing runtime files changed: `CreatePost.tsx`, `composer-entry.css`, `profile-community.css`. Dependencies/schema/Render/runtime and unrelated features are unchanged.
+
+The production dependency audit remains **16 findings: 7 low, 3 moderate, 6 high, 0 critical**. No forced upgrades or security-clearance claim. Review relevant high-severity advisories before rollout. The new ZIP is website source, not a media/database backup or native package. Live authentication, uploads/history, durable persistence, real RSS image availability, cross-browser/native behavior and Apple/TestFlight work remain outside these sample/source checks. Existing deployment/database/disk/secrets/settings remain intact; no manual migration or reset is introduced. Do not deploy `qa/preview.mjs`. This release is saved unpublished; no live deployment or account/database/media operation occurred.
+
+## Earlier late-evening profile/composer release — historical evidence
 
 The current cumulative archive is `FacingFace-Website-Complete-Profile-Composer-2026-12-05.zip`, based on the previously delivered complete refined archive with **600 entries / 575 files**. Every baseline path is retained; the existing manifest path is regenerated. All earlier redesign, fonts/widths, six themes, landing theme selection, rectangular stories, RSS thumbnails and cover adjustment remain included. Project source is at the ZIP root, not inside a redundant folder.
 

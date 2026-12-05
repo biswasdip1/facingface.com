@@ -8,6 +8,7 @@ import postcss from "postcss";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const composer = () => read("client/src/components/CreatePost.tsx");
+const entry = () => composer().split("      {/* Community invitation; every creation tool keeps its existing handler. */}")[1].split("      {/* ── Full post modal ── */}")[0];
 const declarations = (file: string, selector: string, mobile = false) => {
   const values: Record<string, string> = {};
   postcss.parse(read(file)).walkRules(rule => {
@@ -20,6 +21,8 @@ const declarations = (file: string, selector: string, mobile = false) => {
 };
 const frozen = {
   "client/src/pages/Profile.tsx": "e6f23eb0dfbdad52cf44d27271bb5922035cd55195e55663c8cafb5b5926e726",
+  "client/src/pages/PageView.tsx": "3926203e95c89adbc881d26148a0caed73c552c2c1b1fffb8903a8669fe21698",
+  "client/src/pages/GroupView.tsx": "ef7075f9c7cb3689b9da84d27d52259c46d62ca41e17492e46c668c9965888ef",
   "server/routers.ts": "00c1e987e2545072ed7071cf119f42e52f6560b92e15eca71d75afa679288ee4",
   "server/db.ts": "cf10a8f3601319c0e4a11ff53969006081ad23ec014214afa702eeeb72837bc2",
   "drizzle/schema.ts": "d08f4a66c5fc79206e493be4e61c323fe44cb85cc91ef2b220ccdec56e6fff4b",
@@ -31,8 +34,8 @@ const frozen = {
   "client/src/components/StoryBar.tsx": "aeed32078f2e8a850e9d09f7005e885f21771e2226309ac553c824bf944458bd",
 };
 
-describe("Full-width profile and one visible post composer", () => {
-  it("preserves profile handlers, backend/schema, dependencies, Render, themes, landing and stories", () => {
+describe("Full-width profile and one compact post invitation", () => {
+  it("preserves profile handlers, Page/Group implementation, backend/schema, dependencies, Render, themes, landing and stories", () => {
     for (const [file, baseline] of Object.entries(frozen)) expect(hash(read(file)), file).toBe(baseline);
   });
 
@@ -44,36 +47,42 @@ describe("Full-width profile and one visible post composer", () => {
       .toBe("c987c0180291ed25e986e24a00bf38c340df080d277c34431f79327daafb3816");
   });
 
-  it("hides but does not unmount the inline entry while the full dialog is open", () => {
+  it("hides the invitation while the full dialog is open and has no inline typing box", () => {
     expect(composer()).toMatch(/<div hidden=\{modalOpen\} className="ff-community-composer/);
     expect(read("client/src/components/composer-entry.css")).toContain(".ff-community-composer[hidden] { display: none; }");
-    expect(composer()).toContain('aria-label="Write a post"');
-    expect(composer()).toMatch(/value=\{text\}[\s\S]*?onChange=\{event => setText\(event\.target\.value\)\}/);
+    expect(entry()).not.toMatch(/<textarea\b|contentEditable|ff-composer-entry-input|ff-composer-entry-footer/);
+    expect(composer()).toContain('aria-label="Post text"');
+    expect(entry()).toContain('data-personal-entry={!isContextPost ? "compact" : undefined}');
   });
 
-  it("provides only a plus icon with an accessible label and the existing editor action", () => {
+  it("uses one Page-style invitation with a plus icon, an accessible name and the existing editor action", () => {
     const ast = ts.createSourceFile("CreatePost.tsx", composer(), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    let control: ts.JsxElement | undefined;
+    const controls: ts.JsxElement[] = [];
     const visit = (node: ts.Node) => {
-      if (ts.isJsxElement(node) && node.openingElement.attributes.properties.some(prop => ts.isJsxAttribute(prop) && prop.name.getText() === "className" && prop.initializer?.getText() === '"ff-composer-entry-continue"')) control = node;
+      if (ts.isJsxElement(node) && node.openingElement.attributes.properties.some(prop =>
+        ts.isJsxAttribute(prop) && prop.name.getText() === "className" && prop.initializer &&
+        ts.isStringLiteral(prop.initializer) && prop.initializer.text.split(/\s+/).includes("ff-composer-invitation"))) controls.push(node);
       ts.forEachChild(node, visit);
     };
     visit(ast);
-    expect(control).toBeDefined();
-    expect(control!.children.filter(ts.isJsxText).map(node => node.text.trim()).join("")).toBe("");
-    const source = control!.getText();
+    expect(controls).toHaveLength(1);
+    const source = controls[0].getText();
     expect(source).toContain("<Plus");
     expect(source).toContain("aria-label=");
     expect(source).toContain('aria-haspopup="dialog"');
     expect(source).toContain("onClick={() => openModal()}");
     expect(source).toContain('type="button"');
-    expect(composer()).not.toContain("Type here, then continue to post.");
+    expect(source).toContain("disabled={uploading || isSubmitting}");
+    expect(entry()).not.toContain("Type here, then continue to post.");
+    expect(entry()).toContain('pageHandle ? `Post to ${pageName ?? pageHandle}…`');
+    expect(entry()).toContain('groupHandle ? `Post to ${groupName ?? groupHandle}…`');
+    for (const label of ["Photo", "Video", "Audio", "Poll", "Live"]) expect(composer()).toContain(`label: "${label}"`);
   });
 
-  it("stacks full-width identity below the avatar and uses smaller unchanged-value statistics", () => {
+  it("keeps full-width identity and smaller unchanged-value statistics with tools before introduction", () => {
     const file = "client/src/components/profile-community.css";
-    expect(declarations(file, ".ff-community-profile .ff-profile-overview")["grid-template-columns"]).toBe("minmax(0, 1fr)");
-    expect(declarations(file, ".ff-community-profile .ff-profile-identity")["flex-direction"]).toBe("column");
+    expect(declarations(file, ".ff-community-profile .ff-profile-overview")["grid-template-areas"]).toMatch(/portrait.*tools/);
+    expect(declarations(file, ".ff-community-profile .ff-profile-identity").display).toBe("contents");
     expect(declarations(file, ".ff-community-profile .ff-profile-introduction").width).toBe("100%");
     expect(declarations(file, ".ff-community-profile .ff-profile-bio")["max-width"]).toBe("none");
     const selector = ".ff-community-profile .ff-profile-stat > p:first-child";
@@ -83,14 +92,13 @@ describe("Full-width profile and one visible post composer", () => {
     expect(read("client/src/pages/Profile.tsx")).toContain('{ label: "Fol.ing", value: followingCount }');
   });
 
-  it("retains keyboard focus as one boundary and a touch-friendly plus target", () => {
+  it("keeps visible keyboard focus and a full-row touch target without altering Page/Group presentation", () => {
     const file = "client/src/components/composer-entry.css";
-    const focus = declarations(file, ".ff-community-composer .ff-composer-entry-input:focus-visible");
+    const selector = '.ff-community-composer[data-personal-entry="compact"] .ff-composer-invitation';
+    const focus = declarations(file, selector + ":focus-visible");
     expect(focus.outline).toMatch(/^2px solid /);
-    expect(focus["outline-offset"]).toBe("0");
-    expect(focus["border-color"]).toBe("transparent");
-    const plus = declarations(file, ".ff-community-composer .ff-composer-entry-continue");
-    expect(plus.width).toBe("44px");
-    expect(plus["min-height"]).toBe("44px");
+    expect(focus["outline-offset"]).toBe("3px");
+    expect(declarations(file, selector)["min-height"]).toBe("48px");
+    expect(declarations(file, selector).cursor).toBe("pointer");
   });
 });

@@ -71,20 +71,20 @@
 
 .ff-community-profile .ff-profile-overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: var(--ff-profile-avatar-size) minmax(0, 1fr);
+  grid-template-areas:
+    "portrait tools"
+    "introduction introduction";
   align-items: start;
-  gap: 20px 24px;
+  gap: 16px 24px;
 }
 
 .ff-community-profile .ff-profile-identity {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
+  display: contents;
 }
 
 .ff-community-profile .ff-profile-portrait {
+  grid-area: portrait;
   width: var(--ff-profile-avatar-size);
   height: var(--ff-profile-avatar-size);
   margin-top: calc(-1 * (var(--ff-profile-inset) + var(--ff-profile-avatar-overlap)));
@@ -141,7 +141,7 @@
 }
 
 .ff-community-profile .ff-profile-introduction {
-  flex: 1;
+  grid-area: introduction;
   width: 100%;
   min-width: 0;
 }
@@ -230,13 +230,16 @@
 }
 
 .ff-community-profile .ff-profile-cover-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
+  grid-area: tools;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  justify-self: end;
   gap: 8px;
   width: fit-content;
-  max-width: 310px;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
 }
 
@@ -617,10 +620,6 @@
     gap: 18px;
   }
 
-  .ff-community-profile .ff-profile-identity {
-    gap: 16px;
-  }
-
   .ff-community-profile .ff-profile-masthead {
     --ff-profile-avatar-size: 96px;
     --ff-profile-avatar-overlap: 44px;
@@ -630,10 +629,21 @@
 @media (max-width: 900px) {
   .ff-community-profile .ff-profile-overview {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "portrait"
+      "tools"
+      "introduction";
+  }
+
+  .ff-community-profile .ff-profile-overview:has(> .ff-profile-cover-tools:empty) {
+    grid-template-areas:
+      "portrait"
+      "introduction";
   }
 
   .ff-community-profile .ff-profile-cover-tools {
-    justify-content: flex-start;
+    justify-self: stretch;
+    width: 100%;
     max-width: 100%;
     margin-left: 0;
   }
@@ -691,10 +701,6 @@
     gap: 18px;
   }
 
-  .ff-community-profile .ff-profile-identity {
-    gap: 14px;
-  }
-
   .ff-community-profile .ff-profile-portrait {
     border-radius: 19px;
   }
@@ -722,9 +728,10 @@
   }
 
   .ff-community-profile .ff-profile-cover-tools :is(button, a, [role="button"]) {
-    flex: 0 1 auto;
-    padding-inline: 10px;
+    gap: 4px;
+    padding: 8px 4px;
     font-size: 11px;
+    overflow-wrap: anywhere;
   }
 
   .ff-community-profile .ff-profile-actions {
@@ -793,10 +800,6 @@
   .ff-community-profile .ff-profile-tabs > button {
     padding-inline: 10px;
     font-size: 11px;
-  }
-
-  .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-identity {
-    flex-direction: column;
   }
 
   .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-introduction {
