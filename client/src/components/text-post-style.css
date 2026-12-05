@@ -208,6 +208,27 @@
   font-size: clamp(1rem, 1.7vw, 1.125rem);
   line-height: 1.5;
 }
+
+/* Readable signed-in composer typography; legacy visitor and coloured-post
+   sizes remain intact. Editable captions, poll fields and check-ins are 1rem. */
+:root[data-ff-experience="member"] .ff-post-composer :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), select) {
+  font-size: 1rem;
+  line-height: 1.6;
+  min-width: 0;
+}
+:root[data-ff-experience="member"] .ff-composer-textarea:not(.ff-text-content) { line-height: 1.6; }
+:root[data-ff-experience="member"] .ff-composer-header > div:first-child > div { min-width: 0; }
+:root[data-ff-experience="member"] .ff-composer-header p:first-child { font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+:root[data-ff-experience="member"] .ff-composer-header p + p { font-size: 0.8125rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-composer-header button[aria-label="Choose post audience"] { font-size: 0.875rem; line-height: 1.45; }
+:root[data-ff-experience="member"] .ff-composer-body > p { font-size: 0.875rem; line-height: 1.6; }
+:root[data-ff-experience="member"] .ff-colour-picker-label { font-size: 0.875rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-composer-submit { font-size: 0.875rem; line-height: 1.5; }
+/* Link-preview copy is already isolated in an external-link card in the body. */
+:root[data-ff-experience="member"] .ff-composer-body > div > a[target="_blank"] p { font-size: 0.875rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-composer-body > div > a[target="_blank"] p.font-bold { font-size: 1rem; }
+:root[data-ff-experience="member"] .ff-composer-body > div > a[target="_blank"] .uppercase { font-size: 0.75rem; line-height: 1.5; }
+
 @media (prefers-reduced-motion: reduce) {
   .ff-colour-swatch {
     transition: none;

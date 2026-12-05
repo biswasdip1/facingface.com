@@ -111,9 +111,9 @@ function InlineVideoReel({ reels, slot }: { reels: InlineReel[]; slot: number })
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--its-red)] text-white">
             <Play size={13} fill="currentColor" />
           </span>
-          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Video Reels</span>
+          <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Video Reels</span>
         </div>
-        <Link href="/reels" className="text-[10px] font-bold text-[var(--its-red)] hover:underline uppercase tracking-widest">
+        <Link href="/reels" className="text-xs font-bold text-[var(--its-red)] hover:underline uppercase tracking-widest">
           Watch all
         </Link>
       </div>
@@ -141,14 +141,14 @@ function InlineVideoReel({ reels, slot }: { reels: InlineReel[]; slot: number })
                 {reel.authorAvatar ? (
                   <img src={reel.authorAvatar} alt={reel.authorName ?? "User"} className="w-5 h-5 rounded-full object-cover border border-white/40" loading="lazy" />
                 ) : (
-                  <span className="w-5 h-5 rounded-full bg-[var(--its-red)] flex items-center justify-center text-[10px] font-bold">
+                  <span className="w-5 h-5 rounded-full bg-[var(--its-red)] flex items-center justify-center text-xs font-bold">
                     {(reel.authorName ?? "?")[0].toUpperCase()}
                   </span>
                 )}
-                <span className="text-[10px] font-bold truncate">{reel.authorName ?? "User"}</span>
+                <span className="text-xs font-bold truncate">{reel.authorName ?? "User"}</span>
               </div>
-              {reel.caption && <p className="text-[10px] line-clamp-2 leading-tight text-white/90">{reel.caption}</p>}
-              <div className="flex items-center gap-2 mt-1 text-[9px] text-white/80">
+              {reel.caption && <p className="text-xs line-clamp-2 leading-tight text-white/90">{reel.caption}</p>}
+              <div className="flex items-center gap-2 mt-1 text-xs text-white/80">
                 <span className="inline-flex items-center gap-0.5"><Eye size={10} /> {reel.viewCount}</span>
                 <span className="inline-flex items-center gap-0.5"><MessageCircle size={10} /> {reel.commentCount}</span>
               </div>
@@ -345,7 +345,7 @@ export default function Feed() {
           style={{ height: isRefreshing ? 44 : Math.min(pullDistance, 44), overflow: "hidden" }}
         >
           <div
-            className="flex items-center gap-2 px-4 py-1.5 rounded-full shadow-md text-xs font-bold uppercase tracking-widest"
+            className="flex items-center gap-2 px-4 py-1.5 rounded-full shadow-md text-sm font-bold uppercase tracking-widest"
             style={{ backgroundColor: "var(--its-surface)", color: "var(--its-text-primary)", border: "1px solid var(--its-border)" }}
           >
             <RefreshCw
@@ -360,7 +360,7 @@ export default function Feed() {
       <div className="ff-home-grid">
         <HomeMenuFrame identity={user ? { name: user.name, avatar: user.avatar } : undefined}>
           <Link href="/profile" className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-sky-100 bg-white/90 px-2.5 py-3 text-slate-700 shadow-sm transition-colors hover:border-sky-300 hover:text-[var(--its-red)]">
-            <span className="flex min-w-0 items-center gap-2"><Eye size={17} className="shrink-0 text-sky-600" /><span className="min-w-0"><span className="block font-bold">Profile viewers</span><span className="block text-[11px] font-medium text-slate-500">Last 30 days</span></span></span>
+            <span className="flex min-w-0 items-center gap-2"><Eye size={17} className="shrink-0 text-sky-600" /><span className="min-w-0"><span className="block font-bold">Profile viewers</span><span className="block text-sm font-medium text-slate-500">Last 30 days</span></span></span>
             <span className="text-lg font-black text-sky-700">{profileViewerSummary?.totalCount ?? 0}</span>
           </Link>
           {!isFreeNativeEdition() && <Link href="/subscription" className="flex items-center gap-2 border-b border-sky-100 px-2 py-3 font-semibold text-slate-700 hover:text-[var(--its-red)]">
@@ -377,7 +377,7 @@ export default function Feed() {
           </Link>
           <button
             type="button"
-            className="mt-3 flex w-full items-center justify-between px-2 py-2 text-left text-xs font-black uppercase tracking-widest text-slate-500 hover:text-[var(--its-red)]"
+            className="mt-3 flex w-full items-center justify-between px-2 py-2 text-left text-sm font-black uppercase tracking-widest text-slate-500 hover:text-[var(--its-red)]"
             onClick={() => setLeftMoreOpen((open) => !open)}
             aria-expanded={leftMoreOpen}
             aria-label="Toggle more menu"
@@ -395,12 +395,12 @@ export default function Feed() {
               </Link>
               <div className="mt-2 space-y-3 border-t border-sky-100 px-2 pt-3">
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500"><CalendarDays size={12} className="text-sky-600" />Upcoming events</span><Link href="/events" className="text-[10px] font-bold text-[var(--its-red)] hover:underline">All</Link></div>
-                  {homeEvents.length > 0 ? <div className="space-y-1">{homeEvents.map((event) => <Link key={event.id} href="/events" className="block rounded-md px-2 py-1.5 text-slate-700 transition-colors hover:bg-white/75"><p className="truncate text-xs font-bold">{event.title}</p><p className="mt-0.5 text-[10px] text-slate-500">{new Date(event.startsAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p></Link>)}</div> : <p className="px-2 py-1 text-[11px] text-slate-500">No upcoming events.</p>}
+                  <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-500"><CalendarDays size={12} className="text-sky-600" />Upcoming events</span><Link href="/events" className="text-xs font-bold text-[var(--its-red)] hover:underline">All</Link></div>
+                  {homeEvents.length > 0 ? <div className="space-y-1">{homeEvents.map((event) => <Link key={event.id} href="/events" className="block rounded-md px-2 py-1.5 text-slate-700 transition-colors hover:bg-white/75"><p className="truncate text-sm font-bold">{event.title}</p><p className="mt-0.5 text-xs text-slate-500">{new Date(event.startsAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p></Link>)}</div> : <p className="px-2 py-1 text-sm text-slate-500">No upcoming events.</p>}
                 </div>
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500"><Gift size={12} className="text-amber-500" />Birthdays</span><Link href="/birthdays" className="text-[10px] font-bold text-[var(--its-red)] hover:underline">All</Link></div>
-                  {homeBirthdays.length > 0 ? <div className="space-y-1">{homeBirthdays.map((birthday) => <Link key={birthday.user.id} href={`/profile/${birthday.user.id}`} className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-slate-700 transition-colors hover:bg-white/75"><span className="truncate text-xs font-bold">{birthday.user.name ?? "Friend"}</span><span className="shrink-0 text-[10px] text-slate-500">{birthday.daysUntil === 0 ? "Today" : `${birthday.daysUntil}d`}</span></Link>)}</div> : <p className="px-2 py-1 text-[11px] text-slate-500">No upcoming birthdays.</p>}
+                  <div className="mb-1.5 flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-500"><Gift size={12} className="text-amber-500" />Birthdays</span><Link href="/birthdays" className="text-xs font-bold text-[var(--its-red)] hover:underline">All</Link></div>
+                  {homeBirthdays.length > 0 ? <div className="space-y-1">{homeBirthdays.map((birthday) => <Link key={birthday.user.id} href={`/profile/${birthday.user.id}`} className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-slate-700 transition-colors hover:bg-white/75"><span className="truncate text-sm font-bold">{birthday.user.name ?? "Friend"}</span><span className="shrink-0 text-xs text-slate-500">{birthday.daysUntil === 0 ? "Today" : `${birthday.daysUntil}d`}</span></Link>)}</div> : <p className="px-2 py-1 text-sm text-slate-500">No upcoming birthdays.</p>}
                 </div>
               </div>
             </div>
@@ -434,9 +434,9 @@ export default function Feed() {
                   <strong>{suspendedUntil?.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</strong>.
                 </p>
                 {suspendReason && (
-                  <p className="text-xs text-red-500 dark:text-red-400 mt-1">Reason: {suspendReason}</p>
+                  <p className="text-sm text-red-500 dark:text-red-400 mt-1">Reason: {suspendReason}</p>
                 )}
-                <p className="text-xs text-red-500 dark:text-red-400 mt-2">
+                <p className="text-sm text-red-500 dark:text-red-400 mt-2">
                   You can still browse the feed, but cannot post, comment, or interact until the suspension is lifted.
                   If you believe this is an error, please contact support.
                 </p>
@@ -467,7 +467,7 @@ export default function Feed() {
                     })
                   }
                   disabled={resendVerificationMutation.isPending}
-                  className="text-xs font-bold uppercase tracking-widest text-white px-3 py-1.5 rounded disabled:opacity-60"
+                  className="text-sm font-bold uppercase tracking-widest text-white px-3 py-1.5 rounded disabled:opacity-60"
                   style={{ background: "#e67e00" }}
                 >
                   {resendVerificationMutation.isPending ? "Sending…" : "Resend"}
@@ -477,7 +477,7 @@ export default function Feed() {
                     setEmailBannerDismissed(true);
                     sessionStorage.setItem("emailBannerDismissed", "1");
                   }}
-                  className="text-xs font-medium text-amber-600 hover:text-amber-800 dark:text-amber-400"
+                  className="text-sm font-medium text-amber-600 hover:text-amber-800 dark:text-amber-400"
                   style={{ background: "none", border: "none", cursor: "pointer" }}
                 >
                   Dismiss
@@ -494,7 +494,7 @@ export default function Feed() {
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Radio size={14} className="text-[var(--its-red)] animate-pulse" />
-              <span className="text-xs font-black tracking-widest uppercase text-[var(--its-red)]">Live Now</span>
+              <span className="text-sm font-black tracking-widest uppercase text-[var(--its-red)]">Live Now</span>
               <div className="flex-1 its-divider" />
             </div>
 
@@ -506,12 +506,12 @@ export default function Feed() {
                   onEnded={() => { setWatchingStreamId(null); refetchLive(); }}
                 />
                 <div className="p-3 flex items-center justify-between border-t border-border">
-                  <span className="text-xs text-muted-foreground uppercase tracking-widest">
+                  <span className="text-sm text-muted-foreground uppercase tracking-widest">
                     {activeStreams.find((s) => s.id === watchingStreamId)?.title ?? "Live Stream"}
                   </span>
                   <button
                     onClick={() => setWatchingStreamId(null)}
-                    className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+                    className="text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
                   >
                     Leave
                   </button>
@@ -529,16 +529,16 @@ export default function Feed() {
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-[var(--its-red)] animate-pulse" />
                       <div>
-                        <p className="text-xs font-bold text-foreground uppercase tracking-widest">
+                        <p className="text-sm font-bold text-foreground uppercase tracking-widest">
                           {stream.title ?? "Live Stream"}
                         </p>
-                        <p className="text-xs text-muted-foreground">{stream.host?.name ?? "Unknown"}</p>
+                        <p className="text-sm text-muted-foreground">{stream.host?.name ?? "Unknown"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Users size={12} className="text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">{stream.viewerCount}</span>
-                      <span className="text-xs font-bold text-[var(--its-red)] ml-2 uppercase tracking-widest">Watch</span>
+                      <span className="text-sm text-muted-foreground">{stream.viewerCount}</span>
+                      <span className="text-sm font-bold text-[var(--its-red)] ml-2 uppercase tracking-widest">Watch</span>
                     </div>
                   </button>
                 ))}
@@ -613,7 +613,7 @@ export default function Feed() {
                   {(scheduledDeletion || isApproachingDeletion) && (
                     <div className="mb-1 border border-amber-400 bg-amber-50 dark:bg-amber-950 px-3 py-2 flex items-start gap-2">
                       <AlertTriangle className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" size={14} />
-                      <p className="text-xs text-amber-700 dark:text-amber-300">
+                      <p className="text-sm text-amber-700 dark:text-amber-300">
                         {scheduledDeletion
                           ? `⚠️ This post is scheduled for automatic deletion on ${scheduledDeletion.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} because its media has been inactive for over 2 years.`
                           : "⚠️ This post's media is over 2 years old and will be scheduled for deletion soon. Download any files you wish to keep."}

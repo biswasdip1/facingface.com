@@ -16,15 +16,6 @@ const photo='/__preview__/assets/phewa-lake-jean-marie-hullot.jpg';
 const date=new Date('2026-12-02T12:00:00Z');
 const baseUser={emailVerified:true,role:'user',avatar:null,coverPhoto:photo,coverCropY:50,createdAt:new Date('2025-03-18'),updatedAt:date,lastSignedIn:date,lastSeenAt:date,lastCallsSeenAt:date,suspendedUntil:null,isVerified:false,hometown:'Pokhara, Nepal',currentLocation:'Kathmandu, Nepal',currentRole:'Community storyteller',website:null,youtubeChannel:null,hobby:'Photography & weekend walks',birthDay:12,birthMonth:4,phone:null,phoneVerified:false};
 const users={101:{...baseUser,id:101,name:'Aarav Sharma',email:'aarav@example.invalid',openId:'preview-101',bio:'Collecting little moments, mountain stories and good conversations. Based in Kathmandu.'},102:{...baseUser,id:102,name:'Maya Gurung',email:'maya@example.invalid',openId:'preview-102',bio:'Outside whenever possible. Sharing the places and people that make Nepal feel like home.'},103:{...baseUser,id:103,name:'Suman Rai',email:'suman@example.invalid',openId:'preview-103',coverPhoto:null,bio:'Making room for more creativity in everyday life.'}};
-// Invented profiles/headlines for layout QA only; none are live members or news.
-users[104]={...baseUser,id:104,name:'Nisha Thapa',email:'nisha@example.invalid',openId:'preview-104',bio:null};
-users[105]={...baseUser,id:105,name:'Rohan Shrestha',email:'rohan@example.invalid',openId:'preview-105',bio:null};
-const sampleHeadlines=[
- {title:'Sample headline: Neighbours plan a weekend photography walk through the city',language:'en'},
- {title:'नमुना समाचार: समुदायको पुस्तक साटासाट कार्यक्रमको तयारी',language:'ne'},
- {title:'Sample headline: A new community garden brings friends and families together',language:'en'},
- {title:'नमुना समाचार: स्थानीय कला र सिर्जनाबारे खुला संवाद',language:'ne'},
-].map((item,index)=>({...item,sourceName:'Sample bulletin · invented',link:`https://example.invalid/sample-news/${index+1}`,publishedAt:date.toISOString()}));
 const post=(id,authorId,text,extra={})=>({id,authorId,text,mediaUrl:null,mediaType:null,photo2Url:null,photo3Url:null,photo1Caption:null,photo2Caption:null,photo3Caption:null,photo1Alt:null,photo2Alt:null,photo3Alt:null,linkUrl:null,linkTitle:null,linkDescription:null,linkImage:null,linkSiteName:null,pageId:null,audience:'public',taggedPeople:null,feeling:null,checkInLocation:null,docUrl:null,docName:null,docSize:null,docType:null,bgColor:null,audioUrl:null,audioName:null,audioDuration:null,resharedFromId:null,reshareComment:null,isPinned:false,videoViews:0,editedAt:null,hideEditHistory:false,createdAt:date,updatedAt:date,...extra});
 let posts=[post(201,102,'Some places make you slow down. An early morning by Phewa Lake, with the mountains keeping us company.\n\nWhere do you go when you need a little quiet?',{mediaUrl:photo,mediaType:'image',photo1Alt:'Phewa Lake and the Annapurna mountain range in Pokhara, Nepal',photo1Caption:'Sample photograph: Jean-Marie Hullot · CC BY 2.0',checkInLocation:'Phewa Lake, Pokhara'}),post(202,103,'A small reminder for today: you don’t have to travel far to find something worth sharing. A kind conversation, a new idea, a walk around the neighbourhood.\n\nWhat has made your week a little brighter?'),post(203,101,'Hello, FacingFace. Here’s to more real conversations and the little moments that connect us.\n\nI’m planning a community photo walk this weekend. Anyone interested?',{isPinned:true})];
 let comments=[{id:301,postId:201,authorId:103,parentId:null,text:'That view never gets old. Thank you for sharing a little calm with us.',createdAt:date,updatedAt:date}];
@@ -38,7 +29,7 @@ function resolve(name,input={},guest=false,method='GET'){
  if(name==='posts.feed')return feed(i.offset?[]:posts);
  if(name==='posts.getByUser')return posts.filter(p=>p.authorId===i.userId);
  if(name==='users.getProfile')return {user:users[i.userId]??null,followerCount:248,followingCount:136,postCount:posts.filter(p=>p.authorId===i.userId).length};
- if(name==='users.profileViewerSummary')return {totalCount:12,recentViewers:[102,103,104,105].map(userId=>({id:userId,userId,name:users[userId].name,avatar:users[userId].avatar,viewedAt:date}))};
+ if(name==='users.profileViewerSummary')return {totalCount:12,recentViewers:[{id:102,userId:102,name:'Maya Gurung',avatar:null,viewedAt:date}]};
  if(name==='users.recordProfileView')return {success:true};
  if(name==='follows.status')return {following};
  if(name==='follows.toggle'){following=!following;return {following};}
@@ -70,7 +61,12 @@ function resolve(name,input={},guest=false,method='GET'){
  if(name==='push.getVapidPublicKey')return null;
  if(name==='auth.checkEmailVerified')return {verified:true};
  if(name==='users.search'||name==='search.users')return Object.values(users).filter(u=>u.name.toLowerCase().includes((i.query??i.search??'').toLowerCase()));
- if(name==='newsFeed.headlines')return sampleHeadlines;
+ // Invented headlines for typography QA, never fetched from a real news source.
+ if(name==='newsFeed.headlines')return [
+  {title:'A little more room for community conversations',link:'https://example.invalid/sample-news/community',sourceName:'Sample community news',language:'en',publishedAt:date.toISOString()},
+  {title:'स्थानीय समुदायमा नयाँ विचार र अनुभव बाँड्ने अवसर',link:'https://example.invalid/sample-news/nepali',sourceName:'नमुना नेपाली समाचार',language:'ne',publishedAt:date.toISOString()},
+  {title:'Weekend walks bring neighbours together',link:'https://example.invalid/sample-news/walks',sourceName:'Sample local stories',language:'en',publishedAt:date.toISOString()}
+ ];
  if(name==='feedNews.list')return [];
  if(method==='POST')throw new Error('Preview only: this action is disabled. No live data has been changed.');
  if(!unknown.has(name)){unknown.add(name);console.log('Fixture empty response:',name);}

@@ -1,10 +1,7 @@
-/* Landing colours follow the visitor's saved theme (same five themes as the signed-in header).
-   Defaults below are the original white look; theme overrides only change these variables. */
-.page { --l-bg: #fff; --l-text: #24272d; --l-muted: #5d636e; --l-border: #dadde1; --l-soft: #f7f8fa; --l-field: #fafbfc; --l-card: #fff; --l-panel: #f5f6f8; --l-line: #eceef1; --l-accent: #b52f27;
-  min-height: 100vh; background: var(--l-bg); color: var(--l-text); font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
-:global(.theme-lightblue) .page, :global(.theme-beige) .page { --l-bg: var(--its-surface); --l-text: var(--its-text-primary); --l-muted: var(--its-text-secondary); --l-border: var(--its-border); --l-soft: var(--its-surface-alt); --l-field: #fff; --l-card: #fff; --l-panel: var(--its-surface-alt); --l-line: var(--its-border); }
-:global(.theme-lightdark) .page { --l-bg: var(--its-surface); --l-text: var(--its-text-primary); --l-muted: oklch(72% 0 0); --l-border: var(--its-border); --l-soft: var(--its-surface-alt); --l-field: var(--its-surface-alt); --l-card: oklch(26% 0 0); --l-panel: var(--its-surface-alt); --l-line: var(--its-border); --l-accent: #ff7b72; }
-:global(.theme-darkblue) .page { --l-bg: #1976d2; --l-text: #fff; --l-muted: #d9ebff; --l-border: #4c9be7; --l-soft: #0d4d9a; --l-field: #0d4d9a; --l-card: #0f58ae; --l-panel: #0d4d9a; --l-line: #4c9be7; --l-accent: #ffc2bc; }
+/* Visitor-only blue palette. Member theme choices are saved for sign-in, not inherited here.
+   Keep the existing form, typography and responsive widths unchanged. */
+.page { --l-bg: #f1f6fc; --l-text: #173149; --l-muted: #526c82; --l-border: #cfdeeb; --l-soft: #eaf2fb; --l-field: #fff; --l-card: #fff; --l-panel: #e5eef8; --l-line: #d6e3ef; --l-accent: #245f89;
+  min-height: 100vh; background: radial-gradient(ellipse at top left, #deebf9 0%, transparent 58%), var(--l-bg); color: var(--l-text); color-scheme: light; font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
 .main { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 430px); align-items: start; justify-content: space-between; gap: 72px; max-width: 1200px; margin: 0 auto; padding: 56px 40px 46px; }
 .authColumn, .previewColumn { min-width: 0; }
 /* Desktop: scrolling previews on the left, sign-in on the right. HTML order (sign-in first) is kept for keyboard/screen-reader and phone order. */

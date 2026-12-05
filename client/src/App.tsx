@@ -69,6 +69,7 @@ import NativePurchasesUnavailable from "./components/NativePurchasesUnavailable"
 import DeleteAccountInfo from "./pages/DeleteAccountInfo";
 import DeleteDataInfo from "./pages/DeleteDataInfo";
 import "./components/community-design.css";
+import "./components/community-themes.css";
 
 /** Root variables also reach portalled dialogs; visitor pages keep their theme. */
 function CommunityDesignScope() {

@@ -787,11 +787,7 @@ export default function Messenger() {
   }
 
   return (
-    <div className={cn(
-      "h-dvh overflow-hidden bg-[#eef3fb] text-slate-950",
-      themeMode === "lightdark" && "bg-slate-950 text-slate-100",
-      themeMode === "darkblue" && "bg-[#1976d2] text-white",
-    )}>
+    <div className="ff-messenger h-dvh overflow-hidden bg-background text-foreground">
       {outgoingCall && (
         <CallModal
           peerId={outgoingCall.peerId}
@@ -833,7 +829,7 @@ export default function Messenger() {
       )}
 
       <div className="flex h-full min-h-0">
-        <aside className={cn("flex h-full min-h-0 w-full flex-col border-r border-slate-200 bg-white/95 shadow-xl shadow-slate-200/60 backdrop-blur md:w-[390px] md:min-w-[360px]", active ? "hidden md:flex" : "flex")}> 
+        <aside className={cn("flex h-full min-h-0 w-full flex-col border-r border-slate-200 bg-white/95 text-slate-950 shadow-xl shadow-slate-200/60 backdrop-blur md:w-[390px] md:min-w-[360px]", active ? "hidden md:flex" : "flex")}>
           <div className="border-b border-slate-100 p-4">
             <div className="flex items-center justify-between gap-2">
               <a href={mainFacingFaceUrl} className="flex min-w-0 items-center gap-3 no-underline" title="Open FacingFace.com">
@@ -959,7 +955,7 @@ export default function Messenger() {
         <main className="flex min-w-0 flex-1 flex-col">
           {!active && (
             <div className="hidden h-full items-center justify-center p-8 md:flex">
-              <div className="max-w-lg rounded-[2rem] border border-white/70 bg-white/80 p-10 text-center shadow-2xl shadow-slate-200 backdrop-blur">
+              <div className="max-w-lg rounded-[2rem] border border-white/70 bg-white/80 p-10 text-center text-slate-950 shadow-2xl shadow-slate-200 backdrop-blur">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30">
                   <Sparkles className="h-8 w-8" />
                 </div>
@@ -970,14 +966,14 @@ export default function Messenger() {
           )}
 
           {active?.kind === "group" && activeGroupId && (
-            <div className="flex h-full min-h-0 bg-white">
+            <div className="flex h-full min-h-0 bg-white text-slate-950">
               <GroupThread groupId={activeGroupId} onBack={() => setActive(null)} />
             </div>
           )}
 
           {active?.kind === "dm" && activeConvId && (
             <div className="flex h-full min-h-0">
-              <section className="flex min-w-0 flex-1 flex-col bg-[#f7f9fd]">
+              <section className="flex min-w-0 flex-1 flex-col bg-[#f7f9fd] text-slate-950">
                 <header className="flex items-center justify-between border-b border-slate-200 bg-white/90 px-3 py-3 backdrop-blur md:px-5">
                   <div className="flex min-w-0 items-center gap-3">
                     <button onClick={() => setActive(null)} className="rounded-full p-2 hover:bg-slate-100 md:hidden"><ArrowLeft className="h-5 w-5" /></button>
@@ -1073,7 +1069,7 @@ export default function Messenger() {
               </section>
 
               {showDetails && (
-                <aside className="hidden h-full w-[330px] min-w-[310px] flex-col border-l border-slate-200 bg-white xl:flex">
+                <aside className="hidden h-full w-[330px] min-w-[310px] flex-col border-l border-slate-200 bg-white text-slate-950 xl:flex">
                   <ScrollArea className="min-h-0 flex-1">
                     <div className="p-5">
                       <div className="flex flex-col items-center text-center">
@@ -1293,7 +1289,8 @@ const MESSENGER_THEME_OPTIONS: Array<{ mode: ThemeMode; label: string; title: st
   { mode: "lightblue", label: "LB", title: "Light Blue", background: "#eaf4ff", foreground: "#1d4ed8" },
   { mode: "beige", label: "Be", title: "Beige", background: "#f6ead8", foreground: "#8a4f1d" },
   { mode: "lightdark", label: "LD", title: "Light Dark", background: "#374151", foreground: "#ffffff" },
-  { mode: "darkblue", label: "DB", title: "Dark Blue", background: "#1976d2", foreground: "#ffffff" },
+  { mode: "darkblue", label: "DB", title: "Dark Blue", background: "#14243a", foreground: "#ffffff" },
+  { mode: "red", label: "R", title: "Red", background: "#df202d", foreground: "#ffffff" },
 ];
 
 function ThemeModeSelector({ selected, onSelect }: { selected: ThemeMode; onSelect: (value: ThemeMode) => void }) {
@@ -1312,6 +1309,7 @@ function ThemeModeSelector({ selected, onSelect }: { selected: ThemeMode; onSele
             )}
             style={{ backgroundColor: option.background, color: option.foreground }}
             title={option.title}
+            aria-label={`${option.title} theme`}
             aria-pressed={selected === option.mode}
           >
             {option.label}

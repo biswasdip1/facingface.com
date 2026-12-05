@@ -43,6 +43,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: "beige", label: "Soft Beige" },
   { value: "lightdark", label: "Light Dark" },
   { value: "darkblue", label: "Dark Blue" },
+  { value: "red", label: "Red" },
 ];
 
 export default function SubscriptionTiers() {
@@ -144,6 +145,8 @@ export default function SubscriptionTiers() {
               <button
                 key={option.value}
                 onClick={() => setThemeMode(option.value)}
+                aria-label={`${option.label} theme`}
+                aria-pressed={themeMode === option.value}
                 className={`px-4 py-2 rounded-lg transition-all text-sm font-medium ${
                   themeMode === option.value
                     ? "bg-primary text-primary-foreground shadow-md"

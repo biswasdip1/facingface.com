@@ -9,16 +9,14 @@ describe("Home-only shortcut layout", () => {
     expect(desktopStart).toBeGreaterThan(0);
     expect(css.slice(0, desktopStart)).toMatch(/\.ff-home-menu\s*\{[^}]*display:\s*none;/);
     expect(css.slice(desktopStart)).toMatch(/\.ff-home-menu\s*\{[^}]*display:\s*block;/);
-    expect(css.slice(desktopStart)).toContain("grid-template-columns: 200px minmax(0, 1fr)");
-    expect(css).toContain("grid-template-columns: 200px minmax(0, 1fr) 320px");
-    expect(css).toContain("grid-template-columns: 216px minmax(0, 1fr) 360px");
+    expect(css.slice(desktopStart)).toContain("grid-template-columns: clamp(224px, 21vw, 256px) minmax(0, 880px)");
     expect(code).toContain('id="ff-home-shortcuts-content"');
     expect(code).toContain('aria-label="Community shortcuts"');
   });
   it("scopes balanced grid and theme styles to Home without changing shared containers", () => {
     const css = read("components/home-menu.css");
     expect(css).toContain(".ff-home-grid");
-    expect(css).toContain('minmax(0, 1fr)');
+    expect(css).toContain('minmax(0, 880px)');
     expect(css).toContain('min-width: 0');
     expect(css).toContain('var(--ff-card)');
     expect(css).toContain('var(--ff-ink)');

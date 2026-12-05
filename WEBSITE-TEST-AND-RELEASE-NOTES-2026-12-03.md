@@ -2,19 +2,7 @@
 
 **Status: source redesign complete; unpublished sample preview available; not a deployed or native release.** Tested in the Manus Ubuntu sandbox on 3 December 2026 using Node 22.23.4 and the existing lockfile. Start with `START_HERE-WEBSITE-REDESIGN-2026-12-03.md`.
 
-## Latest feed/profile layout refinement
-
-The current cumulative source includes the requested more open Feed, wider news rail, tidier profile, stacked owner-only viewers directly below the portrait, and larger cover. At 1440px, the measured main feed is **824px** and news rail **320px**; at 1920px they are **904px** and **360px**. The cover is approximately **545 × 270px** at 1440px rather than a small side thumbnail. Mobile keeps a full-width landscape cover and a non-overlapping portrait. Actions/statistics share a compact desktop toolbar. The viewer query/render guards, real viewer IDs/avatars/profile links, cover positioning and existing editing/upload/view/history handlers remain.
-
-For this refinement, `npm run check` passed, the full Vitest suite again returned **494 passed, 18 skipped, 0 failed (512 total)**, and the final production build passed. The existing large-chunk warning remains. All **339 baseline files** and all **375 entries from the previously delivered cumulative ZIP** remain present; **92 protected runtime/schema/shared/configuration files** compare unchanged. Final built output contains no sample fixture identifiers. See the `qa/results/refinement-*` reports.
-
-The existing **50 sample UI cases** were rerun successfully. Another **19 focused layout cases** passed, covering news widths, wide desktop own/other profiles, exact under-portrait viewer placement at 320/390/768/1440px, overlapping named viewer links, private/owner controls, cover keyboard opening, absent cover and absent bio. A further **8 synthetic edge cases** passed, checking five loaded photo thumbnails and large counts at 320/768/1440px, empty viewers, broken-avatar fallback, long names/bios and edit layout, a non-default saved crop of 23%, and Change Cover opening the file chooser without also opening the lightbox. No file was selected/uploaded. All final reports have zero page errors and no outstanding failed case.
-
-The edge pass initially exposed a genuine **320px overflow with an exceptionally long author name** in profile posts. A minimal member-only CSS correction makes the identity cell shrink, wraps metadata, and preserves action-button space; all eight edge cases were rerun clean. Fifteen affected existing layout/theme/interaction cases were selected for recheck: fourteen passed immediately; the bookmark case encountered a bookmark retained by the earlier fixture run. Its test setup now first normalizes that memory-only bookmark and the case passed on rerun. The final merged existing-suite report is 50/50. Initial failure evidence and recheck logs remain; neither product assertions nor privacy boundaries were weakened.
-
-The focused independent static review found no confirmed new blocker; its profile hashes match the final profile files (`qa/REFINEMENT-REVIEW.md`). The subsequent small post-header CSS fix is supported by the parent-run edge/recheck evidence, not implicitly attributed to that earlier review. Newly rendered desktop/mobile screenshots were inspected; the user's uploaded references were not reopened. The sample news is explicitly invented, and synthetic photo-stack tests use the licensed landscape only as test image data, not purported member portraits. These results are **not live-backend, WebKit or physical-device certification**; the release gates below still apply. Preview remains unpublished, with no native/TestFlight/App Review action.
-
-## Initial Option 2 verification (earlier revision)
+## Results recorded
 
 `npm ci` completed using the original package/lockfile. `npm run check` passed. `npm run build` passed for both the website and existing Express entrypoints. Vite reports the existing large-bundle warning: the main minified JS chunk is about 1.89 MB and the emoji chunk about 518 KB. This is a performance warning, not a build failure, and no unsupported claim of a faster signed-in bundle is made.
 
@@ -34,7 +22,7 @@ The independent read-only source review found no confirmed new production-runtim
 
 All **339 original files** are retained. Existing runtime backend source, database schema, package manifests/lockfile, Vite configuration and `render.yaml` compare unchanged with the supplied cumulative archive. The original Page/Public Group backend and content/link policies are unchanged. `qa/results/baseline-comparison.json` and `protected-files.json` record the comparison. Production build output was checked for preview fixture identifiers and the injected sample label; none were found.
 
-The sample preview is visibly labelled and has no real authentication, live database, storage, push service or call service connection. Its API ends locally. Invented profile counts, unread badges, comments, posts and explicitly marked news headlines are test fixtures. Unsupported actions fail explicitly; supported sample mutations are process-memory only. Empty galleries and ancillary fixtures should not be mistaken for deleted product features. The lake photo is preview-only licensed sample media, credited in `qa/README.md` and the preview label. Actual user content is not replaced.
+The sample preview is visibly labelled and has no real authentication, live database, storage, push service or call service connection. Its API ends locally. Invented profile counts, unread badges, comments and posts are test fixtures. Unsupported actions fail explicitly; supported sample mutations are process-memory only. Empty news, galleries and ancillary fixtures should not be mistaken for deleted product features. The lake photo is preview-only licensed sample media, credited in `qa/README.md` and the preview label. Actual user content is not replaced.
 
 ## Required before an actual release
 

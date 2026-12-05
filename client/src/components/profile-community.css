@@ -23,8 +23,8 @@
 
 .ff-community-profile .ff-profile-masthead {
   position: relative;
-  margin-bottom: 20px;
-  padding: clamp(18px, 2.5vw, 26px);
+  margin-bottom: 24px;
+  padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--ff-border, var(--its-border));
   border-radius: var(--ff-radius, 20px);
   background: var(--ff-card, var(--its-surface));
@@ -36,8 +36,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
+  margin-bottom: 26px;
+  padding-bottom: 15px;
   border-bottom: 1px solid var(--ff-border, var(--its-border));
   color: var(--ff-muted, var(--its-text-muted));
   font-size: 10px;
@@ -58,29 +58,22 @@
 
 .ff-community-profile .ff-profile-overview {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.5fr);
   align-items: start;
-  gap: clamp(18px, 2.5vw, 28px);
+  gap: clamp(20px, 3vw, 36px);
 }
 
 .ff-community-profile .ff-profile-identity {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 22px;
   min-width: 0;
-}
-
-.ff-community-profile .ff-profile-photo-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 0 0 136px;
-  min-width: 0;
+  padding-block: 8px;
 }
 
 .ff-community-profile .ff-profile-portrait {
-  width: 120px;
-  height: 120px;
+  width: 104px;
+  height: 104px;
   margin: 0;
   isolation: isolate;
 }
@@ -134,10 +127,6 @@
 .ff-community-profile .ff-profile-introduction {
   flex: 1;
   min-width: 0;
-}
-
-.ff-community-profile .ff-profile-introduction > .ff-profile-name:last-child {
-  margin-bottom: 0;
 }
 
 .ff-community-profile .ff-profile-introduction textarea + div {
@@ -196,10 +185,10 @@
 
 .ff-community-profile .ff-profile-cover {
   width: 100%;
-  height: clamp(190px, 20vw, 270px);
+  height: clamp(130px, 16vw, 174px);
   min-height: 0;
   border: 1px solid var(--ff-border, var(--its-border));
-  border-radius: 16px;
+  border-radius: 15px;
   background: var(--ff-brand-soft, var(--its-surface-alt));
 }
 
@@ -231,19 +220,9 @@
   filter: brightness(1.2);
 }
 
-.ff-community-profile .ff-profile-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
-  align-items: center;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--ff-border, var(--its-border));
-}
-
 .ff-community-profile .ff-profile-actions {
-  min-width: 0;
-  margin: 0;
+  margin-top: 25px;
+  margin-bottom: 24px;
 }
 
 .ff-community-profile .ff-profile-actions .its-btn {
@@ -306,17 +285,18 @@
 .ff-community-profile .ff-profile-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--ff-border, var(--its-border));
 }
 
 .ff-community-profile .ff-profile-stat {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 5px 9px;
   min-width: 0;
-  padding: 2px 8px;
+  padding: 2px 10px;
 }
 
 .ff-community-profile .ff-profile-stat + .ff-profile-stat {
@@ -369,114 +349,11 @@
 }
 
 .ff-community-profile .ff-profile-viewers {
-  width: 100%;
-  min-width: 0;
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--ff-border, var(--its-border));
+  border-top: 3px solid var(--ff-brand, var(--its-red));
 }
 
-.ff-community-profile .ff-profile-viewers-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.ff-community-profile .ff-profile-viewers-heading h2 {
-  margin: 0;
-  color: var(--ff-ink, var(--its-text-primary));
+.ff-community-profile .ff-profile-viewers [class*="text-[10px]"] {
   font-size: 11px;
-  font-weight: 750;
-  line-height: 1.4;
-}
-
-.ff-community-profile .ff-profile-viewers-count {
-  color: var(--ff-brand, var(--its-red));
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.ff-community-profile .ff-profile-viewer-pile {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin: 9px auto 5px;
-  padding: 0;
-  list-style: none;
-  isolation: isolate;
-}
-
-.ff-community-profile .ff-profile-viewer-pile > li {
-  flex: 0 0 auto;
-}
-
-.ff-community-profile .ff-profile-viewer-pile > li + li {
-  margin-left: -8px;
-}
-
-.ff-community-profile .ff-profile-viewer-pile > li:is(:hover, :focus-within) {
-  position: relative;
-  z-index: 1;
-}
-
-.ff-community-profile .ff-profile-viewer-avatar {
-  position: relative;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  overflow: hidden;
-  border: 2px solid var(--ff-card, var(--its-surface));
-  border-radius: 50%;
-  background: var(--ff-brand-soft, var(--its-surface-alt));
-  color: var(--ff-brand, var(--its-red));
-  font-size: 10px;
-  font-weight: 750;
-  text-decoration: none;
-}
-
-.ff-community-profile .ff-profile-viewer-avatar img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ff-community-profile .ff-profile-viewer-names {
-  overflow: hidden;
-  color: var(--ff-muted, var(--its-text-muted));
-  font-size: 10px;
-  line-height: 1.5;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ff-community-profile .ff-profile-viewers-empty {
-  margin-top: 7px;
-  color: var(--ff-muted, var(--its-text-muted));
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-.ff-community-profile .ff-profile-viewers-privacy {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 6px;
-  color: var(--ff-muted, var(--its-text-muted));
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.ff-community-profile .ff-profile-viewers-privacy svg {
-  flex-shrink: 0;
-  margin-top: 2px;
 }
 
 .ff-community-profile .ff-profile-about > .group > p {
@@ -675,8 +552,8 @@
 }
 
 .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-cover {
-  max-width: none;
-  margin-left: 0;
+  max-width: 360px;
+  margin-left: 126px;
 }
 
 @media (max-width: 1100px) {
@@ -686,29 +563,16 @@
   }
 
   .ff-community-profile .ff-profile-identity {
-    gap: 16px;
-  }
-
-  .ff-community-profile .ff-profile-photo-column {
-    flex-basis: 112px;
+    gap: 17px;
   }
 
   .ff-community-profile .ff-profile-portrait {
-    width: 96px;
-    height: 96px;
+    width: 88px;
+    height: 88px;
   }
 
-  .ff-community-profile .ff-profile-viewer-avatar {
-    width: 28px;
-    height: 28px;
-  }
-
-  .ff-community-profile .ff-profile-viewer-pile > li + li {
-    margin-left: -7px;
-  }
-
-  .ff-community-profile .ff-profile-toolbar {
-    grid-template-columns: minmax(0, 1fr) 220px;
+  .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-cover {
+    margin-left: 105px;
   }
 }
 
@@ -729,18 +593,8 @@
   }
 
   .ff-community-profile .ff-profile-overview {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .ff-community-profile .ff-profile-toolbar {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .ff-community-profile .ff-profile-stats {
-    padding-top: 14px;
-    border-top: 1px solid var(--ff-border, var(--its-border));
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 20px;
   }
 }
 
@@ -778,8 +632,8 @@
   }
 
   .ff-community-profile .ff-profile-portrait {
-    width: 96px;
-    height: 96px;
+    width: 76px;
+    height: 76px;
   }
 
   .ff-community-profile :is(.ff-profile-portrait-image, .ff-profile-portrait-empty, .ff-profile-portrait-loading) {
@@ -800,16 +654,12 @@
   }
 
   .ff-community-profile .ff-profile-cover {
-    height: auto;
-    min-height: 144px;
-    max-height: 240px;
-    aspect-ratio: 1.9;
+    height: 124px;
     border-radius: 12px;
   }
 
-  .ff-community-profile .ff-profile-toolbar {
-    margin-top: 16px;
-    padding-top: 16px;
+  .ff-community-profile .ff-profile-actions {
+    margin-block: 18px;
   }
 
   .ff-community-profile .ff-profile-actions .its-btn {
@@ -878,11 +728,6 @@
 
   .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-identity {
     flex-direction: column;
-  }
-
-  .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-photo-column {
-    flex-basis: auto;
-    width: 112px;
   }
 
   .ff-community-profile .ff-profile-masthead.is-editing .ff-profile-introduction {

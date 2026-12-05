@@ -76,7 +76,7 @@ function EditHistoryLabel({ postId, editedAt, currentText }: { postId: number; e
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 text-xs text-muted-foreground mb-2 italic hover:text-foreground transition-colors group"
+        className="ff-post-edit-history flex items-center gap-1 text-xs text-muted-foreground mb-2 italic hover:text-foreground transition-colors group"
       >
         <History size={11} className="group-hover:text-[var(--its-red)] transition-colors" />
         <span>Edited {format(new Date(editedAt), "MMM d 'at' h:mm a")} · View history</span>
@@ -672,7 +672,7 @@ function PostReactionSummary({ postId }: { postId: number }) {
           })}
         </div>
       )}
-      <span className="text-[10px] font-bold text-muted-foreground tabular-nums">{total.toLocaleString()}</span>
+      <span className="ff-post-reaction-count text-[10px] font-bold text-muted-foreground tabular-nums">{total.toLocaleString()}</span>
     </div>
   );
 }
@@ -793,7 +793,7 @@ function PostReactButton({ postId, initialCount = 0 }: { postId: number; initial
         aria-pressed={!!myReaction}
       >
         <span className="text-sm leading-none"><ReactionIcon type={currentDef?.type ?? "like"} emoji={currentDef?.emoji ?? "👍"} size="sm" /></span>
-        <span>{currentDef ? (currentDef.label === "Seen, no comment" ? "Seen" : currentDef.label) : "Like"}</span>
+        <span className="ff-post-reaction-label">{currentDef ? (currentDef.label === "Seen, no comment" ? "Seen" : currentDef.label) : "Like"}</span>
       </button>
       <button type="button" className="ff-reaction-options" onClick={() => setShowPicker((open) => !open)} disabled={!user} aria-label="Choose a reaction" aria-expanded={showPicker} aria-controls={`post-reactions-${postId}`} title="Choose a reaction"><ChevronDown size={12} aria-hidden="true" /></button>
 
@@ -1245,7 +1245,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
 
       <article className="post-card bg-background py-5" aria-label={`Post by ${author?.name ?? "a member"}`}>
         {/* Author row */}
-        <div className="flex items-start justify-between mb-4">
+        <div className="ff-post-header flex items-start justify-between mb-4">
           <Link href={`/profile/${post.authorId}`} className="ff-post-identity flex items-center gap-3 no-underline group">
             {/* Avatar with optional story ring — tap avatar to open lightbox */}
             <div
@@ -1281,7 +1281,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
               )}
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground group-hover:underline flex items-center gap-1">
+              <p className="ff-post-name text-sm font-bold text-foreground group-hover:underline flex items-center gap-1">
                 {author?.name ?? "Unknown User"}
                 {author?.isVerified && <BadgeCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />}
               </p>
@@ -1332,7 +1332,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
 
         {/* Pinned badge — visible to all visitors on profile page */}
         {post.isPinned && showPinActions && (
-          <div className="flex items-center gap-1 mb-2 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)]">
+          <div className="ff-post-eyebrow flex items-center gap-1 mb-2 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)]">
             <Pin size={11} />
             <span>Pinned post</span>
           </div>
@@ -1348,7 +1348,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
 
         {/* Post text */}
         {isEditing ? (
-          <div className="mb-4 border border-border p-3" style={{ background: editBgColor ?? "var(--its-surface)" }}>
+          <div className="ff-post-editor mb-4 border border-border p-3" style={{ background: editBgColor ?? "var(--its-surface)" }}>
             <textarea
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
@@ -1506,7 +1506,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   </p>
                 </div>
                 {truncateText(displayPostText, BACKGROUND_VISIBLE_WORD_LIMIT).isLong && (
-                  <button onClick={() => setIsExpanded(!isExpanded)} className="mb-4 mx-auto flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)] hover:opacity-80 transition-opacity">
+                  <button onClick={() => setIsExpanded(!isExpanded)} className="ff-post-text-action mb-4 mx-auto flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)] hover:opacity-80 transition-opacity">
                     {isExpanded ? <>See Less <ChevronUp size={12} /></> : <>See More <ChevronDown size={12} /></>}
                   </button>
                 )}
@@ -1514,12 +1514,13 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
             ) : (
               <>
                 <div className="mb-1">
-                  <p className="leading-relaxed whitespace-pre-wrap text-foreground"
-                    style={{ fontSize: displayPostText.length <= 30 ? "1.5rem" : displayPostText.length <= 80 ? "1.1rem" : "0.875rem", fontWeight: displayPostText.length <= 80 ? "700" : "400", lineHeight: displayPostText.length <= 30 ? "1.2" : "1.5" }}>
+                  <p className="ff-post-body leading-relaxed whitespace-pre-wrap text-foreground"
+                    data-text-size={displayPostText.length <= 30 ? "short" : displayPostText.length <= 80 ? "medium" : "long"}
+                    style={{ fontSize: `var(--ff-plain-post-font, ${displayPostText.length <= 30 ? "1.5rem" : displayPostText.length <= 80 ? "1.1rem" : "0.875rem"})`, fontWeight: displayPostText.length <= 80 ? "700" : "400", lineHeight: `var(--ff-plain-post-leading, ${displayPostText.length <= 30 ? "1.2" : "1.5"})` }}>
                     <TextWithLinks text={isExpanded ? displayPostText : truncateText(displayPostText, STANDARD_VISIBLE_WORD_LIMIT).truncated} />
                   </p>
                   {truncateText(displayPostText, STANDARD_VISIBLE_WORD_LIMIT).isLong && (
-                    <button onClick={() => setIsExpanded(!isExpanded)} className="mt-1 flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)] hover:opacity-80 transition-opacity">
+                    <button onClick={() => setIsExpanded(!isExpanded)} className="ff-post-text-action mt-1 flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[var(--its-red)] hover:opacity-80 transition-opacity">
                       {isExpanded ? <>See Less <ChevronUp size={12} /></> : <>See More <ChevronDown size={12} /></>}
                     </button>
                   )}
@@ -1528,7 +1529,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   <button
                     type="button"
                     onClick={() => setTranslatedText(null)}
-                    className="mb-3 text-[10px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    className="ff-post-text-action mb-3 text-[10px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
                     aria-label="Show original text"
                   >
                     <Languages size={10} /> Show original
@@ -1546,7 +1547,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                       } catch { toast.error("Translation failed."); }
                       finally { setTranslatingText(false); }
                     }}
-                    className="mb-3 text-[10px] text-muted-foreground hover:text-[var(--its-red)] transition-colors flex items-center gap-1 disabled:opacity-50"
+                    className="ff-post-text-action mb-3 text-[10px] text-muted-foreground hover:text-[var(--its-red)] transition-colors flex items-center gap-1 disabled:opacity-50"
                     aria-label="Translate post text"
                   >
                     <Languages size={10} /> {translatingText ? "Translating…" : "Translate"}
@@ -1565,25 +1566,25 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
           <div className="mb-4 border border-border bg-secondary overflow-hidden">
             <div className="flex items-center gap-1.5 px-3 pt-2 pb-1">
               <Repeat2 size={11} className="text-green-600" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-green-600">Original Post</span>
+              <span className="ff-post-eyebrow text-[10px] font-bold uppercase tracking-widest text-green-600">Original Post</span>
             </div>
             <div className="px-3 pb-3">
               {/* Original author */}
-              <div className="flex items-center gap-2 mb-2">
+              <div className="ff-reshared-post-identity flex items-center gap-2 mb-2">
                 {resharedAuthor?.avatar ? (
                   <img src={resharedAuthor.avatar} alt={resharedAuthor.name ?? ""} className="w-6 h-6 object-cover border border-border" style={{ borderRadius: 0 }} />
                 ) : (
                   <div className="w-6 h-6 bg-primary flex items-center justify-center"><span className="text-primary-foreground text-[10px] font-bold">{(resharedAuthor?.name ?? "U").charAt(0).toUpperCase()}</span></div>
                 )}
-                <Link href={`/profile/${resharedPost.authorId}`} className="text-xs font-bold text-foreground no-underline hover:underline flex items-center gap-1">
+                <Link href={`/profile/${resharedPost.authorId}`} className="ff-post-name text-xs font-bold text-foreground no-underline hover:underline flex items-center gap-1">
                   {resharedAuthor?.name ?? "Unknown"}
                   {resharedAuthor?.isVerified && <BadgeCheck className="w-3 h-3 text-blue-500 flex-shrink-0" />}
                 </Link>
-                <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(resharedPost.createdAt), { addSuffix: true })}</span>
+                <span className="ff-post-meta text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(resharedPost.createdAt), { addSuffix: true })}</span>
               </div>
               {/* Original text: hide URL-only text when a proper link preview exists. */}
               {resharedTextWithoutPreviewUrl && !(resharedIsUrlOnlyPost && resharedHasLinkPreview) && (
-                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words line-clamp-4">{resharedTextWithoutPreviewUrl}</p>
+                <p className="ff-reshared-post-body text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words line-clamp-4">{resharedTextWithoutPreviewUrl}</p>
               )}
 
               {/* Original link preview/card */}
@@ -1592,7 +1593,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   href={resharedPost.linkUrl!}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 block border border-border overflow-hidden bg-background hover:border-black transition-colors no-underline group"
+                  className="ff-post-link-preview mt-2 block border border-border overflow-hidden bg-background hover:border-black transition-colors no-underline group"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {resharedPost.linkImage && (
@@ -1629,7 +1630,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   href={resharedCompactOnlyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-[var(--its-red)] transition-colors no-underline break-all"
+                  className="ff-post-link-preview mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-[var(--its-red)] transition-colors no-underline break-all"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Link2 size={11} className="flex-shrink-0" />
@@ -1672,7 +1673,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         {/* Link Preview — not duplicated below a YouTube preview. */}
         {shouldRenderLinkPreview && (
           <a href={post.linkUrl!} target="_blank" rel="noopener noreferrer"
-            className="block mb-4 border border-border overflow-hidden hover:border-black transition-colors no-underline group" onClick={(e) => e.stopPropagation()}>
+            className="ff-post-link-preview block mb-4 border border-border overflow-hidden hover:border-black transition-colors no-underline group" onClick={(e) => e.stopPropagation()}>
             {post.linkImage && (
               <div className="w-full bg-secondary overflow-hidden" style={{ maxHeight: "240px" }}>
                 <img src={post.linkImage} alt={post.linkTitle ?? ""} className="w-full object-cover group-hover:opacity-95 transition-opacity" style={{ maxHeight: "240px" }}
@@ -1702,7 +1703,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
             href={compactOnlyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mb-4 flex items-center gap-1 text-xs text-muted-foreground hover:text-[var(--its-red)] transition-colors no-underline break-all"
+            className="ff-post-link-preview mb-4 flex items-center gap-1 text-xs text-muted-foreground hover:text-[var(--its-red)] transition-colors no-underline break-all"
             onClick={(e) => e.stopPropagation()}
           >
             <Link2 size={11} className="flex-shrink-0" />
@@ -1917,9 +1918,9 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   ) : (
                     <div className="w-6 h-6 bg-primary flex items-center justify-center"><span className="text-primary-foreground text-xs font-bold">{(author?.name ?? "U").charAt(0).toUpperCase()}</span></div>
                   )}
-                  <span className="text-xs font-bold text-foreground">{author?.name ?? "Unknown"}</span>
+                  <span className="ff-post-name text-xs font-bold text-foreground">{author?.name ?? "Unknown"}</span>
                 </div>
-                {post.text && <p className="text-xs text-foreground line-clamp-3 leading-relaxed">{post.text}</p>}
+                {post.text && <p className="ff-reshared-post-body text-xs text-foreground line-clamp-3 leading-relaxed">{post.text}</p>}
                 {post.mediaUrl && post.mediaType === "image" && (
                   <img src={post.mediaUrl} alt="" className="mt-2 w-full max-h-32 object-cover border border-border" style={{ borderRadius: 0 }} />
                 )}
@@ -1950,7 +1951,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
 
         {/* Comments */}
         {showComments && (
-          <div className="mt-4 pt-4 border-t border-border">
+          <div className="ff-post-comments mt-4 pt-4 border-t border-border">
             <CommentSection postId={post.id} />
           </div>
         )}
@@ -1958,7 +1959,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
 
       {/* Report Post Dialog */}
       <Dialog open={showReportDialog} onOpenChange={(open) => { setShowReportDialog(open); if (!open) { setReportReason(""); setReportDescription(""); } }}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="ff-post-report-dialog max-w-md">
           <DialogHeader>
             <DialogTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
               <Flag size={14} className="text-amber-500" />

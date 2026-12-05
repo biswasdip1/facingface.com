@@ -6,13 +6,14 @@ import { LANDING_PREVIEW_REFRESH_MS, type LandingPreviewPost } from "@shared/lan
 import { getLandingPreviewDurationSeconds } from "@shared/landingPreviewMotion";
 import styles from "./LandingPostPreview.module.css";
 
-// Same five themes as the signed-in header menu; the choice is saved in the same browser setting.
+// Same six member themes as the signed-in header; the saved choice does not recolour the visitor landing.
 const THEMES: { mode: ThemeMode; label: string; title: string; bg: string; fg: string; ring: string }[] = [
   { mode: "white", label: "W", title: "White", bg: "#ffffff", fg: "#111111", ring: "#cccccc" },
   { mode: "lightblue", label: "LB", title: "Light Blue", bg: "#d0e8f8", fg: "#0d2a40", ring: "#0d2a40" },
   { mode: "beige", label: "Be", title: "Soft Beige", bg: "#f5ede0", fg: "#3a2a18", ring: "#3a2a18" },
   { mode: "lightdark", label: "LD", title: "Light Dark", bg: "#383838", fg: "#e0e0e0", ring: "#e0e0e0" },
-  { mode: "darkblue", label: "DB", title: "Dark Blue", bg: "#1976d2", fg: "#ffffff", ring: "#ffffff" },
+  { mode: "darkblue", label: "DB", title: "Dark Blue", bg: "#14243a", fg: "#ffffff", ring: "#ffffff" },
+  { mode: "red", label: "R", title: "Red", bg: "#df202d", fg: "#ffffff", ring: "#ffffff" },
 ];
 function PreviewImage({ url, poster }: { url: string; poster: boolean }) {
   const [failed, setFailed] = useState(false);

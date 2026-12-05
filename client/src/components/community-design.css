@@ -143,16 +143,17 @@
   overflow-wrap: anywhere;
 }
 :root[data-ff-experience="member"] .post-card:hover { background: var(--ff-card); }
-:root[data-ff-experience="member"] .ff-post-identity { flex: 1; min-width: 0; gap: 12px; margin-right: 10px; }
-:root[data-ff-experience="member"] .ff-post-identity > div:last-child { min-width: 0; }
-:root[data-ff-experience="member"] .ff-post-identity + :is(div, button) { flex-shrink: 0; }
+:root[data-ff-experience="member"] .ff-post-identity { gap: 12px; }
 :root[data-ff-experience="member"] .ff-post-avatar,
 :root[data-ff-experience="member"] .ff-post-avatar > img,
 :root[data-ff-experience="member"] .ff-post-avatar > div {
   border-radius: 14px !important;
 }
-:root[data-ff-experience="member"] .ff-post-identity p:first-child { line-height: 1.45; }
-:root[data-ff-experience="member"] .ff-post-meta { flex-wrap: wrap; font-size: 11px; gap: 2px 7px; }
+:root[data-ff-experience="member"] .ff-post-identity { min-width: 0; }
+:root[data-ff-experience="member"] .ff-post-identity > div:last-child { min-width: 0; }
+:root[data-ff-experience="member"] .ff-post-name { font-size: 1rem; line-height: 1.45; }
+:root[data-ff-experience="member"] .ff-post-meta { font-size: 0.8125rem; line-height: 1.5; gap: 7px; flex-wrap: wrap; }
+:root[data-ff-experience="member"] .ff-post-identity .ff-post-name { flex-wrap: wrap; }
 :root[data-ff-experience="member"] .ff-post-actions {
   display: flex;
   gap: 4px;
@@ -166,10 +167,12 @@
   min-height: 42px;
   border-right: none;
   border-radius: 11px;
-  font-size: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
   font-weight: 550;
 }
 :root[data-ff-experience="member"] .ff-post-actions > button { gap: 5px; }
+:root[data-ff-experience="member"] .ff-post-actions > button > span { font-size: inherit; }
 :root[data-ff-experience="member"] .ff-post-actions > button:hover,
 :root[data-ff-experience="member"] .ff-post-reaction-main:hover { background: var(--ff-brand-soft); color: var(--ff-brand); }
 :root[data-ff-experience="member"] .ff-post-reaction-main {
@@ -177,7 +180,8 @@
   border-radius: 10px;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
   min-height: 42px;
 }
 :root[data-ff-experience="member"] .ff-reaction-group { position: relative; flex: 1.2; }
@@ -204,6 +208,38 @@
 .ff-reaction-picker > button > span:last-child { white-space: normal; text-align: center; }
 .ff-post-action-label { display: none; }
 .ff-post-reaction-summary:has(> div) { margin-top: 12px; }
+:root[data-ff-experience="member"] .ff-reaction-picker > button > span:last-child { font-size: 0.75rem; line-height: 1.4; }
+:root[data-ff-experience="member"] .ff-post-reaction-count { font-size: 0.8125rem; }
+:root[data-ff-experience="member"] .ff-post-text-action { font-size: 0.875rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-post-eyebrow { font-size: 0.75rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-post-editor .uppercase { font-size: 0.75rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-post-edit-history { font-size: 0.8125rem; line-height: 1.5; }
+
+/* Keep the original inline sizes as visitor fallbacks. Member reading text uses
+   rem-based sizes and unitless leading, including expanded/translated copies. */
+:root[data-ff-experience="member"] .ff-post-body {
+  --ff-plain-post-font: 1rem;
+  --ff-plain-post-leading: 1.6;
+}
+:root[data-ff-experience="member"] .ff-post-body[data-text-size="short"] { --ff-plain-post-font: 1.5rem; }
+:root[data-ff-experience="member"] .ff-post-body[data-text-size="medium"] { --ff-plain-post-font: 1.125rem; }
+:root[data-ff-experience="member"] .ff-reshared-post-identity { flex-wrap: wrap; }
+:root[data-ff-experience="member"] .ff-reshared-post-body { font-size: 1rem; line-height: 1.6; }
+:root[data-ff-experience="member"] .ff-post-link-preview { font-size: 0.875rem; line-height: 1.5; }
+:root[data-ff-experience="member"] .ff-post-link-preview p { font-size: 0.875rem; }
+:root[data-ff-experience="member"] .ff-post-link-preview p.font-bold { font-size: 1rem; }
+:root[data-ff-experience="member"] .ff-post-link-preview span:not(.uppercase) { font-size: 0.875rem; }
+:root[data-ff-experience="member"] .ff-post-link-preview .uppercase { font-size: 0.75rem; line-height: 1.5; }
+
+/* Narrowly scoped form controls: no global text utilities or visitor changes.
+   At the standard browser font size, 1rem prevents iOS focus zoom. */
+:root[data-ff-experience="member"] .post-card :is(input, textarea, select),
+:root[data-ff-experience="member"] .ff-post-report-dialog :is(textarea, [data-slot="select-trigger"]) {
+  font-size: 1rem;
+  line-height: 1.6;
+  min-width: 0;
+}
+:root[data-ff-experience="member"] .ff-post-comments form > div { min-width: 0; }
 
 /* Composer: invitation, not an imitation status-update bar. */
 :root[data-ff-experience="member"] .ff-community-composer {
@@ -221,18 +257,22 @@
   text-transform: uppercase;
   margin-bottom: 12px;
 }
+:root[data-ff-experience="member"] .ff-composer-eyebrow { font-size: 0.75rem; line-height: 1.5; }
 :root[data-ff-experience="member"] .ff-composer-invitation {
   min-height: 48px;
+  min-width: 0;
   border: none;
   background: transparent;
   border-radius: 12px;
   padding: 8px 10px;
   color: var(--ff-ink);
   font-family: "Manrope", "Inter", sans-serif;
-  font-size: 16px;
+  font-size: 1.125rem;
   line-height: 1.45;
   font-weight: 600;
 }
+:root[data-ff-experience="member"] .ff-composer-invitation > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+:root[data-ff-experience="member"] .ff-composer-invitation > span.uppercase { font-size: 0.75rem; line-height: 1.4; }
 :root[data-ff-experience="member"] .ff-composer-invitation:hover { background: var(--its-surface-hover); }
 :root[data-ff-experience="member"] .ff-composer-invitation > svg {
   color: var(--ff-brand);
@@ -244,7 +284,7 @@
   flex-shrink: 0;
 }
 :root[data-ff-experience="member"] .ff-composer-quick-actions { border-top: 1px solid var(--ff-border); padding-top: 10px; gap: 4px; }
-:root[data-ff-experience="member"] .ff-composer-quick-actions > button { min-height: 36px; padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+:root[data-ff-experience="member"] .ff-composer-quick-actions > button { min-height: 36px; padding: 6px 10px; font-size: 0.875rem; line-height: 1.5; border-radius: 9px; }
 :root[data-ff-experience="member"] .ff-composer-quick-actions > button > svg { color: var(--ff-brand); width: 16px; height: 16px; }
 :root[data-ff-experience="member"] .ff-post-composer {
   border-radius: 22px;
@@ -261,11 +301,19 @@
 @media (max-width: 639px) {
   :root[data-ff-experience="member"] .post-card { border-radius: 17px; padding: 16px 14px; margin-bottom: 12px; }
   :root[data-ff-experience="member"] .ff-community-composer { border-radius: 17px; padding: 15px 14px 11px; }
-  :root[data-ff-experience="member"] .ff-composer-invitation { font-size: 14px; }
+  :root[data-ff-experience="member"] .ff-composer-invitation { font-size: 1rem; }
   :root[data-ff-experience="member"] .ff-composer-quick-actions > button { padding-inline: 8px; }
   :root[data-ff-experience="member"] .ff-post-actions { gap: 2px; }
   :root[data-ff-experience="member"] .ff-post-actions > button { gap: 3px; }
   :root[data-ff-experience="member"] .ff-post-actions > .ff-reaction-group { flex: 1.5; }
+}
+@media (max-width: 359px) {
+  /* Preserve accessible names while reserving room for enlarged action counts. */
+  :root[data-ff-experience="member"] .ff-post-reaction-label { display: none; }
+  :root[data-ff-experience="member"] .ff-post-actions > .ff-reaction-group { flex: 0 0 auto; }
+  :root[data-ff-experience="member"] .ff-post-actions > button { flex-direction: column; gap: 2px; }
+  :root[data-ff-experience="member"] .ff-post-actions > button > span { max-width: 100%; }
+  :root[data-ff-experience="member"] .ff-post-actions > button > svg { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ff-experience="member"] *,
@@ -276,4 +324,38 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Ordinary comment previews are supporting copy, not micro-labels. */
+:root[data-ff-experience="member"] .post-card button[aria-label="Open comments"] p,
+:root[data-ff-experience="member"] .post-card button[aria-label="Open comments"] .font-bold {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+:root[data-ff-experience="member"] .post-card button[aria-label="Open comments"] .text-muted-foreground {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+:root[data-ff-experience="member"] .post-card button[aria-label="Open comments"] > div:last-child > div {
+  flex-wrap: wrap;
+}
+
+:root[data-ff-experience="member"] .ff-post-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:root[data-ff-experience="member"] .ff-post-header > div:last-child {
+  flex-shrink: 0;
+}
+:root[data-ff-experience="member"] .ff-post-avatar > img,
+:root[data-ff-experience="member"] .ff-post-avatar > div {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 639px) {
+  :root[data-ff-experience="member"] .ff-post-actions { flex-wrap: wrap; }
+  :root[data-ff-experience="member"] .ff-post-actions > button { flex: 1 0 2.75rem; }
+  :root[data-ff-experience="member"] .ff-post-actions > .ff-reaction-group { flex: 1.2 0 3.75rem; }
+  :root[data-ff-experience="member"] .ff-post-actions > button > span { max-width: 100%; overflow-wrap: anywhere; }
 }

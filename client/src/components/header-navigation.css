@@ -75,6 +75,9 @@
 }
 .ff-community-header > .container {
   height: 64px;
+  width: 100%;
+  max-width: var(--ff-shell-max, 1664px);
+  margin-inline: auto;
   gap: 12px;
   padding-inline: 20px;
 }
@@ -99,7 +102,8 @@
   flex-direction: row;
   gap: 7px;
   padding-inline: 12px;
-  font-size: 13px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -108,9 +112,11 @@
 }
 .ff-community-header .ff-primary-link > span:last-child {
   margin-top: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ff-community-header .ff-desktop-search {
-  min-width: 0;
+  min-width: 160px;
   flex: 0 1 210px;
   max-width: 240px;
 }
@@ -126,7 +132,13 @@
   padding-left: 10px;
   border-left: 1px solid var(--ff-border, var(--its-border));
 }
+.ff-community-header .ff-desktop-account-tools > a[href="/admin"] {
+  font-size: 0.875rem;
+}
 @media (min-width: 640px) {
+  .ff-community-header .ff-header-primary-item[data-header-route="/friends"] {
+    display: none;
+  }
   .ff-community-header .ff-desktop-notifications {
     display: flex;
   }
@@ -139,7 +151,14 @@
     display: none;
   }
 }
-@media (min-width: 1280px) {
+/* Keep labels readable: reintroduce secondary routes only when there is room.
+   The existing account overflow always retains Friends, Groups and Reels. */
+@media (min-width: 1200px) {
+  .ff-community-header .ff-header-primary-item[data-header-route="/friends"] {
+    display: block;
+  }
+}
+@media (min-width: 1440px) {
   .ff-community-header .ff-header-primary-item[data-header-route="/groups"],
   .ff-community-header .ff-header-primary-item[data-header-route="/reels"] {
     display: block;
@@ -157,7 +176,6 @@
   .ff-community-header .ff-primary-link {
     gap: 6px;
     padding-inline: 10px;
-    font-size: 12px;
   }
   .ff-community-header .ff-desktop-account-tools {
     gap: 4px;
@@ -188,14 +206,11 @@
     display: none;
   }
   .ff-community-header .ff-desktop-brand-wordmark {
-    font-size: 16px;
+    font-size: 1.125rem;
   }
   .ff-community-header .ff-desktop-brand > img {
     width: 26px !important;
     height: 26px !important;
-  }
-  .ff-community-header .ff-desktop-brand-wordmark > span {
-    font-size: 10px !important;
   }
   .ff-community-header .ff-desktop-primary {
     gap: 0;
@@ -242,9 +257,6 @@
     width: 34px;
   }
   .ff-community-header .ff-mobile-brand > span {
-    font-size: 15px;
-  }
-  .ff-community-header .ff-mobile-brand > span > span {
-    font-size: 10px !important;
+    font-size: 1rem;
   }
 }
