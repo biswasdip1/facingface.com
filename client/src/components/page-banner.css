@@ -1,0 +1,120 @@
+/* Page-only presentation. Do not change Public Groups, personal Profiles or
+   the shared feed. Uploaded artwork is displayed in full, never crop-to-fill. */
+.ff-page-view .ff-community-banner {
+  border-radius: 16px 16px 0 0;
+}
+
+.ff-page-view .ff-community-banner:has(> .ff-community-banner-image) {
+  height: auto;
+  min-height: 0;
+  background: var(--card);
+}
+
+.ff-page-view .ff-community-banner-image,
+.ff-page-cover-preview > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Keep the existing upload action, but do not cover the artwork with it. */
+.ff-page-view .ff-community-banner:has(> .ff-community-banner-image) > button {
+  position: relative;
+  bottom: auto;
+  right: auto;
+  margin: 10px 14px 12px auto;
+  min-height: 36px;
+}
+
+.ff-page-view .ff-page-header {
+  margin-top: 0;
+  margin-left: 0;
+  margin-right: 0;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  text-align: left;
+}
+
+.ff-page-view .ff-page-logo {
+  margin-top: 0;
+}
+
+.ff-page-view .ff-page-info,
+.ff-page-view .ff-page-heading-row > div:first-child {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+}
+
+.ff-page-view .ff-page-info :is(h1, p, a),
+.ff-page-view .ff-page-about {
+  overflow-wrap: anywhere;
+}
+
+.ff-page-view .ff-page-meta > * {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A block link can wrap long URLs while retaining the original href/target. */
+.ff-page-view .ff-page-meta > a {
+  display: block;
+}
+
+.ff-page-view .ff-page-meta > a > svg {
+  display: inline;
+  vertical-align: -0.1em;
+  margin-inline-end: 0.25em;
+}
+
+.ff-page-view .ff-community-header-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.ff-page-view .ff-community-header-actions > button {
+  max-width: 100%;
+  min-height: 36px;
+  height: auto;
+  white-space: normal;
+}
+
+/* The editor uses a portal, so its unique Page-only class is its scope. */
+.ff-page-cover-preview:has(> img) {
+  height: auto;
+  background: var(--card);
+}
+
+.ff-page-cover-preview > img {
+  max-height: 200px;
+}
+
+@media (max-width: 767px) {
+  .ff-page-view .ff-community-banner-image {
+    max-height: 280px;
+  }
+
+  .ff-page-view .ff-page-header {
+    padding: 18px 16px;
+  }
+
+  .ff-page-view .ff-page-header-layout,
+  .ff-page-view .ff-page-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ff-page-view .ff-page-info,
+  .ff-page-view .ff-page-heading-row > div:first-child {
+    width: 100%;
+  }
+
+  .ff-page-view .ff-community-header-actions > button {
+    min-height: 40px;
+  }
+}

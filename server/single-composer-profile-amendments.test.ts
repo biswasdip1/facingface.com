@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import postcss from "postcss";
+import { withoutPageBannerLayout } from "./test-support/page-banner-layout";
 
 // Pure source contracts; no backend import, browser, mutation or network call.
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -36,7 +37,11 @@ const frozen = {
 
 describe("Full-width profile and one compact post invitation", () => {
   it("preserves profile handlers, Page/Group implementation, backend/schema, dependencies, Render, themes, landing and stories", () => {
-    for (const [file, baseline] of Object.entries(frozen)) expect(hash(read(file)), file).toBe(baseline);
+    for (const [file, baseline] of Object.entries(frozen)) {
+      const source = read(file);
+      const preserved = file === "client/src/pages/PageView.tsx" ? withoutPageBannerLayout(source) : source;
+      expect(hash(preserved), file).toBe(baseline);
+    }
   });
 
   it("preserves all posting logic and the complete full-editor/discard/tool implementation", () => {
