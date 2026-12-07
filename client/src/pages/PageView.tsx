@@ -19,6 +19,7 @@ import {
   Pencil, Camera, ArrowLeft, Upload, UserCog, Trash2, Crown, AlertTriangle
 } from "lucide-react";
 import { Link } from "wouter";
+import "@/components/page-banner.css";
 
 export default function PageView() {
   const [, params] = useRoute("/p/:handle");
@@ -204,7 +205,7 @@ export default function PageView() {
   const suspendReason = (page as { suspendReason?: string | null }).suspendReason;
 
   return (
-    <div className="ff-wide-shell mx-auto px-4 py-6">
+    <div className="ff-page-view ff-wide-shell mx-auto px-4 py-6">
       {/* Suspended banner */}
       {isSuspended && (
         <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 px-5 py-4">
@@ -226,9 +227,9 @@ export default function PageView() {
       </Link>
 
       {/* Cover photo */}
-      <div className="relative h-52 md:h-72 xl:h-80 rounded-xl overflow-hidden bg-gradient-to-br from-red-500 to-red-700 mb-0">
+      <div className="ff-community-banner relative h-52 md:h-72 xl:h-80 rounded-xl overflow-hidden bg-gradient-to-br from-red-500 to-red-700 mb-0">
         {page.coverPhoto && (
-          <img src={page.coverPhoto} alt="Cover" className="w-full h-full object-cover" />
+          <img src={page.coverPhoto} alt="Cover" className="ff-community-banner-image w-full h-full object-cover" />
         )}
         {page.isAdmin && (
           <>
@@ -252,10 +253,10 @@ export default function PageView() {
       </div>
 
       {/* Page header */}
-      <div className="bg-card border border-border rounded-xl -mt-7 mx-5 md:mx-8 p-6 xl:p-7 shadow-sm mb-6">
-        <div className="flex items-start gap-4">
+      <div className="ff-page-header bg-card border border-border rounded-xl -mt-7 mx-5 md:mx-8 p-6 xl:p-7 shadow-sm mb-6">
+        <div className="ff-page-header-layout flex items-start gap-4">
           {/* Logo with upload */}
-          <div className="relative -mt-12 shrink-0 group">
+          <div className="ff-page-logo relative -mt-12 shrink-0 group">
             <Avatar className="w-24 h-24 border-4 border-background shadow-md">
               <AvatarImage src={page.logo ?? undefined} />
               <AvatarFallback className="bg-red-600 text-white text-2xl font-bold">
@@ -283,13 +284,13 @@ export default function PageView() {
           </div>
 
           {/* Info */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 flex-wrap">
+          <div className="ff-page-info flex-1 min-w-0">
+            <div className="ff-page-heading-row flex items-start justify-between gap-2 flex-wrap">
               <div>
-                <h1 className="text-2xl xl:text-3xl font-black text-foreground tracking-tight">{page.name}</h1>
+                <h1 className="ff-page-title text-2xl xl:text-3xl font-black text-foreground tracking-tight">{page.name}</h1>
                 <p className="text-base text-muted-foreground mt-0.5">@{page.handle}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="ff-community-header-actions flex items-center gap-2">
                 {page.isAdmin && (
                   <Button variant="outline" size="sm" onClick={openEdit} className="gap-1.5">
                     <Settings2 className="w-3.5 h-3.5" /> Edit Page
@@ -325,7 +326,7 @@ export default function PageView() {
             </div>
 
             {/* Meta row */}
-            <div className="flex flex-wrap gap-3 mt-3 text-base text-muted-foreground">
+            <div className="ff-page-meta flex flex-wrap gap-3 mt-3 text-base text-muted-foreground">
               {page.category && <Badge variant="secondary">{page.category}</Badge>}
               <Badge variant={page.visibility === "private" ? "outline" : "secondary"}>{page.visibility === "private" ? "Private Page" : "Public Page"}</Badge>
               <span className="flex items-center gap-1">
@@ -409,7 +410,7 @@ export default function PageView() {
         {/* Sidebar */}
         <div className="space-y-5">
           {/* About card */}
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="ff-page-about bg-card border border-border rounded-xl p-5">
             <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-red-600" /> About
             </h3>
@@ -628,7 +629,7 @@ export default function PageView() {
               <div className="space-y-2">
                 <Label>Cover Photo</Label>
                 <div
-                  className="relative h-28 rounded-lg overflow-hidden bg-gradient-to-br from-red-500 to-red-700 cursor-pointer group"
+                  className="ff-page-cover-preview relative h-28 rounded-lg overflow-hidden bg-gradient-to-br from-red-500 to-red-700 cursor-pointer group"
                   onClick={() => coverInputRef.current?.click()}
                 >
                   {page.coverPhoto && (

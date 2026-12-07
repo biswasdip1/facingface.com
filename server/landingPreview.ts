@@ -2,6 +2,7 @@ import { and, desc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { contentReports, posts, users } from "../drizzle/schema";
 import { getDb } from "./db";
 import { LANDING_PREVIEW_LIMIT, safePreviewImageUrl, type LandingPreviewPost } from "../shared/landingPreview";
+import { landingPreviewImage } from "../shared/landingPreviewMedia";
 
 export type LandingPreviewRow = {
   id: number; text: string | null; createdAt: Date;
@@ -11,6 +12,8 @@ export type LandingPreviewRow = {
   authorSuspendedUntil: Date | null; hasOpenReport: boolean;
   authorName: string | null; authorAvatar: string | null; authorIsVerified: boolean;
   imageUrl: string | null; mediaType: string | null;
+  linkUrl?: string | null; linkImage?: string | null;
+  mediaText?: string | null;
 };
 
 export function isLandingPreviewEligible(row: LandingPreviewRow, now = new Date()): boolean {
@@ -28,8 +31,8 @@ export function isLandingPreviewEligible(row: LandingPreviewRow, now = new Date(
 export function toLandingPreviewPost(row: LandingPreviewRow, now = new Date()): LandingPreviewPost | null {
   if (!isLandingPreviewEligible(row, now)) return null;
   const excerpt = (row.text ?? "").trim().slice(0, 280);
-  const imageUrl = safePreviewImageUrl(row.imageUrl);
-  if (!excerpt && !imageUrl) return null;
+  const image = landingPreviewImage(row);
+  if (!excerpt && !image) return null;
   return {
     id: row.id,
     excerpt,
@@ -39,7 +42,7 @@ export function toLandingPreviewPost(row: LandingPreviewRow, now = new Date()): 
       avatar: safePreviewImageUrl(row.authorAvatar),
       isVerified: row.authorIsVerified === true,
     },
-    image: imageUrl ? { url: imageUrl, kind: row.mediaType === "video" ? "video-poster" : "photo" } : null,
+    image,
   };
 }
 
@@ -80,6 +83,13 @@ export async function getLandingPreviewPosts(): Promise<LandingPreviewPost[]> {
     // only this display value leaves the database, never the complete row.
     imageUrl: sql<string | null>`CASE WHEN ${posts.mediaType}::text = 'image' THEN ${posts.mediaUrl} WHEN ${posts.mediaType}::text = 'video' THEN to_jsonb(${posts}) ->> 'videoPosterUrl' ELSE NULL END`,
     mediaType: posts.mediaType,
+    // Older deployments may lack link metadata columns. JSON-key projection
+    // returns null there, rather than breaking every anonymous preview.
+    linkUrl: sql<string | null>`LEFT(to_jsonb(${posts}) ->> 'linkUrl', 2048)`,
+    linkImage: sql<string | null>`LEFT(to_jsonb(${posts}) ->> 'linkImage', 2049)`,
+    // Detection only: a URL may follow the short excerpt in a legacy post.
+    // Never include this longer scan text in the public display payload.
+    mediaText: sql<string | null>`LEFT(${posts.text}, 8192)`,
   }).from(posts).innerJoin(users, eq(posts.authorId, users.id)).where(and(
     eq(posts.audience, "public"), isNull(posts.pageId),
     sql`(${posts.linkSiteName} IS NULL OR ${posts.linkSiteName} !~* '^(page|group|public_group):')`,

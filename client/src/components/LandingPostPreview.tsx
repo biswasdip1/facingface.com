@@ -15,11 +15,12 @@ const THEMES: { mode: ThemeMode; label: string; title: string; bg: string; fg: s
   { mode: "darkblue", label: "DB", title: "Dark Blue", bg: "#14243a", fg: "#ffffff", ring: "#ffffff" },
   { mode: "red", label: "R", title: "Red", bg: "#df202d", fg: "#ffffff", ring: "#ffffff" },
 ];
-function PreviewImage({ url, poster }: { url: string; poster: boolean }) {
+function PreviewImage({ url, kind }: NonNullable<LandingPreviewPost["image"]>) {
   const [failed, setFailed] = useState(false);
-  return <span className={styles.imageBox}>
+  const poster = kind === "video-poster";
+  return <span className={styles.imageBox} data-testid="landing-preview-media" data-media-kind={kind}>
     {failed ? <span className={styles.imageUnavailable}><ImageOff size={22} aria-hidden="true" />Image unavailable</span> :
-      <img src={url} alt={poster ? "Public video preview" : "Public post photo"} loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />}
+      <img src={url} alt={poster ? "Public video preview" : kind === "article" ? "Article featured image" : "Public post photo"} loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />}
     {poster && <span className={styles.videoLabel}><Play size={12} aria-hidden="true" />Video · sign in to watch</span>}
   </span>;
 }
@@ -35,7 +36,7 @@ function CardContent({ post }: { post: LandingPreviewPost }) {
       <LockKeyhole size={14} className={styles.cardLock} aria-hidden="true" />
     </span>
     {post.excerpt && <span className={styles.excerpt}>{post.excerpt}</span>}
-    {post.image && <PreviewImage key={post.image.url} url={post.image.url} poster={post.image.kind === "video-poster"} />}
+    {post.image && <PreviewImage key={post.image.url} {...post.image} />}
     <span className={styles.cardActions}><span><Heart size={15} aria-hidden="true" />React</span><span><MessageCircle size={15} aria-hidden="true" />Comment</span><span className={styles.signInHint}>Sign in to join</span></span>
   </>;
 }

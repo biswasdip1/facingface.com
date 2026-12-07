@@ -6,10 +6,10 @@ export type LandingPreviewPost = {
   excerpt: string;
   createdAt: string;
   author: { name: string; avatar: string | null; isVerified: boolean };
-  image: { url: string; kind: "photo" | "video-poster" } | null;
+  image: { url: string; kind: "photo" | "video-poster" | "article" } | null;
 };
 
-// Display uploaded public images/posters only. Never make stored URLs into links,
+// Display public images, article artwork and still posters only. Never make stored URLs into links,
 // accept executable schemes, or autoplay the underlying video/audio.
 export function safePreviewImageUrl(value: string | null | undefined): string | null {
   if (!value || value.length > 2048 || /[\\\u0000-\u0020\u007f]/.test(value)) return null;
