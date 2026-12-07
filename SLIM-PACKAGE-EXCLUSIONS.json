@@ -9,9 +9,12 @@
     "qa/READABILITY-IMPLEMENTATION-REVIEW-2026-12-05.md",
     "qa/THEME-IMPLEMENTATION-REVIEW-2026-12-05.md",
     "qa/__pycache__/readability_checks.cpython-312.pyc",
+<<<<<<< HEAD
     "qa/assets/landing-media-2026-12-07/README.md",
     "qa/assets/landing-media-2026-12-07/fixtures.json",
     "qa/assets/landing-media-2026-12-07/synthetic-preview.png",
+=======
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "qa/assets/page-banner-2026-12-06/README.md",
     "qa/assets/page-banner-2026-12-06/fixtures.json",
     "qa/assets/page-banner-2026-12-06/portrait-boundaries.png",
@@ -22,7 +25,10 @@
     "qa/check_palette.py",
     "qa/compact_entry_cover_row_checks.py",
     "qa/feed_profile_refinement_checks.py",
+<<<<<<< HEAD
     "qa/landing_media_checks.py",
+=======
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "qa/landing_moments_checks.py",
     "qa/page_banner_checks.py",
     "qa/profile_cover_checks.py",
@@ -135,6 +141,7 @@
     "qa/results/feed-profile-refinements-2026-12-05/story-loading-recheck/browser-results.json",
     "qa/results/feed-profile-refinements-2026-12-05/typecheck-final.log",
     "qa/results/feed-profile-refinements-2026-12-05/typecheck-initial.log",
+<<<<<<< HEAD
     "qa/results/landing-media-2026-12-07/browser-results.json",
     "qa/results/landing-media-2026-12-07/browser-run.log",
     "qa/results/landing-media-2026-12-07/build.log",
@@ -187,6 +194,8 @@
     "qa/results/landing-media-2026-12-07/unit-tests-final.json",
     "qa/results/landing-media-2026-12-07/unit-tests.json",
     "qa/results/landing-media-2026-12-07/unit-tests.log",
+=======
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "qa/results/landing-moments-2026-12-05/amendment-contracts.log",
     "qa/results/landing-moments-2026-12-05/browser-results-initial-22-pass.json",
     "qa/results/landing-moments-2026-12-05/browser-results.json",

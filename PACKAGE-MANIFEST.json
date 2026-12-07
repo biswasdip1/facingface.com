@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "createdAt": "2026-12-07T12:23:05.424398+00:00",
   "sourceCheckpoint": "3122b53d79e51c39ced3244455517473e3ec4566",
   "workingTreeBase": null,
@@ -19,11 +20,29 @@
   "runtimeFilesAdded": [
     "shared/landingPreviewMedia.ts",
     "shared/youtube.ts"
+=======
+  "createdAt": "2026-12-06T15:09:39.630989+00:00",
+  "sourceCheckpoint": "4a94551f84c6b2790083d1e76f41435fa400e829",
+  "workingTreeBase": null,
+  "draft": false,
+  "packageType": "complete cumulative website source; slim Page-only banner repair",
+  "primaryGuide": "START_HERE-PAGE-BANNER-FIX-2026-12-06.md",
+  "baselineArchive": "FacingFace-Website-Complete-Slim-Deploy-2026-12-05.zip",
+  "baselineSha256": "b9ce7cc56706e8408a37c5fd8da1cef26f058eb0a2dd71567a67121589dccbc5",
+  "baselineSourceCheckpoint": "f0ab5206a80cb097413c148fd54ee5640eb650c0",
+  "priorApplicationFilesRemoved": 0,
+  "runtimeFilesModified": [
+    "client/src/pages/PageView.tsx"
+  ],
+  "runtimeFilesAdded": [
+    "client/src/components/page-banner.css"
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
   ],
   "allOtherBaselineApplicationFilesPreservedByteForByte": true,
   "publicGroupAndPersonalProfileUnchanged": true,
   "modifiedBaselinePaths": [
     "TODO.md",
+<<<<<<< HEAD
     "client/src/components/LandingPostPreview.tsx",
     "client/src/lib/youtube.ts",
     "server/dec03-landingPreviewMotion.test.ts",
@@ -42,15 +61,39 @@
     "verifiedAt": "2026-12-07T12:21:43.660604+00:00",
     "candidateArchive": "/home/ubuntu/facingface-deploy/FacingFace-Landing-Media-Reviewed-Candidate-2026-12-07.zip",
     "candidateSha256": "74b36522b02dcb52a1211ba6c74487e761e4f36984d1614e114e2bd9dc3af7fb",
+=======
+    "client/src/pages/PageView.tsx",
+    "server/single-composer-profile-amendments.test.ts"
+  ],
+  "addedPaths": [
+    "START_HERE-PAGE-BANNER-FIX-2026-12-06.md",
+    "WEBSITE-PAGE-BANNER-TEST-NOTES-2026-12-06.md",
+    "client/src/components/page-banner.css",
+    "server/page-banner-layout.test.ts",
+    "server/test-support/page-banner-layout.ts"
+  ],
+  "cleanPackageVerification": {
+    "verifiedAt": "2026-12-06T15:04:38.388497+00:00",
+    "candidateArchive": "/home/ubuntu/facingface-deploy/FacingFace-Page-Banner-Candidate-2026-12-06.zip",
+    "candidateSha256": "139b8fdb2112eefaaa94d036af53911fecff986336bdc8239fb6222b2cdc1dde",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "cleanInstall": "passed",
     "typecheck": "passed",
     "productionBuild": "passed",
     "regressionTests": {
+<<<<<<< HEAD
       "passed": 654,
       "failed": 0,
       "skipped": 18
     },
     "isolatedCheckout": "/home/ubuntu/facingface-deploy/landing-media-reviewed-clean-verification-2026-12-07/clean-source",
+=======
+      "passed": 616,
+      "failed": 0,
+      "skipped": 18
+    },
+    "isolatedCheckout": "/home/ubuntu/facingface-deploy/page-banner-clean-verification-2026-12-06/clean-source",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "liveSecretsInherited": false,
     "zipIntegrity": "passed",
     "applicationFilesRemoved": 0,
@@ -105,7 +148,11 @@
       "client/src/components/ImageLightbox.tsx": "dcc93408f609100461da389fc0dcd220d6bc69d06844061d70d07801fc5e4359",
       "client/src/components/InviteModal.tsx": "c085fdd1ca8372f14f8a87ddce9620996d359eed9d40c2e41914db620740d799",
       "client/src/components/LandingPostPreview.module.css": "ab614a6e2d76312768bbb593b3c6fd588694f6acd77b68246afaa9ce8b71b0e9",
+<<<<<<< HEAD
       "client/src/components/LandingPostPreview.tsx": "bc0901e9a773de471644a2fa7e9223a9bbb31a3246f43dc5b354b5b098ab4e1d",
+=======
+      "client/src/components/LandingPostPreview.tsx": "4f04533edafe0a2918521c52bbf536bc09ef7316be504eaff041fdd5819ca373",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "client/src/components/LegalPage.tsx": "b169fcbb49035271be330b619490541cbe767ae42ec44a7ad4f5b0de054f456d",
       "client/src/components/LiveBroadcast.tsx": "4fa6d1d4b15b277f4e9779b15bc32e6d776020092f2997c1ee69d47089691c82",
       "client/src/components/LiveViewer.tsx": "f5c922857510a6f6d2d2323333f874cf9b7fc8adc0fcb9ee94e9631cec37239d",
@@ -212,7 +259,11 @@
       "client/src/lib/textPostStyle.ts": "dce179027d6a3403d8c8d7a8c8a74e1b9241cc47bdaa75c6032365277d404ef0",
       "client/src/lib/trpc.ts": "d883ad43f46eaf73342924feaf5342ce601d04abe1a828076625071931cc0ef3",
       "client/src/lib/utils.ts": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27",
+<<<<<<< HEAD
       "client/src/lib/youtube.ts": "3cc477ea584906cd64c686fea08024b93dff43819b5e13634ffa870fa4d705d7",
+=======
+      "client/src/lib/youtube.ts": "ae8a7bdea733f132ee87ecd2d99fa005a87b9b67069f618ff22dafecdf77acaf",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "client/src/main.tsx": "07723befa8eb3e9903d4d1c8d7bbf58b33f0ec9573f5f41704664f57b1110c8b",
       "client/src/pages/About.tsx": "c8298023c262c8b82968363f4a25076c3c52e683c239af7e5377cdd9cee6d29c",
       "client/src/pages/Admin.tsx": "3bfc42d020dbe3015e79d6a52096858ad5b398e8c3ba294b18975ac1dcc806c3",
@@ -316,7 +367,11 @@
       "server/childSafetyPage.ts": "a50607af19a77f5a32d25880b7c41365a880ee81aff1d8d1f33216de47e77fd9",
       "server/community-redesign.test.ts": "615d209ba67db818d34693f499212f54ad98490844768927fecdea46b61244d9",
       "server/db.ts": "cf10a8f3601319c0e4a11ff53969006081ad23ec014214afa702eeeb72837bc2",
+<<<<<<< HEAD
       "server/dec03-landingPreviewMotion.test.ts": "5b71606cf38f435c066d0e04dddf6b0bf60cb998caa6acd2f42f593a41dff51a",
+=======
+      "server/dec03-landingPreviewMotion.test.ts": "282dcb7020acbdc179415aefa6d7eac5f8be108ee129940e0a10c7fea2e8c0f7",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "server/dmSafety.ts": "8d15b72f6575138e7bce5408f231ada1b511dc3fae515f396cf45875d02a3ebd",
       "server/email.ts": "4dd713c9a9cfbb75ba0e7ca42e1b39ebd4517e7f7a213c40f56cc23f21719593",
       "server/eventBannerAccess.ts": "1f7349da95ee7460d067058e3576642c121622e05ce0d1cd4736973d01954c18",
@@ -324,9 +379,14 @@
       "server/hcaptcha.ts": "1b636e66fb71f1397722e3e8d766b745780eeb497dd0cfdaf77e32a0c5cf29cf",
       "server/imageUtils.ts": "dbf8d8cb4a162e7cff195b25ee9b28b223cfdb150327cb18f191f417649c61bb",
       "server/inactiveUserReminder.ts": "f9a2a89c0e4d6cccebfb56930d8009921315146559ca43d2eb0eda42f512ae5d",
+<<<<<<< HEAD
       "server/landing-media-preview.test.ts": "41e9a1f6b7e26b589bf8c418a4affc8a0c288c60597e55504ef1810ede7e2c3d",
       "server/landing-moments-amendments.test.ts": "2ddf5da8c927bfc9e1adb578989fd7eb7807f9c6278c1886d2434fcc8ac5ccd0",
       "server/landingPreview.ts": "f9be766c24bd7ecc93b95f97abe534da730fe3f7c327734c1e624f1c42a6b2b5",
+=======
+      "server/landing-moments-amendments.test.ts": "2ddf5da8c927bfc9e1adb578989fd7eb7807f9c6278c1886d2434fcc8ac5ccd0",
+      "server/landingPreview.ts": "b33a723f9dca6261487d6a312f0ea596f75ca14be14a24466cca7e7431d5a803",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "server/landingRouter.ts": "b8891a1dc958fd299d33c5080323210d8b3546be01c7a65a09a0591df19db969",
       "server/linkPreview.ts": "79fdb50b0ecaf2012b6900ec858e8769886f0fc91ba64f8d03398d046ce931c3",
       "server/liveStream.ts": "650368934cb1f52fe7b3eadd33e8ef88e381532cfdb8ef23a03ea97afd53ec8c",
@@ -396,16 +456,24 @@
       "shared/childSafety.ts": "77f6d37b2a085b4b4f98014d961c3897ee17d32bd458f9921e71c9535d62ba4e",
       "shared/const.ts": "babbbff29d52052717d6bfe17cb39ff5f8c98dc406d1b28d51d60cc2e28f1509",
       "shared/groupCall.ts": "2149ae15eb315d1c968de6dcc975b81fd14e9389132df6d4e2216c8dd8947ac6",
+<<<<<<< HEAD
       "shared/landingPreview.ts": "5f5073d73a16278f08dac4429f6b26aa0b4d103597a40c69b5df3a6ccd939fac",
       "shared/landingPreviewMedia.ts": "1965dcfeb9946322deebab06d41fddaf6b71d1d9b46e72ec2b29b514da93ac5e",
       "shared/landingPreviewMotion.ts": "4b5f83f205fbb1840aa5eb3524dc56692f5e7ea7e4e9560983008a822e922356",
+=======
+      "shared/landingPreview.ts": "3e685735873044e451f23699fa6a994462000a4c2e52a4e989d9ecb8567c0c44",
+      "shared/landingPreviewMotion.ts": "92029dcaba0f21c77993f9e6e90b111e874b583f6bf1a0c755459cc5746fe051",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "shared/liveStream.ts": "6d2732f187095294aed249bd14da0f623d9421f982eea22b22c3d349f4d7887e",
       "shared/memberCard.ts": "2def8756b92de4c9162333795dbac8201af5cee0628d5159335106f37515e61b",
       "shared/postSocialMetadata.ts": "c5219202e850dc06b8e3fc8bdf3d6548864ec7685ae2edc4f4c3473e8e4bc354",
       "shared/recommendations.ts": "c63b6f85c77ddb665e00d9570d4127d874ed60100c1632018552615a5cc75713",
       "shared/registration.ts": "c63afe34be2dcf3f4058b036492dec2d6137992e021d7bd606bf967260fef675",
       "shared/types.ts": "959aeb30b032e203677e278922e97988b7cbcb56485694458298859af5589974",
+<<<<<<< HEAD
       "shared/youtube.ts": "ae8a7bdea733f132ee87ecd2d99fa005a87b9b67069f618ff22dafecdf77acaf",
+=======
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
       "tsconfig.json": "4ea0fbb62b1a8ff6040afaaaa886ac22ea0e5a30953d225cac8aede988d04c05",
       "vite.config.ts": "4aec0b8f7be2098f5eb99777d36e0a1759e166ab665c3f86455ab0bc5718e581",
       "vitest.config.ts": "30cd6e9cc1458b1fc45ea0abd12cbc6717162fdd4cb252ad2d86c520ba3e7f95"
@@ -430,17 +498,27 @@
     "PUBLIC_PREVIEW_COMPATIBILITY_REPAIR_2026_11_26.md": "78477b04e19ac2e211418307b00e93705db30882848bc5f14528898561b395a3",
     "PUBLIC_PREVIEW_REPORT_SCHEMA_FIX_2026_11_26.md": "36a687ad2114344d4f961be14d11ac1451452162b4bd03d77828641e95027571",
     "ROLLING_PUBLIC_PREVIEW_UPDATE.md": "522fed8061b055cd7c19abb6d5e400ac65ccba48fa2e8457badf0749d1778e74",
+<<<<<<< HEAD
     "SLIM-PACKAGE-EXCLUSIONS.json": "3e593af8f2c2365591aaff35a56fc6bb6d2c2010173febe061ac292cc2236e35",
     "START_HERE-DEPLOY-2026-12-05.md": "643c15de6ee09e3af75c6e727987a6340944079707089bbb2c97d90953373b3a",
     "START_HERE-LANDING-MEDIA-FIX-2026-12-07.md": "4136e7ca445dbd9661363ae1a47791c32d96b117c6349825fa13b7abdfe78dda",
+=======
+    "SLIM-PACKAGE-EXCLUSIONS.json": "e89d57c847464aa18768318f6b9b9e038d95e2d66747225b32545f91ca89c969",
+    "START_HERE-DEPLOY-2026-12-05.md": "643c15de6ee09e3af75c6e727987a6340944079707089bbb2c97d90953373b3a",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "START_HERE-PAGE-BANNER-FIX-2026-12-06.md": "fa11441d338a76dee1a8467933c4756c12308fde13a98f77ac04d0fd0309ed13",
     "START_HERE-READABILITY-UPDATE-2026-12-05.md": "f32cd40ca51e8d708d5fd405c86709e323a0371a0d46fba5936ba25ddcecdd53",
     "START_HERE-SLIM-DEPLOY-2026-12-05.md": "12040dd1ea7c1563199079bc3ee8e883fe8608dad97ce0b24c089a785d62b07a",
     "START_HERE-THEMES-AND-FONTS-2026-12-05.md": "869a2bc099526fe467935b60b191c354988068dccefdae29248afd2ebecad029",
     "START_HERE-WEBSITE-REDESIGN-2026-12-03.md": "6d384c4813b16aed90e8fc435a1979d0fc181e920be38b8da85a908a1c3f8a7e",
+<<<<<<< HEAD
     "TODO.md": "b3ecf2bb22f2b1e2ec1b7f494bb1ab932b2ead24b34291438b7d3ffe7a0f2139",
     "WEBSITE-DEPLOY-TEST-NOTES-2026-12-05.md": "52cd27004a23931d87aadb3d2369a09764392372de343294813cb4193fd39383",
     "WEBSITE-LANDING-MEDIA-TEST-NOTES-2026-12-07.md": "73188965e0d5e91f87aa7b5284487e744d7908bd4f86480d9daf8343600a59ec",
+=======
+    "TODO.md": "f3f7b240a14c7b291a3bbb5c1b0b8cccfa454085500c3aaf39433db603076b62",
+    "WEBSITE-DEPLOY-TEST-NOTES-2026-12-05.md": "52cd27004a23931d87aadb3d2369a09764392372de343294813cb4193fd39383",
+>>>>>>> 786d43651bd6beebfeaa342534361578430ce34b
     "WEBSITE-PAGE-BANNER-TEST-NOTES-2026-12-06.md": "6f73541ce416f7515e933968952b9b3c4fd13c19a266cd13212ab6adda37b1cc",
     "WEBSITE-READABILITY-TEST-NOTES-2026-12-05.md": "a204fea6c83f5b3e90b2af6e63cf750e0c6dbb8ba730609e34b664747935b1a4",
     "WEBSITE-TEST-AND-RELEASE-NOTES-2026-12-03.md": "adca328e05d79f4fecd3e29c526c71f7dd24c6425d7a92619c789140197ef092",
