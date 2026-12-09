@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Camera,
   CheckCircle2,
@@ -11,6 +11,14 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import type {
@@ -109,7 +117,7 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogRetry, setCatalogRetry] = useState(0);
-  const [sampleId, setSampleId] = useState<string | null>(null);
+  const [recordingNoticeOpen, setRecordingNoticeOpen] = useState(false);
 
   const mounted = useRef(false);
   const sourceRef = useRef<SourceVideo | null>(null);
@@ -124,6 +132,19 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
   const exportedVideo = useRef<HTMLVideoElement | null>(null);
   const sampleAudio = useRef<HTMLAudioElement | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
+  const recordButton = useRef<HTMLButtonElement | null>(null);
+  // A changing callback ref detaches/reattaches on each 200ms timer render.
+  // Some mobile browsers restart playback even when srcObject is unchanged.
+  const bindCameraVideo = useCallback((node: HTMLVideoElement | null) => {
+    const previous = cameraVideo.current;
+    if (previous && previous !== node && previous.srcObject !== null) {
+      previous.srcObject = null;
+    }
+    cameraVideo.current = node;
+    if (node && node.srcObject !== cameraStream.current) {
+      node.srcObject = cameraStream.current;
+    }
+  }, []);
   const discard = useRef((clipId: number) => {
     void api.danceLive.discard.mutate({ clipId }).catch(() => {
       /* Owner-only orphan cleanup is best effort. */
@@ -178,7 +199,7 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
     setLoadingSource(false);
     setElapsed(0);
     setRulesAccepted(false);
-    setSampleId(null);
+    setRecordingNoticeOpen(false);
     if (fileInput.current) fileInput.current.value = "";
     changePhase("source");
   };
@@ -188,7 +209,9 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
     capture.current = new DanceCaptureSession({
       onStream: (stream) => {
         cameraStream.current = stream;
-        if (cameraVideo.current) cameraVideo.current.srcObject = stream;
+        if (cameraVideo.current && cameraVideo.current.srcObject !== stream) {
+          cameraVideo.current.srcObject = stream;
+        }
       },
       onStarted: () => {
         if (mounted.current) changePhase("recording");
@@ -298,6 +321,14 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
   }, [catalogRetry]);
 
   const startCamera = () => {
+    if (
+      !mounted.current ||
+      publishingRef.current ||
+      ["requesting", "recording", "rendering", "publishing"].includes(
+        phaseRef.current,
+      )
+    )
+      return;
     cancelStudio();
     setError(null);
     changePhase("requesting");
@@ -456,7 +487,7 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
     loadingSource ||
     ["requesting", "recording", "rendering", "publishing"].includes(phase);
   const trim = danceCaptureTrim(source?.available ?? 31, trimStart, duration);
-  const sample = tracks.find((track) => track.id === sampleId);
+  const sample = tracks.find((track) => track.id === musicId);
 
   if (phase === "submitted")
     return (
@@ -528,11 +559,19 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
         aria-live="polite"
         className="my-4 flex items-center gap-2 text-sm font-medium"
       >
-        {busy && (
+        {busy && phase !== "recording" && (
           <Loader2 size={16} className="animate-spin" aria-hidden="true" />
         )}
         {phaseLabels[phase]}
-        {phase === "recording" && ` · ${elapsed.toFixed(1)} / 31 seconds`}
+        {phase === "recording" && (
+          <span
+            className="whitespace-nowrap font-mono tabular-nums"
+            role="timer"
+            aria-live="off"
+          >
+            {` · ${elapsed.toFixed(1).padStart(4, "0")} / 31 seconds`}
+          </span>
+        )}
         {loadingSource && " · Reading video metadata"}
       </p>
       {error && (
@@ -547,8 +586,11 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
         <Button
           type="button"
           variant="outline"
+          ref={recordButton}
           disabled={busy}
-          onClick={startCamera}
+          aria-haspopup="dialog"
+          aria-expanded={recordingNoticeOpen}
+          onClick={() => setRecordingNoticeOpen(true)}
         >
           <Camera aria-hidden="true" />
           Record with camera
@@ -585,15 +627,12 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
       {(phase === "requesting" || phase === "recording") && (
         <div className="mb-5 rounded-xl border border-border bg-muted p-3">
           <video
-            ref={(node) => {
-              cameraVideo.current = node;
-              if (node) node.srcObject = cameraStream.current;
-            }}
+            ref={bindCameraVideo}
             muted
             autoPlay
             playsInline
             aria-label="Live camera preview"
-            className="mx-auto max-h-[420px] w-full max-w-[280px] rounded-lg object-contain"
+            className="mx-auto h-[min(56dvh,420px)] w-full max-w-[280px] rounded-lg bg-black object-contain"
           />
           <p className="my-3 text-center text-sm text-muted-foreground">
             Camera and microphone stop when you finish, cancel or leave.
@@ -805,13 +844,14 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
               Original music and sound
             </legend>
             <label htmlFor={`${id}-music`} className="block text-sm">
-              Music track
+              Song
             </label>
             <select
               id={`${id}-music`}
-              className={fieldClass}
+              className={`${fieldClass} min-w-0 max-w-full`}
               value={musicId ?? ""}
               onChange={(event) => {
+                sampleAudio.current?.pause();
                 const selected = tracks.find(
                   (track) => track.id === event.target.value,
                 );
@@ -844,30 +884,6 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
                 </Button>
               </div>
             )}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {tracks.map((track) => (
-                <Button
-                  type="button"
-                  key={track.id}
-                  variant="outline"
-                  size="sm"
-                  className="h-auto justify-start whitespace-normal py-2 text-left"
-                  aria-label={`Sample ${track.title}, ${track.language}`}
-                  aria-pressed={sampleId === track.id}
-                  onClick={() => {
-                    sampleAudio.current?.pause();
-                    setSampleId((value) =>
-                      value === track.id ? null : track.id,
-                    );
-                  }}
-                >
-                  {track.title}
-                  <span className="text-xs text-muted-foreground">
-                    {track.language}
-                  </span>
-                </Button>
-              ))}
-            </div>
             {sample && (
               <div className="rounded-lg border border-border bg-muted p-3">
                 <p className="mb-2 text-xs">
@@ -882,6 +898,10 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
                   aria-label={`Audio sample of ${sample.title}`}
                   className="max-w-full"
                 />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Tap Play to hear the selected song. It does not play
+                  automatically.
+                </p>
               </div>
             )}
             <label htmlFor={`${id}-original-volume`} className="block text-sm">
@@ -1060,6 +1080,48 @@ export default function DanceStudio({ onPublished }: DanceStudioProps) {
           )}
         </div>
       </div>
+      <Dialog open={recordingNoticeOpen} onOpenChange={setRecordingNoticeOpen}>
+        {recordingNoticeOpen && (
+          <DialogContent
+            className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card text-card-foreground"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (!["requesting", "recording"].includes(phaseRef.current)) {
+                recordButton.current?.focus();
+              }
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Before you record</DialogTitle>
+              <DialogDescription>
+                Your camera and microphone start only when you choose Start
+                recording. Recording stops automatically after 31 seconds.
+              </DialogDescription>
+            </DialogHeader>
+            <p className="text-sm">
+              Keep your video, voice and music family-friendly. No nudity,
+              explicit adult content or obscene language.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Nothing is posted automatically. You can preview your recording
+              before submitting it for administrator review.
+            </p>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRecordingNoticeOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="button" disabled={busy} onClick={startCamera}>
+                <Camera aria-hidden="true" />
+                Start recording
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 }

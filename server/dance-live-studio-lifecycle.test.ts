@@ -37,6 +37,22 @@ vi.mock("react", async (importOriginal) => {
         },
       ];
     },
+    useCallback: (
+      callback: (...args: unknown[]) => unknown,
+      deps: readonly unknown[],
+    ) => {
+      const index = host.cursor++;
+      const previous = host.slots[index] as
+        | { callback: typeof callback; deps: readonly unknown[] }
+        | undefined;
+      if (
+        !previous ||
+        deps.some((value, at) => !Object.is(value, previous.deps[at]))
+      ) {
+        host.slots[index] = { callback, deps };
+      }
+      return (host.slots[index] as { callback: typeof callback }).callback;
+    },
     useRef: (initial: unknown) => {
       const index = host.cursor++;
       if (!(index in host.slots)) host.slots[index] = { current: initial };
@@ -274,7 +290,7 @@ afterEach(() => {
 });
 
 describe("Actual DanceStudio lifecycle and explicit publication probe", () => {
-  it("loads catalog only on mount, renders eight sample controls without mounting audio", async () => {
+  it("loads catalog only on mount and offers all eight songs in one dropdown without eager audio", async () => {
     await flush();
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledWith(
@@ -282,21 +298,103 @@ describe("Actual DanceStudio lifecycle and explicit publication probe", () => {
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(
+      nodes(field("music").props.children).filter(
+        (node) => node.type === "option",
+      ),
+    ).toHaveLength(9);
+    expect(
       nodes().filter((node) =>
         String(node.props["aria-label"] ?? "").startsWith("Sample "),
       ),
-    ).toHaveLength(8);
+    ).toHaveLength(0);
     expect(nodes().filter((node) => node.type === "audio")).toHaveLength(0);
-    const sample = nodes().find((node) =>
-      String(node.props["aria-label"] ?? "").startsWith("Sample "),
-    )!;
-    (sample.props.onClick as () => void)();
-    render();
+    change("music", "dl-ne-01");
     expect(nodes().filter((node) => node.type === "audio")).toHaveLength(1);
     expect(nodes().find((node) => node.type === "audio")?.props.preload).toBe(
       "none",
     );
+    expect(
+      nodes().find((node) => node.type === "audio")?.props.autoPlay,
+    ).toBeUndefined();
+    expect(
+      nodes().find((node) => node.type === "audio")?.props["aria-label"],
+    ).toBe("Audio sample of Nachau Sathi");
     expect(host.publish).not.toHaveBeenCalled();
+  });
+  it("pauses the selected song before changing tracks and removes the player for No added music", async () => {
+    await flush();
+    change("music", "dl-ne-01");
+    const audio = nodes().find((node) => node.type === "audio")!;
+    const pause = vi.fn();
+    (audio.props.ref as { current: unknown }).current = { pause };
+    change("music", "dl-en-01");
+    expect(pause).toHaveBeenCalled();
+    expect(
+      nodes().find((node) => node.type === "audio")?.props["aria-label"],
+    ).toBe("Audio sample of Move Together");
+    change("music", "");
+    expect(nodes().filter((node) => node.type === "audio")).toHaveLength(0);
+    expect(field("music").props.value).toBe("");
+  });
+  it("shows recording notice first and cancel never requests camera or microphone", async () => {
+    const request = vi.fn();
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: request } });
+    click("Record with camera");
+    render();
+    expect(text(tree)).toContain("Before you record");
+    expect(text(tree)).toContain(
+      "Recording stops automatically after 31 seconds",
+    );
+    expect(text(tree)).toContain("Nothing is posted automatically");
+    expect(request).not.toHaveBeenCalled();
+    click("Cancel");
+    render();
+    expect(text(tree)).not.toContain("Before you record");
+    expect(request).not.toHaveBeenCalled();
+  });
+  it("dismissing the notice preserves an existing exported draft and publication acknowledgement", async () => {
+    await upload();
+    checkbox("I have reviewed", true);
+    click("Prepare preview");
+    await flush();
+    playable();
+    click("Record with camera");
+    render();
+    const dialog = nodes().find(
+      (node) =>
+        node.props.open === true &&
+        typeof node.props.onOpenChange === "function",
+    )!;
+    (dialog.props.onOpenChange as (open: boolean) => void)(false);
+    render();
+    expect(host.discard).not.toHaveBeenCalled();
+    expect(button("Publish").props.disabled).toBe(false);
+    expect(nodes().find((node) => node.type === "video")?.props.src).toBe(
+      clip.videoUrl,
+    );
+  });
+  it("requires explicit Start recording and ignores repeated activation while permission is pending", async () => {
+    const permission = deferred<MediaStream>();
+    const request = vi.fn(() => permission.promise);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: request } });
+    click("Record with camera");
+    render();
+    const start = button("Start recording").props.onClick as () => void;
+    start();
+    start();
+    render();
+    expect(request).toHaveBeenCalledOnce();
+    expect(text(tree)).not.toContain("Before you record");
+    expect(text(tree)).toContain(
+      "Waiting for camera and microphone permission",
+    );
+    const stop = vi.fn();
+    unmount();
+    permission.resolve({
+      getTracks: () => [{ stop }, { stop }],
+    } as unknown as MediaStream);
+    await flush();
+    expect(stop).toHaveBeenCalledTimes(2);
   });
   it("uploads and prepares the typed trim/effect/music/audio payload, not CSS-only export", async () => {
     await upload();
@@ -324,6 +422,65 @@ describe("Actual DanceStudio lifecycle and explicit publication probe", () => {
     expect(video?.props.controls).toBe(true);
     expect(host.publish).not.toHaveBeenCalled();
     expect(button("Publish").props.disabled).toBe(true);
+  });
+  it("keeps one attached camera stream across recording timer renders and clears it on cancel", async () => {
+    vi.useFakeTimers();
+    try {
+      const permission = deferred<MediaStream>();
+      const stop = vi.fn();
+      const stream = {
+        getTracks: () => [{ stop }, { stop }],
+      } as unknown as MediaStream;
+      vi.stubGlobal("navigator", {
+        mediaDevices: { getUserMedia: vi.fn(() => permission.promise) },
+      });
+      click("Record with camera");
+      render();
+      click("Start recording");
+      render();
+      let current: MediaStream | null = null;
+      const assigned = vi.fn();
+      const video = {
+        get srcObject() {
+          return current;
+        },
+        set srcObject(value: MediaStream | null) {
+          assigned(value);
+          current = value;
+        },
+      } as unknown as HTMLVideoElement;
+      const preview = () =>
+        nodes().find(
+          (node) => node.props["aria-label"] === "Live camera preview",
+        )!;
+      const bind = preview().props.ref as (
+        node: HTMLVideoElement | null,
+      ) => void;
+      bind(video);
+      expect(assigned).not.toHaveBeenCalled();
+      permission.resolve(stream);
+      await flush();
+      for (let index = 0; index < 12; index++) {
+        await vi.advanceTimersByTimeAsync(200);
+        render();
+        expect(preview().props.ref).toBe(bind);
+        expect(video.srcObject).toBe(stream);
+      }
+      expect(assigned).toHaveBeenCalledOnce();
+      expect(assigned).toHaveBeenCalledWith(stream);
+      expect(preview().props.className).toContain("h-[min(56dvh,420px)]");
+      expect(text(tree)).toMatch(/\d{2}\.\d \/ 31 seconds/);
+      expect(
+        nodes().find((node) => node.props.role === "timer")?.props.className,
+      ).toContain("tabular-nums");
+      click("Cancel");
+      render();
+      expect(video.srcObject).toBeNull();
+      expect(stop).toHaveBeenCalledTimes(2);
+      expect(assigned.mock.calls).toEqual([[stream], [null]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("explicit Publish requires acknowledgment and playable export, and Feed stays false", async () => {
     await upload();
@@ -457,6 +614,8 @@ describe("Actual DanceStudio lifecycle and explicit publication probe", () => {
     });
     click("Record with camera");
     render();
+    click("Start recording");
+    render();
     unmount();
     permission.resolve({
       getTracks: () => [{ stop: stopVideo }, { stop: stopAudio }],
@@ -473,6 +632,8 @@ describe("Actual DanceStudio lifecycle and explicit publication probe", () => {
       mediaDevices: { getUserMedia: vi.fn(() => permission.promise) },
     });
     click("Record with camera");
+    render();
+    click("Start recording");
     render();
     events.dispatchEvent(new Event("pagehide"));
     permission.resolve({

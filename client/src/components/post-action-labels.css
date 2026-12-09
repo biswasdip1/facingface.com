@@ -1,0 +1,38 @@
+/* Keep member reaction words whole without changing post-body wrapping.
+   The card supplies overflow-wrap:anywhere and the action dock supplies
+   min-width:0 plus a mobile flex basis smaller than this two-button control. */
+:root[data-ff-experience="member"] .ff-post-actions > .ff-reaction-group {
+  min-width: min-content;
+  flex-basis: auto;
+  flex-shrink: 0;
+}
+
+/* PostReactButton's inline-flex wrapper must reserve both buttons, not just
+   the main button. The absolutely positioned picker does not affect this size. */
+:root[data-ff-experience="member"] .ff-post-actions > .ff-reaction-group > div {
+  min-width: min-content;
+  flex: 0 0 auto;
+}
+
+:root[data-ff-experience="member"] .ff-post-actions .ff-post-reaction-main {
+  min-width: min-content;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:root[data-ff-experience="member"] .ff-post-actions .ff-post-reaction-main > .ff-post-reaction-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:root[data-ff-experience="member"] .ff-post-actions .ff-reaction-options {
+  min-width: 24px;
+  flex: 0 0 auto;
+}
+
+/* Intentionally leave display alone: the existing <=359px icon-only mode
+   retains the main button's accessible name and the explicit chooser. */

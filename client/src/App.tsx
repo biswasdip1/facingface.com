@@ -71,6 +71,7 @@ import DeleteAccountInfo from "./pages/DeleteAccountInfo";
 import DeleteDataInfo from "./pages/DeleteDataInfo";
 import "./components/community-design.css";
 import "./components/community-themes.css";
+import "./components/post-action-labels.css";
 
 /** Root variables also reach portalled dialogs; visitor pages keep their theme. */
 function CommunityDesignScope() {

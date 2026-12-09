@@ -7,6 +7,10 @@
         "new": "import BirthdaysPage from \"./pages/Birthdays\";\nimport EventsPage from \"./pages/Events\";\nimport Reels, { ReelShareCard } from \"./pages/Reels\";\nimport DanceLive from \"./pages/DanceLive\";\nimport CallModal from \"./components/CallModal\";\nimport WebsiteNoticePopup from \"./components/WebsiteNoticePopup\";\nimport FloatingChatManager from \"./components/FloatingChatManager\";\n"
       },
       {
+        "old": "import DeleteDataInfo from \"./pages/DeleteDataInfo\";\nimport \"./components/community-design.css\";\nimport \"./components/community-themes.css\";\n\n/** Root variables also reach portalled dialogs; visitor pages keep their theme. */\nfunction CommunityDesignScope() {\n",
+        "new": "import DeleteDataInfo from \"./pages/DeleteDataInfo\";\nimport \"./components/community-design.css\";\nimport \"./components/community-themes.css\";\nimport \"./components/post-action-labels.css\";\n\n/** Root variables also reach portalled dialogs; visitor pages keep their theme. */\nfunction CommunityDesignScope() {\n"
+      },
+      {
         "old": "          <Route path=\"/subscription/success\" component={SubscriptionSuccessPage} />\n          <Route path=\"/subscription-tiers\" component={SubscriptionTiers} />\n          <Route path=\"/subscription\" component={SubscriptionPage} />\n          <Route path=\"/reels\" component={Reels} />\n          <Route path=\"/reels/:id\">\n            {(params: { id?: string }) => <ReelShareCard reelId={parseInt(params.id ?? \"0\")} />}\n",
         "new": "          <Route path=\"/subscription/success\" component={SubscriptionSuccessPage} />\n          <Route path=\"/subscription-tiers\" component={SubscriptionTiers} />\n          <Route path=\"/subscription\" component={SubscriptionPage} />\n          <Route path=\"/dance-live\" component={DanceLive} />\n          <Route path=\"/reels\" component={Reels} />\n          <Route path=\"/reels/:id\">\n            {(params: { id?: string }) => <ReelShareCard reelId={parseInt(params.id ?? \"0\")} />}\n"
       }
