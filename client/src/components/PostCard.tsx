@@ -1281,13 +1281,14 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                 {author?.name ?? "Unknown User"}
                 {author?.isVerified && <BadgeCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />}
               </Link>
-              <p className="ff-post-meta flex items-center gap-1 text-xs text-muted-foreground">
+              <p className="ff-post-meta flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                 <Link href={getPostPath(post.id)} title="Open this post" aria-label="Open this post" className="hover:underline"><time dateTime={new Date(post.createdAt).toISOString()}>{timeAgo}</time></Link>
                 {!post.pageId && !post.linkSiteName?.startsWith("page:") && (post.audience === "private" ? (
                   <span className="inline-flex items-center gap-0.5" title="Private — accepted friends only"><span>·</span><Lock size={11} /><span>Private</span></span>
                 ) : (
                   <span className="inline-flex items-center gap-0.5" title="Public — anyone can see"><span>·</span><Globe2 size={11} /><span>Public</span></span>
                 ))}
+                <PostLinkActions postId={post.id} text={post.text} shareCount={0} variant="copy" onShared={() => { if (user && !readOnly) recordShare.mutate({ postId: post.id }); }} />
               </p>
             </div>
           </div>

@@ -5,6 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
+import { createPostSharePreviewMiddleware, resolvePostShareHtml } from "../postSharePreview";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -39,7 +40,12 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx?v=${nanoid()}"`
       );
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      const postShare = await resolvePostShareHtml(url, page);
+      if (postShare) {
+        res.status(postShare.status).set(postShare.headers).end(postShare.html);
+      } else {
+        res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      }
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -58,6 +64,7 @@ export function serveStatic(app: Express) {
     );
   }
 
+  app.use(createPostSharePreviewMiddleware(() => fs.promises.readFile(path.resolve(distPath, "index.html"), "utf-8")));
   app.use(express.static(distPath));
 
   // fall through to index.html if the file doesn't exist

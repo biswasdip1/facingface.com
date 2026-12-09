@@ -1,0 +1,45 @@
+{
+  "client/src/components/PostCard.tsx": {
+    "sha256": "3b535405bbe20d2f835cd586efe2f6724c60aded2b2bb5516bd36e9baefe9610",
+    "edits": [
+      {
+        "old": "                {author?.name ?? \"Unknown User\"}\n                {author?.isVerified && <BadgeCheck className=\"w-4 h-4 text-blue-500 flex-shrink-0\" />}\n              </Link>\n              <p className=\"ff-post-meta flex items-center gap-1 text-xs text-muted-foreground\">\n                <Link href={getPostPath(post.id)} title=\"Open this post\" aria-label=\"Open this post\" className=\"hover:underline\"><time dateTime={new Date(post.createdAt).toISOString()}>{timeAgo}</time></Link>\n                {!post.pageId && !post.linkSiteName?.startsWith(\"page:\") && (post.audience === \"private\" ? (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Private \u2014 accepted friends only\"><span>\u00b7</span><Lock size={11} /><span>Private</span></span>\n                ) : (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Public \u2014 anyone can see\"><span>\u00b7</span><Globe2 size={11} /><span>Public</span></span>\n                ))}\n              </p>\n            </div>\n          </div>\n",
+        "new": "                {author?.name ?? \"Unknown User\"}\n                {author?.isVerified && <BadgeCheck className=\"w-4 h-4 text-blue-500 flex-shrink-0\" />}\n              </Link>\n              <p className=\"ff-post-meta flex flex-wrap items-center gap-1 text-xs text-muted-foreground\">\n                <Link href={getPostPath(post.id)} title=\"Open this post\" aria-label=\"Open this post\" className=\"hover:underline\"><time dateTime={new Date(post.createdAt).toISOString()}>{timeAgo}</time></Link>\n                {!post.pageId && !post.linkSiteName?.startsWith(\"page:\") && (post.audience === \"private\" ? (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Private \u2014 accepted friends only\"><span>\u00b7</span><Lock size={11} /><span>Private</span></span>\n                ) : (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Public \u2014 anyone can see\"><span>\u00b7</span><Globe2 size={11} /><span>Public</span></span>\n                ))}\n                <PostLinkActions postId={post.id} text={post.text} shareCount={0} variant=\"copy\" onShared={() => { if (user && !readOnly) recordShare.mutate({ postId: post.id }); }} />\n              </p>\n            </div>\n          </div>\n"
+      }
+    ]
+  },
+  "client/src/components/PostLinkActions.tsx": {
+    "sha256": "627db0bd1a914521be8e1e16f1a19f27334773b663aa600b2cdc9c4bc1431ef7",
+    "edits": [
+      {
+        "old": "import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from \"./ui/dropdown-menu\";\nimport { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from \"./ui/dialog\";\n\nexport default function PostLinkActions({ postId, text, shareCount, onShared }: {\n  postId: number; text: string | null; shareCount: number; onShared: () => void;\n}) {\n  const [manualLink, setManualLink] = useState<string | null>(null);\n  const url = () => `${window.location.origin}${getPostPath(postId)}`;\n",
+        "new": "import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from \"./ui/dropdown-menu\";\nimport { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from \"./ui/dialog\";\n\nexport default function PostLinkActions({ postId, text, shareCount, onShared, variant = \"share\" }: {\n  postId: number; text: string | null; shareCount: number; onShared: () => void; variant?: \"share\" | \"copy\";\n}) {\n  const [manualLink, setManualLink] = useState<string | null>(null);\n  const url = () => `${window.location.origin}${getPostPath(postId)}`;\n"
+      },
+      {
+        "old": "  };\n  return (\n    <>\n      <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <button type=\"button\" className=\"flex items-center justify-center gap-1 flex-1 py-1.5 text-[10px] sm:text-xs font-normal text-muted-foreground hover:text-foreground transition-colors border-r border-border/30\" aria-label=\"Share or copy post link\" title=\"Share or copy post link\">\n            <Share2 size={18} /><span className=\"ff-post-action-label\">Share</span>\n",
+        "new": "  };\n  return (\n    <>\n      {variant === \"copy\" ? (\n        <button type=\"button\" onClick={() => { void copyLink(); }} aria-label=\"Copy post URL\" title=\"Copy this post's unique URL\" className=\"ff-post-copy-url inline-flex shrink-0 items-center gap-1 rounded-md border border-border/70 bg-secondary/40 px-2 py-1 min-h-8 text-xs font-medium text-foreground hover:bg-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary\">\n          <Copy size={14} aria-hidden=\"true\" /><span>Copy URL</span>\n        </button>\n      ) : <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <button type=\"button\" className=\"flex items-center justify-center gap-1 flex-1 py-1.5 text-[10px] sm:text-xs font-normal text-muted-foreground hover:text-foreground transition-colors border-r border-border/30\" aria-label=\"Share or copy post link\" title=\"Share or copy post link\">\n            <Share2 size={18} /><span className=\"ff-post-action-label\">Share</span>\n"
+      },
+      {
+        "old": "          <DropdownMenuItem onSelect={() => { void copyLink(); }}><Copy size={16} />Copy link</DropdownMenuItem>\n          <DropdownMenuItem asChild><a href={getPostPath(postId)}><Link2 size={16} />Open post</a></DropdownMenuItem>\n        </DropdownMenuContent>\n      </DropdownMenu>\n      <Dialog open={manualLink !== null} onOpenChange={open => { if (!open) setManualLink(null); }}>\n        <DialogContent className=\"max-w-md\">\n          <DialogHeader><DialogTitle>Copy post link</DialogTitle><DialogDescription>Select and copy this link to share this specific post.</DialogDescription></DialogHeader>\n",
+        "new": "          <DropdownMenuItem onSelect={() => { void copyLink(); }}><Copy size={16} />Copy link</DropdownMenuItem>\n          <DropdownMenuItem asChild><a href={getPostPath(postId)}><Link2 size={16} />Open post</a></DropdownMenuItem>\n        </DropdownMenuContent>\n      </DropdownMenu>}\n      <Dialog open={manualLink !== null} onOpenChange={open => { if (!open) setManualLink(null); }}>\n        <DialogContent className=\"max-w-md\">\n          <DialogHeader><DialogTitle>Copy post link</DialogTitle><DialogDescription>Select and copy this link to share this specific post.</DialogDescription></DialogHeader>\n"
+      }
+    ]
+  },
+  "server/_core/vite.ts": {
+    "sha256": "2bd228c217827eb7c8fbf00aa68ce99e795707e6c3f7e9a5e65faee42c809883",
+    "edits": [
+      {
+        "old": "import path from \"path\";\nimport { createServer as createViteServer } from \"vite\";\nimport viteConfig from \"../../vite.config\";\n\nexport async function setupVite(app: Express, server: Server) {\n  const serverOptions = {\n",
+        "new": "import path from \"path\";\nimport { createServer as createViteServer } from \"vite\";\nimport viteConfig from \"../../vite.config\";\nimport { createPostSharePreviewMiddleware, resolvePostShareHtml } from \"../postSharePreview\";\n\nexport async function setupVite(app: Express, server: Server) {\n  const serverOptions = {\n"
+      },
+      {
+        "old": "        `src=\"/src/main.tsx?v=${nanoid()}\"`\n      );\n      const page = await vite.transformIndexHtml(url, template);\n      res.status(200).set({ \"Content-Type\": \"text/html\" }).end(page);\n    } catch (e) {\n      vite.ssrFixStacktrace(e as Error);\n      next(e);\n",
+        "new": "        `src=\"/src/main.tsx?v=${nanoid()}\"`\n      );\n      const page = await vite.transformIndexHtml(url, template);\n      const postShare = await resolvePostShareHtml(url, page);\n      if (postShare) {\n        res.status(postShare.status).set(postShare.headers).end(postShare.html);\n      } else {\n        res.status(200).set({ \"Content-Type\": \"text/html\" }).end(page);\n      }\n    } catch (e) {\n      vite.ssrFixStacktrace(e as Error);\n      next(e);\n"
+      },
+      {
+        "old": "    );\n  }\n\n  app.use(express.static(distPath));\n\n  // fall through to index.html if the file doesn't exist\n",
+        "new": "    );\n  }\n\n  app.use(createPostSharePreviewMiddleware(() => fs.promises.readFile(path.resolve(distPath, \"index.html\"), \"utf-8\")));\n  app.use(express.static(distPath));\n\n  // fall through to index.html if the file doesn't exist\n"
+      }
+    ]
+  }
+}
