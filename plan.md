@@ -31,3 +31,9 @@ Persist ten-minute Live policy in a separate D&L Live table. Extend existing sig
 ## Design
 
 Reuse FacingFace's existing Option 2 design, typography and all six themes. D&L is a visible compact entry before desktop Search and replaces the mobile Reels dock slot without removing the old Reels route. The page spells out Dance & Live, with Watch, Create and Live tabs. Use theme-aware surfaces, readable labels and compact vertical video cards. Controls distinguish recording, rendering, preview and publishing. Camera and microphone stop on cancellation or leaving. Do not add unrelated hero images, change Page/Public Group headers or redesign Feed/Profile.
+
+## Dancer logo and navigation amendment — 9 December 2026
+
+Use the supplied `d3.jpg` simple dancer silhouette for D&L because it remains recognizable at navigation size. Preserve its pose, remove only empty white background/margins and downscale to a small transparent local asset. A shared `DanceLiveIcon` component uses the asset as a current-color mask, so it follows existing theme/active/focus colors rather than displaying a white square in dark themes.
+
+Move D&L from beside the brand/search area into the desktop main navigation immediately after Home. Keep it visible at all desktop breakpoints. On mobile, replace only the Calls dock slot with D&L and restore Reels as the last original dock destination. Calls remains available through the existing account menu, including its missed-call badge. Preserve navigation behaviors and all Dance & Live/backend/music features. Accumulate this amendment in the latest complete Website ZIP without deployment or native release changes.

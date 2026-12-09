@@ -64,25 +64,30 @@ describe("Working Dance & Live integration and prior-feature preservation", () =
     ).toBe(true);
   });
 
-  it("puts D&L before desktop Search and preserves six mobile destinations", () => {
+  it("puts D&L after desktop Home, replaces mobile Calls and restores Reels", () => {
     const desktop = read("client/src/components/NavBar.tsx");
-    expect(desktop.indexOf("data-dance-live-navigation")).toBeLessThan(
-      desktop.indexOf("{/* Desktop Search bar */}"),
+    const items = desktop
+      .split("// All nav items for desktop")[1]
+      .split("// Shared dropdown content")[0];
+    expect(items).toMatch(
+      /label:\s*"Home"[\s\S]*?href:\s*"\/dance-live"[\s\S]*?label:\s*"Profile"/,
     );
-    expect(desktop).toContain('aria-label="Dance & Live (D&L)"');
+    expect(desktop).toContain('label === "D&L" ? "Dance & Live (D&L)"');
+    expect(desktop).not.toContain("><Clapperboard size={21}");
     expect(desktop).toContain('href: "/reels"');
     const mobile = read("client/src/components/MobileBottomNav.tsx");
     const nav = mobile.split("const NAV_ITEMS = [")[1].split("];", 1)[0];
     expect(nav.match(/href:/g)).toHaveLength(6);
-    for (const href of [
+    expect(
+      [...nav.matchAll(/href: "([^"]+)"/g)].map((match) => match[1]),
+    ).toEqual([
       "/",
       "/friends",
       "/messages",
       "/saved",
-      "/calls",
       "/dance-live",
-    ])
-      expect(nav).toContain(`href: "${href}"`);
+      "/reels",
+    ]);
     expect(mobile).toContain('"Dance & Live (D&L)"');
   });
 

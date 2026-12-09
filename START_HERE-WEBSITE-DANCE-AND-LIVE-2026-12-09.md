@@ -23,7 +23,7 @@ The eight original music files are included under `client/public/dance-live/musi
 
 ## Find D&L after deployment
 
-A D&L shortcut appears before Search on desktop. The existing mobile Reels dock slot becomes D&L. The page spells out Dance & Live and provides Watch, Create and Live sections. Original Reels remains accessible from the D&L page and its old URLs.
+A dancer-logo D&L shortcut appears immediately after Home in the desktop top navigation. On mobile, D&L replaces the Calls dock slot and Reels stays in its original last position. Calls remains available in the account menu. This placement supersedes the first D&L package's pre-Search shortcut and Reels-slot replacement. The page spells out Dance & Live and provides Watch, Create and Live sections; original Reels URLs remain unchanged.
 
 For dance, choose a camera recording or uploaded video, set the trim, effect and music/audio options, then choose Prepare preview. The returned MP4 contains the rendered effect and mixed audio. Play it before choosing Publish. The finished clip is limited to 31 seconds; small codec headroom can make the result slightly shorter. Source uploads are limited to 32 MiB and two minutes.
 

@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { ChevronDown, Home, User, Bell, Users, MessageCircle, Phone, Search, X, Shield, Lock, LogOut, MessagesSquare, BadgeCheck, Settings, Building2, UsersRound, BookImage, Camera, Bookmark, TrendingUp, CalendarClock, ShoppingBag, Clapperboard, Headphones, Gift, CalendarDays, Megaphone, MoreHorizontal } from "lucide-react";
 import { useThemeMode, type ThemeMode } from "@/contexts/ThemeModeContext";
 import BrandMark from "./BrandMark";
+import DanceLiveIcon from "./danceLive/DanceLiveIcon";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useMobileNavigation } from "@/contexts/MobileNavigationContext";
@@ -207,8 +208,9 @@ export default function NavBar() {
   const canAccessAdmin = user?.role === "admin" || isSuperAdmin;
 
   // All nav items for desktop
-  const navItems: { href: string; label: string; icon: typeof Home; superAdmin?: boolean }[] = [
+  const navItems: { href: string; label: string; icon: typeof Home | typeof DanceLiveIcon; superAdmin?: boolean }[] = [
     { href: "/",                              label: "Home",          icon: Home },
+    ...(user ? [{ href: "/dance-live", label: "D&L", icon: DanceLiveIcon }] : []),
     { href: `/profile/${user?.id ?? ""}`,     label: "Profile",       icon: User },
     { href: "/friends",                       label: "Friends",       icon: Users },
     { href: "/messages",                      label: "Messages",      icon: MessageCircle },
@@ -797,16 +799,6 @@ export default function NavBar() {
           </span>
         </Link>
 
-        {user && <Link
-          href="/dance-live"
-          aria-label="Dance & Live (D&L)"
-          title="Dance & Live — 31-second dance clips and 10-minute group Live"
-          aria-current={location.startsWith("/dance-live") ? "page" : undefined}
-          className="hidden sm:flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-xs font-bold no-underline hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          style={{ color: "var(--its-red)", minWidth: 46 }}
-          data-dance-live-navigation
-        ><Clapperboard size={21} aria-hidden="true" /><span>D&amp;L</span></Link>}
-
         {/* Desktop Search bar */}
         <div ref={searchRef} className="ff-desktop-search relative hidden xl:flex items-center flex-1 max-w-sm 2xl:max-w-md">
           <div
@@ -885,7 +877,7 @@ export default function NavBar() {
             const isProfile = label === "Profile";
             const isSuperAdminItem = Boolean(superAdmin);
             return (
-              <span key={label} data-header-route={href} className="ff-header-primary-item">
+              <span key={label} data-header-route={href} className="ff-header-primary-item" style={label === "D&L" ? { display: "block" } : undefined}>
                 <Link
                   href={href}
                   onClick={(e) => {
@@ -903,13 +895,16 @@ export default function NavBar() {
                     }
                   }}
                   className="ff-primary-link relative flex flex-col items-center justify-center px-2 sm:px-3 xl:px-3.5 h-16 text-[9px] xl:text-[10px] font-bold tracking-widest uppercase transition-colors no-underline"
-                  aria-label={label === "Messages" && unreadMsgCount > 0 ? `Messages, ${unreadMsgCount > 9 ? "9 or more" : unreadMsgCount} unread` : label}
+                  aria-label={label === "D&L" ? "Dance & Live (D&L)" : label === "Messages" && unreadMsgCount > 0 ? `Messages, ${unreadMsgCount > 9 ? "9 or more" : unreadMsgCount} unread` : label}
+                  title={label === "D&L" ? "Dance & Live — 31-second dance clips and 10-minute group Live" : undefined}
+                  data-dance-live-navigation={label === "D&L" ? "" : undefined}
                   aria-current={isActive ? "page" : undefined}
                   style={{
                     color: isSuperAdminItem ? "#b45309" : isActive ? "var(--its-text-primary)" : "var(--its-text-muted)",
                     borderBottom: isActive ? `2px solid ${isSuperAdminItem ? "#d97706" : "var(--its-text-primary)"}` : "2px solid transparent",
                     backgroundColor: isSuperAdminItem ? "rgba(245, 158, 11, 0.1)" : "transparent",
                     cursor: (label === "Home" && isActive) || label === "Messages" ? "pointer" : "default",
+                    ...(label === "D&L" ? { flexDirection: "column", gap: 0, minWidth: 44, paddingInline: 8, fontSize: 12 } : {}),
                   }}
                 >
                   <span className="relative">
@@ -917,7 +912,7 @@ export default function NavBar() {
                     {isProfile && user ? (
                       <DesktopAvatar user={user} isActive={isActive} />
                     ) : (
-                      <Icon size={18} className="xl:h-5 xl:w-5" strokeWidth={isSuperAdminItem || isActive ? 2.5 : 1.5} color={isSuperAdminItem ? "#d97706" : undefined} />
+                      <Icon size={label === "D&L" ? 23 : 18} className={label === "D&L" ? undefined : "xl:h-5 xl:w-5"} strokeWidth={isSuperAdminItem || isActive ? 2.5 : 1.5} color={isSuperAdminItem ? "#d97706" : undefined} />
                     )}
                     {label === "Notifications" && unreadCount > 0 && (
                       <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full" style={{ backgroundColor: "var(--its-red)" }} />
