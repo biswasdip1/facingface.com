@@ -11,6 +11,8 @@ import { serveStatic, setupVite } from "./vite";
 import { initLiveStreamSocket } from "../liveStream";
 import { registerStripeWebhook } from "../stripeWebhook";
 import { startAccountMediaPurgeWorker } from "../accountMediaPurge";
+import { ensureDanceLiveSchema, registerDanceLiveMedia } from "../danceLive";
+import { ensureDanceLiveLiveSchema } from "../danceLiveLive";
 import { ensureAccountDeletionSchema } from "../accountDeletionSchema";
 import { deleteExpiredStories, ensureInactiveReminderStorage, ensureLegacyRuntimeSchema, getDb } from "../db";
 import { runAllSeeds } from "../seed";
@@ -76,6 +78,9 @@ async function startServer() {
     if (!db) throw new Error("[DB] Cannot connect for required account-deletion schema validation.");
     await ensureAccountDeletionSchema(db);
     console.info("[DB] Account deletion schema ready; existing accounts and subscription rows retained.");
+    await ensureDanceLiveSchema();
+    await ensureDanceLiveLiveSchema(db);
+    console.info("[DB] D&L additive tables ready; existing migration history retained.");
   }
   // Creates only the missing reminder-history table and indexes for legacy
   // production databases. This remains safe while global migrations are off.
@@ -101,6 +106,7 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
+  registerDanceLiveMedia(app);
   registerOAuthRoutes(app);
   initLiveStreamSocket(server);
   // Health check endpoint — used by Render uptime checks and monitoring

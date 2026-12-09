@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { purgeAccountMedia } from "./storage";
+import { purgeDanceLiveAccount } from "./danceLive";
+import { purgeDanceLiveLiveAccount } from "./danceLiveLive";
 
 export async function processAccountMediaPurge(userId: number): Promise<boolean> {
   const db = await getDb();
@@ -9,6 +11,8 @@ export async function processAccountMediaPurge(userId: number): Promise<boolean>
   if (!jobs.length) return true;
   try {
     await purgeAccountMedia(userId);
+    await purgeDanceLiveAccount(userId);
+    await purgeDanceLiveLiveAccount(userId);
     await db.execute(sql`UPDATE "account_media_purge_jobs" SET "completedAt" = now() WHERE "userId" = ${userId}`);
     return true;
   } catch (error) {

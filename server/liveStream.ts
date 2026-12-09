@@ -11,25 +11,34 @@ import {
   LIVE_STREAM_DURATION_MS,
   LIVE_STREAM_WARNING_MS,
   liveStreamDeadline,
+  scopedLiveStreamDuration,
 } from "../shared/liveStream";
 
 /** Compatibility export; the shared policy is the single duration source. */
 export const MAX_STREAM_DURATION_MS = LIVE_STREAM_DURATION_MS;
+/** Recheck established P2P rooms even when no more signaling arrives. */
+export const DANCE_LIVE_ACCESS_RECONCILE_MS = 15_000;
 
 type StreamIdentity = {
   id: number;
   hostId: number;
   startedAt: Date | string;
+  durationMs?: number;
+  danceLive?: boolean;
 };
-type Membership = { streamId: number; role: "host" | "viewer" };
+type Membership = { streamId: number; role: "host" | "viewer"; userId: number };
 type Session = {
   streamId: number;
   hostId: number;
   expiresAt: number;
+  durationMs: number;
+  danceLive: boolean;
   hostSocketId?: string;
   viewers: Set<string>;
   endTimer?: ReturnType<typeof setTimeout>;
   warningTimer?: ReturnType<typeof setTimeout>;
+  accessTimer?: ReturnType<typeof setTimeout>;
+  accessChecks: Promise<void>;
   warned: boolean;
   closed: boolean;
   countUpdates: Promise<void>;
@@ -68,8 +77,10 @@ function roomFor(streamId: number) {
 function clearTimers(session: Session) {
   if (session.endTimer) clearTimeout(session.endTimer);
   if (session.warningTimer) clearTimeout(session.warningTimer);
+  if (session.accessTimer) clearTimeout(session.accessTimer);
   session.endTimer = undefined;
   session.warningTimer = undefined;
+  session.accessTimer = undefined;
 }
 
 function countPayload(session: Session) {
@@ -77,6 +88,7 @@ function countPayload(session: Session) {
     streamId: session.streamId,
     viewerCount: session.viewers.size,
     expiresAt: session.expiresAt,
+    durationMs: session.durationMs,
     serverNow: Date.now(),
   };
 }
@@ -142,6 +154,7 @@ function warningPayload(session: Session) {
       Math.ceil((session.expiresAt - Date.now()) / 1000)
     ),
     expiresAt: session.expiresAt,
+    durationMs: session.durationMs,
     serverNow: Date.now(),
   };
 }
@@ -170,14 +183,18 @@ function scheduleDeadline(session: Session) {
     );
   }, remaining);
   session.endTimer.unref?.();
+  scheduleDanceLiveAccessCheck(session);
 }
 
 function makeSession(stream: StreamIdentity): Session {
   return {
     streamId: stream.id,
     hostId: stream.hostId,
-    expiresAt: liveStreamDeadline(stream.startedAt),
+    expiresAt: liveStreamDeadline(stream.startedAt, stream.durationMs),
+    durationMs: scopedLiveStreamDuration(stream.durationMs),
+    danceLive: stream.danceLive === true,
     viewers: new Set(),
+    accessChecks: Promise.resolve(),
     warned: false,
     closed: false,
     countUpdates: Promise.resolve(),
@@ -193,12 +210,19 @@ export function registerLiveStreamDeadline(stream: StreamIdentity): void {
   )
     return;
   const existing = sessions.get(stream.id);
-  const deadline = liveStreamDeadline(stream.startedAt);
+  const deadline = liveStreamDeadline(stream.startedAt, stream.durationMs);
   if (existing) {
+    // Only a trusted persisted D&L policy enables the additional access checks.
+    // A ten-minute duration alone must not change ordinary Live policy.
+    if (stream.danceLive && !existing.danceLive) {
+      existing.danceLive = true;
+      scheduleDanceLiveAccessCheck(existing);
+    }
     // Re-registering a host never buys more time. Only an earlier DB start can
     // shorten an existing deadline (for example after recovering a stale row).
     if (deadline < existing.expiresAt) {
       existing.expiresAt = deadline;
+      existing.durationMs = scopedLiveStreamDuration(stream.durationMs);
       scheduleDeadline(existing);
     }
     return;
@@ -233,7 +257,9 @@ export async function endLiveStreamSession(
     }
     return true;
   }
-  await finishSession(sessions.get(streamId) ?? makeSession(stream), reason);
+  const { getDanceLivePolicy } = await import("./danceLiveLive");
+  const policy = await getDanceLivePolicy(streamId);
+  await finishSession(sessions.get(streamId) ?? makeSession({ ...stream, durationMs: policy?.durationMs, danceLive: !!policy }), reason);
   return true;
 }
 
@@ -260,6 +286,156 @@ async function leaveMembership(socket: Socket, reason = "host_left") {
     }
     broadcastCount(session);
   }
+}
+
+function sessionIsCurrent(session: Session) {
+  return !session.closed && sessions.get(session.streamId) === session &&
+    !endedStreams.has(session.streamId);
+}
+
+function membershipIsCurrent(session: Session, socketId: string, membership: Membership) {
+  return sessionIsCurrent(session) && memberships.get(socketId) === membership &&
+    membership.streamId === session.streamId &&
+    (membership.role === "host"
+      ? session.hostSocketId === socketId
+      : session.viewers.has(socketId));
+}
+
+async function danceLiveAccessAllows(session: Session, userId: number): Promise<boolean> {
+  try {
+    const { canAccessDanceLiveStream } = await import("./danceLiveLive");
+    // Missing/deleted policy must not turn a known D&L room into ordinary Live.
+    return await canAccessDanceLiveStream(session.streamId, userId, true);
+  } catch (error) {
+    logFailure("group Live access", error);
+    return false;
+  }
+}
+
+async function revokeDanceLiveMembership(
+  session: Session,
+  socketId: string,
+  membership: Membership
+): Promise<void> {
+  if (!session.danceLive || !membershipIsCurrent(session, socketId, membership)) return;
+  if (membership.role === "host") {
+    await finishSession(session, "access_revoked");
+    return;
+  }
+  // Detach and notify synchronously, before an async room adapter/count write.
+  // In-flight signaling can no longer pass its membership identity fence.
+  memberships.delete(socketId);
+  session.viewers.delete(socketId);
+  queueViewerDelta(session, -1);
+  const socket = socketServer?.sockets.sockets.get(socketId);
+  if (socket?.connected)
+    socket.emit("live:ended", { streamId: session.streamId, reason: "access_revoked" });
+  if (session.hostSocketId)
+    socketServer?.to(session.hostSocketId).emit("live:viewer:left", {
+      viewerSocketId: socketId,
+      ...countPayload(session),
+    });
+  broadcastCount(session);
+  try {
+    await socket?.leave(roomFor(session.streamId));
+  } catch (error) {
+    logFailure("revoked viewer room cleanup", error);
+  }
+  await session.countUpdates;
+}
+
+async function reauthorizeDanceLiveMember(
+  session: Session,
+  socketId: string,
+  membership: Membership
+): Promise<boolean> {
+  if (!membershipIsCurrent(session, socketId, membership)) return false;
+  const allowed = await danceLiveAccessAllows(session, membership.userId);
+  if (!membershipIsCurrent(session, socketId, membership)) return false;
+  if (!allowed) {
+    await revokeDanceLiveMembership(session, socketId, membership);
+    return false;
+  }
+  return true;
+}
+
+async function reconcileDanceLiveSession(session: Session, userIds?: Set<number>) {
+  if (!session.danceLive || !sessionIsCurrent(session)) return;
+  if (session.expiresAt <= Date.now()) {
+    await finishSession(session, "time_limit");
+    return;
+  }
+  // Hosts without a camera/socket are still subject to owner/deletion checks.
+  const hostAllowed = await danceLiveAccessAllows(session, session.hostId);
+  if (!sessionIsCurrent(session)) return;
+  if (!hostAllowed) {
+    await finishSession(session, "access_revoked");
+    return;
+  }
+  const checkAll = !userIds || userIds.has(session.hostId);
+  for (const socketId of Array.from(session.viewers)) {
+    if (!sessionIsCurrent(session)) return;
+    const membership = memberships.get(socketId);
+    if (membership && (checkAll || userIds!.has(membership.userId)))
+      await reauthorizeDanceLiveMember(session, socketId, membership);
+  }
+}
+
+function queueDanceLiveAccessCheck(session: Session, userIds?: Set<number>): Promise<void> {
+  // Serialize full passes, including mutation hooks arriving during a periodic
+  // read. A hook must perform a fresh read AFTER the committed mutation.
+  session.accessChecks = session.accessChecks.then(async () => {
+    try {
+      await reconcileDanceLiveSession(session, userIds);
+    } catch (error) {
+      logFailure("group Live reconciliation", error);
+      if (sessionIsCurrent(session)) await finishSession(session, "access_revoked");
+    }
+  }).catch(error => logFailure("group Live reconciliation cleanup", error));
+  return session.accessChecks;
+}
+
+function scheduleDanceLiveAccessCheck(session: Session) {
+  if (!session.danceLive || !sessionIsCurrent(session) || session.accessTimer) return;
+  session.accessTimer = setTimeout(() => {
+    session.accessTimer = undefined;
+    void queueDanceLiveAccessCheck(session).then(() => scheduleDanceLiveAccessCheck(session));
+  }, DANCE_LIVE_ACCESS_RECONCILE_MS);
+  session.accessTimer.unref?.();
+}
+
+/** Call AFTER blockUser/removeFriend commit, passing both relationship IDs. */
+export async function reconcileDanceLiveAccessForUsers(userIds: number[]): Promise<void> {
+  const affected = new Set(userIds.filter(validId));
+  if (!affected.size) return;
+  // Sequential rooms and peers bound DB concurrency; ordinary rooms are skipped
+  // without querying any D&L access policy or altering their five-minute timers.
+  for (const session of Array.from(sessions.values())) {
+    if (!session.danceLive || !sessionIsCurrent(session)) continue;
+    const relevant = affected.has(session.hostId) || Array.from(session.viewers).some(
+      socketId => affected.has(memberships.get(socketId)?.userId ?? 0)
+    );
+    if (relevant) await queueDanceLiveAccessCheck(session, affected);
+  }
+}
+
+/** Revoke a deleting account's owned rooms AND viewer seats in other D&L rooms. */
+export async function revokeDanceLiveUserMemberships(userId: number): Promise<void> {
+  if (!validId(userId)) return;
+  const pending: Promise<void>[] = [];
+  for (const session of Array.from(sessions.values())) {
+    if (!session.danceLive || !sessionIsCurrent(session)) continue;
+    if (session.hostId === userId) {
+      pending.push(finishSession(session, "account_deleted"));
+      continue;
+    }
+    for (const socketId of Array.from(session.viewers)) {
+      const membership = memberships.get(socketId);
+      if (membership?.userId === userId)
+        pending.push(revokeDanceLiveMembership(session, socketId, membership));
+    }
+  }
+  await Promise.all(pending);
 }
 
 function description(value: unknown, type: "offer" | "answer") {
@@ -344,6 +520,15 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
         errorTo(socket, "Stream not found or already ended.");
         return;
       }
+      // Never trust a socket-supplied duration/audience. Persisted metadata also
+      // survives restart, and private rooms are checked before any room join.
+      const { getDanceLivePolicy, canAccessDanceLiveStream } = await import("./danceLiveLive");
+      const policy = await getDanceLivePolicy(streamId);
+      if (!stillCurrent(ticket)) return;
+      if (policy && !await canAccessDanceLiveStream(streamId, userId)) {
+        errorTo(socket, "This group Live is unavailable or you do not have access.");
+        return;
+      }
       if (role === "host") {
         if (stream.hostId !== userId) {
           errorTo(socket, "Only the stream owner can broadcast.");
@@ -360,12 +545,12 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
         return;
       }
       if (!stillCurrent(ticket) || endedStreams.has(streamId)) return;
-      registerLiveStreamDeadline(stream);
+      registerLiveStreamDeadline({ ...stream, durationMs: policy?.durationMs, danceLive: !!policy });
       const session = sessions.get(streamId);
       if (!session || session.closed) return;
       if (session.expiresAt <= Date.now()) {
         await finishSession(session, "time_limit");
-        errorTo(socket, "Stream has reached its five-minute time limit.");
+        errorTo(socket, policy ? "Stream has reached its ten-minute time limit." : "Stream has reached its five-minute time limit.");
         return;
       }
       if (
@@ -405,7 +590,7 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
         return;
       }
       const duplicate = memberships.get(socket.id)?.streamId === streamId;
-      const membership: Membership = { streamId, role };
+      const membership: Membership = { streamId, role, userId };
       memberships.set(socket.id, membership);
       if (role === "host") session.hostSocketId = socket.id;
       else if (!session.viewers.has(socket.id)) {
@@ -473,7 +658,7 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
       await leaveMembership(socket);
     });
 
-    function relay(
+    async function relay(
       event: "live:offer" | "live:answer" | "live:ice",
       payload: unknown
     ) {
@@ -512,13 +697,16 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
           : event === "live:answer"
             ? !hostSending && description(payload.answer, "answer")
             : iceCandidate(payload.candidate);
+      const targetSocket = io.sockets.sockets.get(targetSocketId as string);
       if (
         !currentStream ||
         !registeredPair ||
         !validBody ||
         !session ||
         session.closed ||
-        !io.sockets.sockets.get(targetSocketId as string)?.connected
+        !membership ||
+        !target ||
+        !targetSocket?.connected
       ) {
         errorTo(socket, "Invalid livestream peer or signaling payload.");
         return;
@@ -529,6 +717,32 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
         );
         errorTo(socket, "Stream has ended.");
         return;
+      }
+      if (session.danceLive) {
+        const ticket = revision;
+        const pairIsCurrent = () => stillCurrent(ticket) &&
+          membershipIsCurrent(session, socket.id, membership) &&
+          membershipIsCurrent(session, targetSocketId as string, target) &&
+          io.sockets.sockets.get(targetSocketId as string) === targetSocket &&
+          targetSocket.connected;
+        // Host eligibility ends the entire room; an ineligible viewer only loses
+        // that seat. Check the host first regardless of signaling direction.
+        const peers: [string, Membership][] = hostSending
+          ? [[socket.id, membership], [targetSocketId as string, target]]
+          : [[targetSocketId as string, target], [socket.id, membership]];
+        for (const [peerId, peerMembership] of peers) {
+          if (!pairIsCurrent()) return;
+          if (!await reauthorizeDanceLiveMember(session, peerId, peerMembership)) {
+            errorTo(socket, "This group Live is unavailable or you do not have access.");
+            return;
+          }
+          // Leave/rejoin/disconnect/end may have happened during either DB read.
+          if (!pairIsCurrent()) return;
+        }
+        if (session.expiresAt <= Date.now()) {
+          await finishSession(session, "time_limit");
+          return;
+        }
       }
       const identity = {
         streamId: session.streamId,
@@ -553,9 +767,9 @@ export function attachLiveStreamHandlers(io: SocketServer): void {
         });
     }
 
-    socket.on("live:offer", payload => relay("live:offer", payload));
-    socket.on("live:answer", payload => relay("live:answer", payload));
-    socket.on("live:ice", payload => relay("live:ice", payload));
+    onAsync("live:offer", payload => relay("live:offer", payload));
+    onAsync("live:answer", payload => relay("live:answer", payload));
+    onAsync("live:ice", payload => relay("live:ice", payload));
 
     onAsync("live:end", async payload => {
       const streamId = streamIdFrom(payload);

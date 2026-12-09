@@ -797,6 +797,16 @@ export default function NavBar() {
           </span>
         </Link>
 
+        {user && <Link
+          href="/dance-live"
+          aria-label="Dance & Live (D&L)"
+          title="Dance & Live — 31-second dance clips and 10-minute group Live"
+          aria-current={location.startsWith("/dance-live") ? "page" : undefined}
+          className="hidden sm:flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-xs font-bold no-underline hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          style={{ color: "var(--its-red)", minWidth: 46 }}
+          data-dance-live-navigation
+        ><Clapperboard size={21} aria-hidden="true" /><span>D&amp;L</span></Link>}
+
         {/* Desktop Search bar */}
         <div ref={searchRef} className="ff-desktop-search relative hidden xl:flex items-center flex-1 max-w-sm 2xl:max-w-md">
           <div

@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: "Messages", icon: MessageCircle, href: "/messages" },
   { label: "Saved", icon: Bookmark, href: "/saved" },
   { label: "Calls", icon: Phone, href: "/calls" },
-  { label: "Reels", icon: Clapperboard, href: "/reels" },
+  { label: "D&L", icon: Clapperboard, href: "/dance-live" },
 ];
 
 export default function MobileBottomNav() {
@@ -58,7 +58,7 @@ export default function MobileBottomNav() {
           label === "Friends" && friendCount > 0 ? friendCount :
           label === "Calls" && missedCallCount > 0 ? missedCallCount : null;
         const badgeDescription = label === "Calls" ? "missed" : label === "Friends" ? "pending requests" : "unread";
-        const accessibleLabel = badge !== null ? `${label}, ${badge} ${badgeDescription}` : label;
+        const accessibleLabel = label === "D&L" ? "Dance & Live (D&L)" : badge !== null ? `${label}, ${badge} ${badgeDescription}` : label;
         const content = (
           <>
             <span className="ff-dock-icon" aria-hidden="true">

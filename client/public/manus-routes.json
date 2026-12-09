@@ -149,6 +149,10 @@
     },
     {
       "path": "/cookies"
+    },
+    {
+      "path": "/dance-live",
+      "title": "Dance & Live"
     }
   ]
 }

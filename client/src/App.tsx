@@ -58,6 +58,7 @@ import ShopMyListings from "./pages/ShopMyListings";
 import BirthdaysPage from "./pages/Birthdays";
 import EventsPage from "./pages/Events";
 import Reels, { ReelShareCard } from "./pages/Reels";
+import DanceLive from "./pages/DanceLive";
 import CallModal from "./components/CallModal";
 import WebsiteNoticePopup from "./components/WebsiteNoticePopup";
 import FloatingChatManager from "./components/FloatingChatManager";
@@ -330,6 +331,7 @@ function AppLayout() {
           <Route path="/subscription/success" component={SubscriptionSuccessPage} />
           <Route path="/subscription-tiers" component={SubscriptionTiers} />
           <Route path="/subscription" component={SubscriptionPage} />
+          <Route path="/dance-live" component={DanceLive} />
           <Route path="/reels" component={Reels} />
           <Route path="/reels/:id">
             {(params: { id?: string }) => <ReelShareCard reelId={parseInt(params.id ?? "0")} />}

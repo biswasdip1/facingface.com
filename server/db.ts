@@ -1,5 +1,6 @@
 import { orgPagePosts, OrgPagePost, InsertOrgPagePost, commentReactions } from "./../drizzle/schema";
 import { LIVE_STREAM_DURATION_MS, liveStreamDeadline } from "../shared/liveStream";
+import { getDanceLivePolicy, danceLiveExpirySql } from "./danceLiveLive";
 import { TRPCError } from "@trpc/server";
 import { GROUP_CALL_MAX_PARTICIPANTS, GROUP_CALL_STALE_MS, GROUP_CALL_WAITING_MS, GROUP_CALL_SIGNAL_TYPES, validGroupCallSignalPayload, type GroupCallSignalType } from "../shared/groupCall";
 import { countEffectiveReactions, mergePostReactors, type DurablePostReactor } from "./reactionConsistency";
@@ -1591,7 +1592,8 @@ export async function getLiveStream(streamId: number): Promise<LiveStream | unde
   if (!db) return undefined;
   const result = await db.select().from(liveStreams).where(eq(liveStreams.id, streamId)).limit(1);
   const stream = result[0];
-  if (stream?.status === "active" && liveStreamDeadline(stream.startedAt) <= Date.now()) {
+  const durationMs = stream ? (await getDanceLivePolicy(streamId))?.durationMs : undefined;
+  if (stream?.status === "active" && liveStreamDeadline(stream.startedAt, durationMs) <= Date.now()) {
     await endLiveStream(stream.id, stream.hostId);
     return { ...stream, status: "ended", endedAt: new Date(), viewerCount: 0 };
   }
@@ -1604,11 +1606,11 @@ export async function getActiveLiveStreams(): Promise<LiveStream[]> {
   // Clean stale rows left by a browser/server restart, without deleting history.
   await db.update(liveStreams)
     .set({ status: "ended", endedAt: new Date(), viewerCount: 0 })
-    .where(and(eq(liveStreams.status, "active"), lt(liveStreams.startedAt, new Date(Date.now() - LIVE_STREAM_DURATION_MS))));
+    .where(and(eq(liveStreams.status, "active"), sql`${danceLiveExpirySql(liveStreams.startedAt, liveStreams.id)} <= now()`));
   return db
     .select()
     .from(liveStreams)
-    .where(and(eq(liveStreams.status, "active"), gt(liveStreams.startedAt, new Date(Date.now() - LIVE_STREAM_DURATION_MS))))
+    .where(and(eq(liveStreams.status, "active"), sql`${danceLiveExpirySql(liveStreams.startedAt, liveStreams.id)} > now()`))
     .orderBy(desc(liveStreams.startedAt));
 }
 
@@ -2449,6 +2451,10 @@ export async function removeFriend(userId1: number, userId2: number) {
     sql`(${friendRequests.senderId} = ${userId1} AND ${friendRequests.receiverId} = ${userId2})
      OR (${friendRequests.senderId} = ${userId2} AND ${friendRequests.receiverId} = ${userId1})`
   );
+  try {
+    const { reconcileDanceLiveAccessForUsers } = await import("./liveStream");
+    await reconcileDanceLiveAccessForUsers([userId1, userId2]);
+  } catch { console.warn("[D&L] Friendship change committed; periodic Live access reconciliation will retry."); }
 }
 
 // ─── Direct Messaging helpers ─────────────────────────────────────────────────
@@ -5875,6 +5881,10 @@ export async function blockUser(blockerId: number, blockedId: number) {
   const db = await getDb();
   if (!db) return;
   await db.insert(blocks).values({ blockerId, blockedId }).onConflictDoNothing();
+  try {
+    const { reconcileDanceLiveAccessForUsers } = await import("./liveStream");
+    await reconcileDanceLiveAccessForUsers([blockerId, blockedId]);
+  } catch { console.warn("[D&L] Block committed; periodic Live access reconciliation will retry."); }
 }
 
 export async function unblockUser(blockerId: number, blockedId: number) {

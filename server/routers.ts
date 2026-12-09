@@ -5,6 +5,8 @@ import { registrationInputSchema } from "@shared/registration";
 import { parseRssItems } from "./newsFeed";
 import { landingRouter } from "./landingRouter";
 import { toPublicProfile, toProfileForViewer } from "./publicProfile";
+import { danceLiveRouter } from "./danceLive";
+import { danceLiveLiveRouter, canAccessDanceLiveStream, getDanceLivePolicy } from "./danceLiveLive";
 import { assertDirectMessagingAllowed, directMessageRecipient } from "./dmSafety";
 import { getPasskeyConfig } from "./passkeyConfig";
 import { ACCOUNT_DELETE_CONFIRMATION } from "./accountDeletion";
@@ -1911,19 +1913,23 @@ const liveRouter = router({
 
   get: publicProcedure
     .input(z.object({ streamId: z.number().int() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       const stream = await getLiveStream(input.streamId);
-      if (!stream) return null;
+      if (!stream || !await canAccessDanceLiveStream(input.streamId, ctx.user?.id)) return null;
+      const durationMs = (await getDanceLivePolicy(input.streamId))?.durationMs ?? LIVE_STREAM_DURATION_MS;
       const host = await getUserById(stream.hostId);
-      return { ...stream, expiresAt: liveStreamDeadline(stream.startedAt), host: host ? { id: host.id, name: host.name, avatar: host.avatar, isVerified: host.isVerified } : null };
+      return { ...stream, durationMs, expiresAt: liveStreamDeadline(stream.startedAt, durationMs), host: host ? { id: host.id, name: host.name, avatar: host.avatar, isVerified: host.isVerified } : null };
     }),
 
-  listActive: publicProcedure.query(async () => {
+  listActive: publicProcedure.query(async ({ ctx }) => {
     const streams = await getActiveLiveStreams();
+    const access = await Promise.all(streams.map(s => canAccessDanceLiveStream(s.id, ctx.user?.id)));
+    const visible = streams.filter((_s, index) => access[index]);
     const withHosts = await Promise.all(
-      streams.map(async (s) => {
+      visible.map(async (s) => {
+        const durationMs = (await getDanceLivePolicy(s.id))?.durationMs ?? LIVE_STREAM_DURATION_MS;
         const host = await getUserById(s.hostId);
-        return { ...s, expiresAt: liveStreamDeadline(s.startedAt), host: host ? { id: host.id, name: host.name, avatar: host.avatar, isVerified: host.isVerified } : null };
+        return { ...s, durationMs, expiresAt: liveStreamDeadline(s.startedAt, durationMs), host: host ? { id: host.id, name: host.name, avatar: host.avatar, isVerified: host.isVerified } : null };
       })
     );
     return withHosts;
@@ -5440,6 +5446,8 @@ export const appRouter = router({
   linkPreview: linkPreviewRouter,
   polls: pollsRouter,
   live: liveRouter,
+  danceLive: danceLiveRouter,
+  danceLiveLive: danceLiveLiveRouter,
   reactions: reactionsRouter,
   shares: sharesRouter,
   cleanup: cleanupRouter,

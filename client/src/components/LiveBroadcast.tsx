@@ -7,6 +7,7 @@ import {
   LIVE_STREAM_DURATION_MS,
   formatLiveStreamTime,
   liveStreamTimeLeft,
+  scopedLiveStreamDuration,
 } from "@shared/liveStream";
 import {
   LIVE_FALLBACK_ICE,
@@ -18,12 +19,14 @@ type LiveBroadcastProps = {
   streamId: number;
   hostId: number;
   onEnded: () => void;
+  durationMs?: number;
 };
 type LivePeer = { pc: RTCPeerConnection; ice: RTCIceCandidateInit[] };
 
 export default function LiveBroadcast({
   streamId,
   onEnded,
+  durationMs = LIVE_STREAM_DURATION_MS,
 }: LiveBroadcastProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const endedRef = useRef(onEnded);
@@ -33,7 +36,7 @@ export default function LiveBroadcast({
   apiRef.current = utils.client;
   const stopRef = useRef<() => void>(() => {});
   const [viewerCount, setViewerCount] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(LIVE_STREAM_DURATION_MS);
+  const [timeLeft, setTimeLeft] = useState(scopedLiveStreamDuration(durationMs));
   const [isLive, setIsLive] = useState(false);
   const [phase, setPhase] = useState("Allow camera and microphone to start");
 
@@ -48,6 +51,7 @@ export default function LiveBroadcast({
     let iceServers = LIVE_FALLBACK_ICE;
     let deadline = 0;
     let warned = false;
+    let limitMs = scopedLiveStreamDuration(durationMs);
 
     function release() {
       if (timer) clearInterval(timer);
@@ -73,7 +77,7 @@ export default function LiveBroadcast({
         void apiRef.current.live.end.mutate({ streamId }).catch(() => {
           if (!disposed)
             toast.error(
-              "Could not confirm the stream ended. It will expire automatically after 5 minutes."
+              `Could not confirm the stream ended. It will expire automatically after ${limitMs / 60000} minutes.`
             );
         });
       }
@@ -178,24 +182,27 @@ export default function LiveBroadcast({
           ({
             expiresAt,
             serverNow,
+            durationMs: serverDurationMs,
           }: {
             expiresAt: number;
             serverNow: number;
+            durationMs?: number;
           }) => {
             if (connectionTimer) clearTimeout(connectionTimer);
+            limitMs = scopedLiveStreamDuration(serverDurationMs ?? durationMs);
             // Convert the server's remaining duration into this browser's clock.
             deadline =
               Date.now() +
               Math.max(
                 0,
-                Math.min(LIVE_STREAM_DURATION_MS, expiresAt - serverNow)
+                Math.min(limitMs, expiresAt - serverNow)
               );
             setIsLive(true);
             function tick() {
-              const remaining = liveStreamTimeLeft(deadline);
+              const remaining = liveStreamTimeLeft(deadline, Date.now(), limitMs);
               setTimeLeft(remaining);
               if (!remaining)
-                finish("Your live stream has ended after the 5-minute limit.");
+                finish(`Your live stream has ended after the ${limitMs / 60000}-minute limit.`);
             }
             tick();
             if (timer) clearInterval(timer);
@@ -271,7 +278,7 @@ export default function LiveBroadcast({
           if (!warned) {
             warned = true;
             toast.warning(
-              "Your live stream will end in 30 seconds (5-minute limit).",
+              `Your live stream will end in 30 seconds (${limitMs / 60000}-minute limit).`,
               { duration: 8000 }
             );
           }
@@ -279,7 +286,7 @@ export default function LiveBroadcast({
         socket.on("live:ended", ({ reason }: { reason?: string }) =>
           finish(
             reason === "time_limit"
-              ? "Your live stream has ended after the 5-minute limit."
+              ? `Your live stream has ended after the ${limitMs / 60000}-minute limit.`
               : "Your live stream has ended.",
             false
           )
@@ -308,7 +315,7 @@ export default function LiveBroadcast({
       finish(undefined, true, false);
       release();
     };
-  }, [streamId]);
+  }, [streamId, durationMs]);
 
   return (
     <div

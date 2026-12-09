@@ -1,0 +1,86 @@
+{
+  "collection": "FacingFace D&L original music",
+  "generatedWithAI": true,
+  "tracks": [
+    {
+      "id": "dl-ne-01",
+      "file": "01-nepali-nachau-sathi.mp3",
+      "title": "Nachau Sathi",
+      "nativeTitle": "नाचौँ साथी",
+      "language": "Nepali",
+      "duration": 31,
+      "src": "/dance-live/music/01-nepali-nachau-sathi.mp3",
+      "sha256": "c0b429d689ecc2350bb02f9affe189ffc83c9d457e79202decbf0a5ffec5ade6"
+    },
+    {
+      "id": "dl-ne-02",
+      "file": "02-nepali-ghamko-taal.mp3",
+      "title": "Ghamko Taal",
+      "nativeTitle": "घामको ताल",
+      "language": "Nepali",
+      "duration": 31,
+      "src": "/dance-live/music/02-nepali-ghamko-taal.mp3",
+      "sha256": "3a5aad742850131a85bb39b38f3621c342f94f975b8193f181670aa5c8e85b54"
+    },
+    {
+      "id": "dl-ne-03",
+      "file": "03-nepali-sahar-ko-chaal.mp3",
+      "title": "Sahar Ko Chaal",
+      "nativeTitle": "शहरको चाल",
+      "language": "Nepali",
+      "duration": 31,
+      "src": "/dance-live/music/03-nepali-sahar-ko-chaal.mp3",
+      "sha256": "59cdd09cce0555c8120a2b32b07f1e3e875f7f74e28d2a6d65ca4c9f12b0b8a5"
+    },
+    {
+      "id": "dl-ne-04",
+      "file": "04-nepali-rangilo-din.mp3",
+      "title": "Rangilo Din",
+      "nativeTitle": "रङ्गिलो दिन",
+      "language": "Nepali",
+      "duration": 31,
+      "src": "/dance-live/music/04-nepali-rangilo-din.mp3",
+      "sha256": "6135f274980e040f75bdb3428f0c042c79b4013f7260617e740b88b463b264d5"
+    },
+    {
+      "id": "dl-ne-05",
+      "file": "05-nepali-himal-ko-hawa.mp3",
+      "title": "Himal Ko Hawa",
+      "nativeTitle": "हिमालको हावा",
+      "language": "Nepali",
+      "duration": 31,
+      "src": "/dance-live/music/05-nepali-himal-ko-hawa.mp3",
+      "sha256": "582853eec10d685407914257d562f564a57e8fa5fce4bbff0c534bdc76536916"
+    },
+    {
+      "id": "dl-en-01",
+      "file": "06-english-move-together.mp3",
+      "title": "Move Together",
+      "nativeTitle": "",
+      "language": "English",
+      "duration": 31,
+      "src": "/dance-live/music/06-english-move-together.mp3",
+      "sha256": "61c0afe6003f04ab6eee024b663064aad43c238d865e9d7ca2ba81f346f03566"
+    },
+    {
+      "id": "dl-en-02",
+      "file": "07-english-bright-little-steps.mp3",
+      "title": "Bright Little Steps",
+      "nativeTitle": "",
+      "language": "English",
+      "duration": 31,
+      "src": "/dance-live/music/07-english-bright-little-steps.mp3",
+      "sha256": "405ef3e7949199cff4ed20a554f2c14f6fa35953738d29f946a2a09b6cb96805"
+    },
+    {
+      "id": "dl-en-03",
+      "file": "08-english-here-we-shine.mp3",
+      "title": "Here We Shine",
+      "nativeTitle": "",
+      "language": "English",
+      "duration": 31,
+      "src": "/dance-live/music/08-english-here-we-shine.mp3",
+      "sha256": "2fed13f07800655dfd800ea852ee97191482bb147c5a7ddc532000d012373de0"
+    }
+  ]
+}

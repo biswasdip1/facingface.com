@@ -14,6 +14,7 @@ import {
   LIVE_STREAM_DURATION_MS,
   formatLiveStreamTime,
   liveStreamTimeLeft,
+  scopedLiveStreamDuration,
 } from "@shared/liveStream";
 import { LIVE_FALLBACK_ICE, applyLiveIce } from "@/lib/liveStreamMedia";
 
@@ -21,12 +22,14 @@ type LiveViewerProps = {
   streamId: number;
   hostName?: string;
   onEnded?: () => void;
+  durationMs?: number;
 };
 
 export default function LiveViewer({
   streamId,
   hostName,
   onEnded,
+  durationMs = LIVE_STREAM_DURATION_MS,
 }: LiveViewerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const endRef = useRef(onEnded);
@@ -41,7 +44,7 @@ export default function LiveViewer({
   const [message, setMessage] = useState("");
   const [muted, setMuted] = useState(true);
   const [attempt, setAttempt] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(LIVE_STREAM_DURATION_MS);
+  const [timeLeft, setTimeLeft] = useState(scopedLiveStreamDuration(durationMs));
 
   useEffect(() => {
     let disposed = false;
@@ -54,6 +57,7 @@ export default function LiveViewer({
     let timer: ReturnType<typeof setInterval> | null = null;
     let connectionTimer: ReturnType<typeof setTimeout> | null = null;
     let iceServers = LIVE_FALLBACK_ICE;
+    let limitMs = scopedLiveStreamDuration(durationMs);
     setStatus("connecting");
     setMessage("");
     setMuted(true);
@@ -83,7 +87,7 @@ export default function LiveViewer({
       release();
       setMessage(
         reason === "time_limit"
-          ? "This live stream reached its 5-minute limit."
+          ? `This live stream reached its ${limitMs / 60000}-minute limit.`
           : "This live stream has ended."
       );
       setStatus("ended");
@@ -126,20 +130,23 @@ export default function LiveViewer({
           viewerCount,
           expiresAt,
           serverNow,
+          durationMs: serverDurationMs,
         }: {
           viewerCount: number;
           expiresAt: number;
           serverNow: number;
+          durationMs?: number;
         }) => {
           setViewerCount(viewerCount);
+          limitMs = scopedLiveStreamDuration(serverDurationMs ?? durationMs);
           const deadline =
             Date.now() +
             Math.max(
               0,
-              Math.min(LIVE_STREAM_DURATION_MS, expiresAt - serverNow)
+              Math.min(limitMs, expiresAt - serverNow)
             );
           const tick = () => {
-            const remaining = liveStreamTimeLeft(deadline);
+            const remaining = liveStreamTimeLeft(deadline, Date.now(), limitMs);
             setTimeLeft(remaining);
             if (!remaining) ended("time_limit");
           };
@@ -254,7 +261,7 @@ export default function LiveViewer({
       window.removeEventListener("pagehide", leavePage);
       release();
     };
-  }, [streamId, attempt]);
+  }, [streamId, attempt, durationMs]);
 
   async function toggleSound() {
     const video = videoRef.current;
