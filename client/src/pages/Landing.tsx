@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import BrandMark from "@/components/BrandMark";
 import { SIGNUP_AGE_DECLARATION, SIGNUP_GUARDIAN_DECLARATION } from "@shared/registration";
 import LandingPostPreview from "@/components/LandingPostPreview";
+import { getPostSignInDestination } from "@shared/postPermalink";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useThemeMode } from "@/contexts/ThemeModeContext";
 import styles from "./Landing.module.css";
@@ -114,7 +115,7 @@ function LoginForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
           });
 
           if (user || data.user) {
-            window.location.href = "/";
+            window.location.href = getPostSignInDestination(window.location);
             return;
           }
           setError("Login was accepted, but your session could not be opened. Please refresh the page and try again.");

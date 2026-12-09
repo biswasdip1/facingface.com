@@ -1,0 +1,185 @@
+{
+  "client/src/components/PostCard.tsx": {
+    "sha256": "0efab0348900efa9d970dc95e3da2962913cf667f27db8955b01a0495f44a055",
+    "edits": [
+      {
+        "old": "import YouTubePreview from \"./YouTubePreview\";\nimport { parseYouTubeUrl } from \"@/lib/youtube\";\n\n// \u2500\u2500\u2500 Word-diff utility \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+        "new": "import YouTubePreview from \"./YouTubePreview\";\nimport { parseYouTubeUrl } from \"@/lib/youtube\";\nimport { getPostPath } from \"@shared/postPermalink\";\nimport PostLinkActions from \"./PostLinkActions\";\n\n// \u2500\u2500\u2500 Word-diff utility \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+      },
+      {
+        "old": "  /** Opens the existing complete comment thread immediately in a focused post view. */\n  initialCommentsOpen?: boolean;\n}\n\n",
+        "new": "  /** Opens the existing complete comment thread immediately in a focused post view. */\n  initialCommentsOpen?: boolean;\n  /** Full text on a permalink; timelines retain their existing short excerpts. */\n  initialExpanded?: boolean;\n  /** Page identity links to the Page while authorId retains account permissions. */\n  authorHref?: string;\n  /** Guest permalink: do not mount authenticated widgets or issue their queries. */\n  readOnly?: boolean;\n  onRequestSignIn?: () => void;\n}\n\n"
+      },
+      {
+        "old": "// \u2500\u2500\u2500 PostCard \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nexport default function PostCard({ post, author, likeCount, commentCount = 0, isLiked, onDelete, resharedPost, resharedAuthor, authorHasStory, showPinActions, onPinChange, hideMedia = false, initialCommentsOpen = false }: PostCardProps) {\n  const { user } = useAuth();\n  const [, navigate] = useLocation();\n",
+        "new": "// \u2500\u2500\u2500 PostCard \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nexport default function PostCard({ post, author, likeCount, commentCount = 0, isLiked, onDelete, resharedPost, resharedAuthor, authorHasStory, showPinActions, onPinChange, hideMedia = false, initialCommentsOpen = false, initialExpanded = false, authorHref, readOnly = false, onRequestSignIn }: PostCardProps) {\n  const { user } = useAuth();\n  const [, navigate] = useLocation();\n"
+      },
+      {
+        "old": "  const [bookmarked, setBookmarked] = useState(false);\n\n  const { data: shareCountsData } = trpc.shares.getCounts.useQuery({ postIds: [post.id] });\n  const { data: reshareCountsData } = trpc.posts.getReshareCount.useQuery({ postIds: [post.id] });\n  const { data: savedCountsData } = trpc.bookmarks.getCounts.useQuery({ postIds: [post.id] });\n  const [savedCount, setSavedCount] = useState(0);\n  useEffect(() => { if (bookmarkData !== undefined) setBookmarked(bookmarkData.bookmarked); }, [bookmarkData, post.id]);\n",
+        "new": "  const [bookmarked, setBookmarked] = useState(false);\n\n  const { data: shareCountsData } = trpc.shares.getCounts.useQuery({ postIds: [post.id] }, { enabled: !readOnly });\n  const { data: reshareCountsData } = trpc.posts.getReshareCount.useQuery({ postIds: [post.id] }, { enabled: !readOnly });\n  const { data: savedCountsData } = trpc.bookmarks.getCounts.useQuery({ postIds: [post.id] }, { enabled: !readOnly });\n  const [savedCount, setSavedCount] = useState(0);\n  useEffect(() => { if (bookmarkData !== undefined) setBookmarked(bookmarkData.bookmarked); }, [bookmarkData, post.id]);\n"
+      },
+      {
+        "old": "    onError: (e) => toast.error(e.message),\n  });\n  const handleCopyLink = async () => {\n    const url = `${window.location.origin}/post/${post.id}`;\n    try {\n      if (navigator.share) {\n        await navigator.share({ title: post.text?.slice(0, 60) ?? \"FacingFace post\", url });\n      } else {\n        await navigator.clipboard.writeText(url);\n        toast.success(\"Link copied to clipboard!\");\n      }\n      recordShare.mutate({ postId: post.id });\n    } catch {\n      // user cancelled share \u2014 no error needed\n    }\n  };\n\n  const isOwner = user?.id === post.authorId;\n",
+        "new": "    onError: (e) => toast.error(e.message),\n  });\n\n  const isOwner = user?.id === post.authorId;\n"
+      },
+      {
+        "old": "\n  // Text truncation\n  const [isExpanded, setIsExpanded] = useState(false);\n  const STANDARD_VISIBLE_WORD_LIMIT = 20;\n  const BACKGROUND_VISIBLE_WORD_LIMIT = STANDARD_VISIBLE_WORD_LIMIT * 2;\n",
+        "new": "\n  // Text truncation\n  const [isExpanded, setIsExpanded] = useState(initialExpanded);\n  const STANDARD_VISIBLE_WORD_LIMIT = 20;\n  const BACKGROUND_VISIBLE_WORD_LIMIT = STANDARD_VISIBLE_WORD_LIMIT * 2;\n"
+      },
+      {
+        "old": "        {/* Author row */}\n        <div className=\"ff-post-header flex items-start justify-between mb-4\">\n          <Link href={`/profile/${post.authorId}`} className=\"ff-post-identity flex items-center gap-3 no-underline group\">\n            {/* Avatar with optional story ring \u2014 tap avatar to open lightbox */}\n            <div\n              className=\"ff-post-avatar relative flex-shrink-0\"\n              style={{ width: 40, height: 40 }}\n",
+        "new": "        {/* Author row */}\n        <div className=\"ff-post-header flex items-start justify-between mb-4\">\n          <div className=\"ff-post-identity flex items-center gap-3 no-underline group\">\n            {/* Avatar with optional story ring \u2014 tap avatar to open lightbox */}\n            <Link\n              href={authorHref ?? `/profile/${post.authorId}`}\n              className=\"ff-post-avatar relative flex-shrink-0\"\n              style={{ width: 40, height: 40 }}\n"
+      },
+      {
+        "old": "                </div>\n              )}\n            </div>\n            <div>\n              <p className=\"ff-post-name text-sm font-bold text-foreground group-hover:underline flex items-center gap-1\">\n                {author?.name ?? \"Unknown User\"}\n                {author?.isVerified && <BadgeCheck className=\"w-4 h-4 text-blue-500 flex-shrink-0\" />}\n              </p>\n              <p className=\"ff-post-meta flex items-center gap-1 text-xs text-muted-foreground\">\n                <span>{timeAgo}</span>\n                {!post.pageId && !post.linkSiteName?.startsWith(\"page:\") && (post.audience === \"private\" ? (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Private \u2014 accepted friends only\"><span>\u00b7</span><Lock size={11} /><span>Private</span></span>\n",
+        "new": "                </div>\n              )}\n            </Link>\n            <div>\n              <Link href={authorHref ?? `/profile/${post.authorId}`} className=\"ff-post-name text-sm font-bold text-foreground hover:underline flex items-center gap-1\">\n                {author?.name ?? \"Unknown User\"}\n                {author?.isVerified && <BadgeCheck className=\"w-4 h-4 text-blue-500 flex-shrink-0\" />}\n              </Link>\n              <p className=\"ff-post-meta flex items-center gap-1 text-xs text-muted-foreground\">\n                <Link href={getPostPath(post.id)} title=\"Open this post\" aria-label=\"Open this post\" className=\"hover:underline\"><time dateTime={new Date(post.createdAt).toISOString()}>{timeAgo}</time></Link>\n                {!post.pageId && !post.linkSiteName?.startsWith(\"page:\") && (post.audience === \"private\" ? (\n                  <span className=\"inline-flex items-center gap-0.5\" title=\"Private \u2014 accepted friends only\"><span>\u00b7</span><Lock size={11} /><span>Private</span></span>\n"
+      },
+      {
+        "old": "              </p>\n            </div>\n          </Link>\n          {canManage && (\n            <div className=\"flex items-center gap-1\">\n",
+        "new": "              </p>\n            </div>\n          </div>\n          {canManage && (\n            <div className=\"flex items-center gap-1\">\n"
+      },
+      {
+        "old": "                    <Languages size={10} /> Show original\n                  </button>\n                ) : (\n                  <button\n                    type=\"button\"\n                    disabled={translatingText}\n                    onClick={async () => {\n                      if (!post.text) return;\n                      setTranslatingText(true);\n                      try {\n",
+        "new": "                    <Languages size={10} /> Show original\n                  </button>\n                ) : !readOnly && (\n                  <button\n                    type=\"button\"\n                    disabled={translatingText}\n                    onClick={async () => {\n                      if (readOnly || !post.text) return;\n                      setTranslatingText(true);\n                      try {\n"
+      },
+      {
+        "old": "              </>\n            )}\n            {post.editedAt && (\n              <EditHistoryLabel postId={post.id} editedAt={post.editedAt} currentText={post.text ?? null} />\n            )}\n",
+        "new": "              </>\n            )}\n            {!readOnly && post.editedAt && (\n              <EditHistoryLabel postId={post.id} editedAt={post.editedAt} currentText={post.text ?? null} />\n            )}\n"
+      },
+      {
+        "old": "                          <Languages size={9} /> Original\n                        </button>\n                      ) : (\n                        <button\n                          type=\"button\"\n                          disabled={translatingCaptionIdx === idx}\n                          onClick={async () => {\n                            setTranslatingCaptionIdx(idx);\n                            try {\n",
+        "new": "                          <Languages size={9} /> Original\n                        </button>\n                      ) : !readOnly && (\n                        <button\n                          type=\"button\"\n                          disabled={translatingCaptionIdx === idx}\n                          onClick={async () => {\n                            if (readOnly) return;\n                            setTranslatingCaptionIdx(idx);\n                            try {\n"
+      },
+      {
+        "old": "\n        {/* Poll */}\n        <PollCard postId={post.id} />\n\n        <div className=\"ff-post-reaction-summary\"><PostReactionSummary postId={post.id} /></div>\n\n        {/* Community action dock; compact labels expand on larger screens. */}\n        <div className=\"ff-post-actions flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5\">\n          {/* Existing reaction types and server persistence remain unchanged. */}\n          <div className=\"ff-reaction-group flex-1 flex items-center justify-center border-r border-border/30\">\n",
+        "new": "\n        {/* Poll */}\n        {!readOnly && <PollCard postId={post.id} />}\n\n        {!readOnly && <div className=\"ff-post-reaction-summary\"><PostReactionSummary postId={post.id} /></div>}\n\n        {/* Community action dock; compact labels expand on larger screens. */}\n        {readOnly ? (\n          <div className=\"ff-post-actions flex items-center gap-3 border-t border-border/40 pt-3\">\n            <button type=\"button\" onClick={onRequestSignIn} className=\"flex-1 text-sm font-semibold text-foreground hover:underline\">Sign in to react or comment</button>\n            <PostLinkActions postId={post.id} text={post.text} shareCount={0} onShared={() => {}} />\n          </div>\n        ) : <div className=\"ff-post-actions flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5\">\n          {/* Existing reaction types and server persistence remain unchanged. */}\n          <div className=\"ff-reaction-group flex-1 flex items-center justify-center border-r border-border/30\">\n"
+      },
+      {
+        "old": "          )}\n\n          {/* Copy Link / Share - Icon with Count */}\n          <button\n            onClick={handleCopyLink}\n            className=\"flex items-center justify-center gap-1 flex-1 py-1.5 text-[10px] sm:text-xs font-normal text-muted-foreground hover:text-foreground transition-colors border-r border-border/30\"\n            aria-label=\"Share or copy link\"\n            title=\"Share\"\n          >\n            <Share2 size={18} />\n            <span className=\"ff-post-action-label\">Share</span>\n            {shareCount > 0 && <span className=\"text-[10px] sm:text-xs font-semibold\">{shareCount}</span>}\n          </button>\n\n          {/* Bookmark / Save - Icon with Indicator */}\n",
+        "new": "          )}\n\n          <PostLinkActions postId={post.id} text={post.text} shareCount={shareCount} onShared={() => { if (user) recordShare.mutate({ postId: post.id }); }} />\n\n          {/* Bookmark / Save - Icon with Indicator */}\n"
+      },
+      {
+        "old": "            </button>\n          )}\n        </div>\n\n        {!showComments && commentCount > 0 && (\n          <LatestCommentPreview\n            postId={post.id}\n",
+        "new": "            </button>\n          )}\n        </div>}\n\n        {!readOnly && !showComments && commentCount > 0 && (\n          <LatestCommentPreview\n            postId={post.id}\n"
+      },
+      {
+        "old": "\n        {/* Comments */}\n        {showComments && (\n          <div className=\"ff-post-comments mt-4 pt-4 border-t border-border\">\n            <CommentSection postId={post.id} />\n",
+        "new": "\n        {/* Comments */}\n        {!readOnly && showComments && (\n          <div className=\"ff-post-comments mt-4 pt-4 border-t border-border\">\n            <CommentSection postId={post.id} />\n"
+      }
+    ]
+  },
+  "client/src/pages/PageView.tsx": {
+    "sha256": "29988cf9d61ee21d0735cc7df0ff4de49fa52dac235a53fc19a0a0a991fb49f7",
+    "edits": [
+      {
+        "old": "                key={post.id}\n                post={post}\n                author={{\n                  // Page posts keep the publishing account for permissions while\n",
+        "new": "                key={post.id}\n                post={post}\n                authorHref={`/p/${page.handle}`}\n                author={{\n                  // Page posts keep the publishing account for permissions while\n"
+      }
+    ]
+  },
+  "client/src/pages/Landing.tsx": {
+    "sha256": "1fa1584e9631670e5fd4f56f64143f105d9442ab1cef495ebb1a56dcb768a511",
+    "edits": [
+      {
+        "old": "import { SIGNUP_AGE_DECLARATION, SIGNUP_GUARDIAN_DECLARATION } from \"@shared/registration\";\nimport LandingPostPreview from \"@/components/LandingPostPreview\";\nimport { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from \"@/components/ui/dialog\";\nimport { useThemeMode } from \"@/contexts/ThemeModeContext\";\n",
+        "new": "import { SIGNUP_AGE_DECLARATION, SIGNUP_GUARDIAN_DECLARATION } from \"@shared/registration\";\nimport LandingPostPreview from \"@/components/LandingPostPreview\";\nimport { getPostSignInDestination } from \"@shared/postPermalink\";\nimport { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from \"@/components/ui/dialog\";\nimport { useThemeMode } from \"@/contexts/ThemeModeContext\";\n"
+      },
+      {
+        "old": "\n          if (user || data.user) {\n            window.location.href = \"/\";\n            return;\n          }\n",
+        "new": "\n          if (user || data.user) {\n            window.location.href = getPostSignInDestination(window.location);\n            return;\n          }\n"
+      }
+    ]
+  },
+  "client/src/App.tsx": {
+    "sha256": "0c558701ab4de3d4d327db53c9dda83a89401c0e9723f8ac7b2d7452349870dc",
+    "edits": [
+      {
+        "old": "  // select the normal app layout, not stay in the card-only fallback route.\n  const [path] = useLocation();\n  const host = window.location.hostname.toLowerCase();\n  const isMessengerHost = host === \"chat.facingface.com\" || (host.startsWith(\"chat.\") && !host.includes(\"localhost\"));\n",
+        "new": "  // select the normal app layout, not stay in the card-only fallback route.\n  const [path] = useLocation();\n  const { user, loading } = useAuth();\n  const host = window.location.hostname.toLowerCase();\n  const isMessengerHost = host === \"chat.facingface.com\" || (host.startsWith(\"chat.\") && !host.includes(\"localhost\"));\n"
+      },
+      {
+        "old": "  if (path === \"/advertising\") return <AdvertisingPage />;\n  if (path === \"/cookies\") return <CookiesPage />;\n  // Organisation Pages are public \u2014 visible to anyone without login\n  if (path === \"/p\" || path.startsWith(\"/p/\")) {\n",
+        "new": "  if (path === \"/advertising\") return <AdvertisingPage />;\n  if (path === \"/cookies\") return <CookiesPage />;\n  // Public Page permalinks bypass the Feed gate; PostDetail requests Page-only\n  // data for visitors and retains the sign-in gate for personal Feed posts.\n  if (path.startsWith(\"/post/\") && !user && !loading) {\n    return <Switch><Route path=\"/post/:id\" component={PostDetail} /><Route component={NotFound} /></Switch>;\n  }\n  // Organisation Pages are public \u2014 visible to anyone without login\n  if (path === \"/p\" || path.startsWith(\"/p/\")) {\n"
+      }
+    ]
+  },
+  "server/db.ts": {
+    "sha256": "cf10a8f3601319c0e4a11ff53969006081ad23ec014214afa702eeeb72837bc2",
+    "edits": [
+      {
+        "old": "import { assertDirectMessagingAllowed, directMessageRecipient } from \"./dmSafety\";\nimport { toPublicProfile, type PublicProfile } from \"./publicProfile\";\nimport { drizzle } from \"drizzle-orm/postgres-js\";\nimport postgres from \"postgres\";\n",
+        "new": "import { assertDirectMessagingAllowed, directMessageRecipient } from \"./dmSafety\";\nimport { toPublicProfile, type PublicProfile } from \"./publicProfile\";\nimport { canViewPostPermalink } from \"./postPermalinkAccess\";\nimport { drizzle } from \"drizzle-orm/postgres-js\";\nimport postgres from \"postgres\";\n"
+      },
+      {
+        "old": "export async function getPostForViewer(id: number, viewerId?: number | null): Promise<Post | undefined> {\n  const post = await getPostById(id);\n  if (!post || post.isFlagged) return undefined;\n  if (viewerId != null && viewerId !== post.authorId) {\n    const [blocked, blockedBy] = await Promise.all([\n      isUserBlocked(viewerId, post.authorId), isUserBlocked(post.authorId, viewerId),\n    ]);\n    if (blocked || blockedBy) return undefined;\n  }\n  const isNormalWallPost = post.pageId == null && !post.linkSiteName?.startsWith(\"page:\");\n  if (!isNormalWallPost || post.audience !== \"private\") return post;\n  if (viewerId == null) return undefined;\n  if (post.authorId === viewerId) return post;\n  return (await areFriends(post.authorId, viewerId)) ? post : undefined;\n}\n\n",
+        "new": "export async function getPostForViewer(id: number, viewerId?: number | null): Promise<Post | undefined> {\n  const post = await getPostById(id);\n  const allowed = await canViewPostPermalink(post, viewerId, { isUserBlocked, areFriends, getOrgPageById, isPageAdmin, isPageFollower });\n  return allowed ? post : undefined;\n}\n\n"
+      }
+    ]
+  },
+  "server/routers.ts": {
+    "sha256": "00c1e987e2545072ed7071cf119f42e52f6560b92e15eca71d75afa679288ee4",
+    "edits": [
+      {
+        "old": "import { TRPCError } from \"@trpc/server\";\nimport { z } from \"zod\";\nimport { registrationInputSchema } from \"@shared/registration\";\n",
+        "new": "import { TRPCError } from \"@trpc/server\";\nimport { getPostPageId } from \"../shared/postPermalink\";\nimport { z } from \"zod\";\nimport { registrationInputSchema } from \"@shared/registration\";\n"
+      },
+      {
+        "old": "    }),\n  getById: publicProcedure\n    .input(z.object({ postId: z.number() }))\n    .query(async ({ input, ctx }) => {\n      const post = await getPostForViewer(input.postId, ctx.user?.id);\n      if (!post) return null;\n      const author = await getUserById(post.authorId);\n      const resharedPost = post.resharedFromId ? await getPostForViewer(post.resharedFromId, ctx.user?.id) : null;\n",
+        "new": "    }),\n  getById: publicProcedure\n    .input(z.object({ postId: z.number().int().positive().safe(), pageOnly: z.boolean().optional() }))\n    .query(async ({ input, ctx }) => {\n      const post = await getPostForViewer(input.postId, ctx.user?.id);\n      if (!post) return null;\n      const pageId = getPostPageId(post);\n      if (input.pageOnly && pageId == null) return null;\n      const page = pageId != null ? await getOrgPageById(pageId) : null;\n      const author = await getUserById(post.authorId);\n      const resharedPost = post.resharedFromId ? await getPostForViewer(post.resharedFromId, ctx.user?.id) : null;\n"
+      },
+      {
+        "old": "      return {\n        post,\n        author: author ? { id: author.id, name: author.name, avatar: author.avatar ?? null, isVerified: author.isVerified ?? false } : null,\n        likeCount: likeCounts[post.id] ?? 0,\n",
+        "new": "      return {\n        post,\n        page: page ? { id: page.id, name: page.name, handle: page.handle, logo: page.logo ?? null } : null,\n        author: author ? { id: author.id, name: author.name, avatar: author.avatar ?? null, isVerified: author.isVerified ?? false } : null,\n        likeCount: likeCounts[post.id] ?? 0,\n"
+      }
+    ]
+  },
+  "client/src/pages/PostDetail.tsx": {
+    "sha256": "d72fa77ea805532a2c97b6db94407a09c8a844b205a78ddd1ac92cbfbb7283f8",
+    "edits": [
+      {
+        "old": "import { ArrowLeft, AlertCircle, ChevronLeft, ChevronRight, RotateCcw, Tag, X, ZoomIn, ZoomOut } from \"lucide-react\";\nimport { useEffect, useMemo, useState } from \"react\";\n\ntype FocusedMediaData = {\n",
+        "new": "import { ArrowLeft, AlertCircle, ChevronLeft, ChevronRight, RotateCcw, Tag, X, ZoomIn, ZoomOut } from \"lucide-react\";\nimport { useEffect, useMemo, useState } from \"react\";\nimport Landing from \"./Landing\";\nimport NavBar from \"@/components/NavBar\";\n\ntype FocusedMediaData = {\n"
+      },
+      {
+        "old": "  const [, navigate] = useLocation();\n  const search = useSearch();\n  const { user } = useAuth();\n  const postId = Number(params.id);\n\n  const { data, isLoading, error } = trpc.posts.getById.useQuery(\n    { postId },\n    { enabled: !isNaN(postId) && postId > 0 }\n  );\n\n",
+        "new": "  const [, navigate] = useLocation();\n  const search = useSearch();\n  const { user, loading: authLoading } = useAuth();\n  const postId = Number(params.id);\n  const [guestSignIn, setGuestSignIn] = useState(false);\n  const validPostId = /^[1-9]\\d*$/.test(params.id ?? \"\") && Number.isSafeInteger(postId);\n\n  const { data, isLoading, error } = trpc.posts.getById.useQuery(\n    { postId, pageOnly: !user },\n    { enabled: validPostId && !authLoading }\n  );\n\n"
+      },
+      {
+        "old": "  );\n\n  if (isNaN(postId) || postId <= 0) {\n    return <ErrorState message=\"Invalid post ID.\" />;\n  }\n\n  if (isLoading) {\n    return (\n      <div className=\"min-h-screen pt-16 flex items-center justify-center\" style={{ backgroundColor: \"var(--its-bg)\" }}>\n",
+        "new": "  );\n\n  if (!user && guestSignIn) return <Landing />;\n\n  if (!validPostId) {\n    return <ErrorState message=\"Invalid post ID.\" />;\n  }\n\n  if (authLoading || isLoading) {\n    return (\n      <div className=\"min-h-screen pt-16 flex items-center justify-center\" style={{ backgroundColor: \"var(--its-bg)\" }}>\n"
+      },
+      {
+        "old": "\n  if (error || !data) {\n    return <ErrorState message=\"Post not found or has been deleted.\" />;\n  }\n\n  const { post, author, likeCount, commentCount, resharedPost, resharedAuthor } = data;\n  const isLiked = likedIds?.includes(post.id) ?? false;\n  const typedPost = post as Parameters<typeof PostCard>[0][\"post\"];\n",
+        "new": "\n  if (error || !data) {\n    if (!user && !error) return <Landing />;\n    return <ErrorState message=\"This post is unavailable. It may be private, removed or unpublished.\" />;\n  }\n\n  const { post, page, author: accountAuthor, likeCount, commentCount, resharedPost, resharedAuthor } = data;\n  const author = page ? { id: post.authorId, name: page.name, avatar: page.logo, isVerified: false } : accountAuthor;\n  const backPath = page ? `/p/${page.handle}` : \"/\";\n  const authorHref = page ? backPath : undefined;\n  const isLiked = likedIds?.includes(post.id) ?? false;\n  const typedPost = post as Parameters<typeof PostCard>[0][\"post\"];\n"
+      },
+      {
+        "old": "    return (\n      <FocusedMediaPostView\n        data={data as FocusedMediaData}\n        post={typedPost}\n        resharedPost={typedResharedPost}\n",
+        "new": "    return (\n      <FocusedMediaPostView\n        data={{ ...data, author } as FocusedMediaData}\n        authorHref={authorHref}\n        readOnly={!user}\n        onRequestSignIn={() => setGuestSignIn(true)}\n        post={typedPost}\n        resharedPost={typedResharedPost}\n"
+      },
+      {
+        "old": "        requestedMediaIndex={requestedMediaIndex ?? 0}\n        onClose={() => navigate(`/post/${post.id}`)}\n        onDelete={() => navigate(\"/\")}\n        onSelectPhoto={(mediaIndex) => navigate(`/post/${post.id}?media=${mediaIndex}`)}\n      />\n",
+        "new": "        requestedMediaIndex={requestedMediaIndex ?? 0}\n        onClose={() => navigate(`/post/${post.id}`)}\n        onDelete={() => navigate(backPath)}\n        onSelectPhoto={(mediaIndex) => navigate(`/post/${post.id}?media=${mediaIndex}`)}\n      />\n"
+      },
+      {
+        "old": "  return (\n    <div className=\"min-h-screen pt-16\" style={{ backgroundColor: \"var(--its-bg)\", color: \"var(--its-text-primary)\" }}>\n      <div className=\"max-w-2xl mx-auto px-4 py-6\">\n        <button\n          onClick={() => navigate(\"/\")}\n          className=\"flex items-center gap-2 mb-5 text-sm font-medium transition-colors\"\n          style={{ color: \"var(--its-text-muted)\" }}\n",
+        "new": "  return (\n    <div className=\"min-h-screen pt-16\" style={{ backgroundColor: \"var(--its-bg)\", color: \"var(--its-text-primary)\" }}>\n      {!user && <NavBar />}\n      <div className=\"max-w-2xl mx-auto px-4 py-6\">\n        <button\n          onClick={() => navigate(backPath)}\n          className=\"flex items-center gap-2 mb-5 text-sm font-medium transition-colors\"\n          style={{ color: \"var(--its-text-muted)\" }}\n"
+      },
+      {
+        "old": "        >\n          <ArrowLeft size={18} />\n          Back to Feed\n        </button>\n\n        <PostCard\n          post={typedPost}\n          author={author ?? undefined}\n          likeCount={likeCount}\n          commentCount={commentCount}\n          isLiked={isLiked}\n          onDelete={() => navigate(\"/\")}\n          initialCommentsOpen\n          resharedPost={typedResharedPost}\n",
+        "new": "        >\n          <ArrowLeft size={18} />\n          {page ? \"Back to Page\" : \"Back to Feed\"}\n        </button>\n\n        <PostCard\n          key={post.id}\n          post={typedPost}\n          authorHref={authorHref}\n          readOnly={!user}\n          onRequestSignIn={() => setGuestSignIn(true)}\n          initialExpanded\n          author={author ?? undefined}\n          likeCount={likeCount}\n          commentCount={commentCount}\n          isLiked={isLiked}\n          onDelete={() => navigate(backPath)}\n          initialCommentsOpen\n          resharedPost={typedResharedPost}\n"
+      },
+      {
+        "old": "\nfunction FocusedMediaPostView({\n  data,\n  post,\n",
+        "new": "\nfunction FocusedMediaPostView({\n  readOnly,\n  onRequestSignIn,\n  authorHref,\n  data,\n  post,\n"
+      },
+      {
+        "old": "}: {\n  data: FocusedMediaData;\n  post: Parameters<typeof PostCard>[0][\"post\"];\n  resharedPost: Parameters<typeof PostCard>[0][\"resharedPost\"];\n",
+        "new": "}: {\n  data: FocusedMediaData;\n  authorHref?: string;\n  readOnly: boolean;\n  onRequestSignIn: () => void;\n  post: Parameters<typeof PostCard>[0][\"post\"];\n  resharedPost: Parameters<typeof PostCard>[0][\"resharedPost\"];\n"
+      },
+      {
+        "old": "            <PostCard\n              post={post}\n              author={author ?? undefined}\n              likeCount={likeCount}\n",
+        "new": "            <PostCard\n              post={post}\n              authorHref={authorHref}\n              readOnly={readOnly}\n              onRequestSignIn={onRequestSignIn}\n              initialExpanded\n              author={author ?? undefined}\n              likeCount={likeCount}\n"
+      }
+    ]
+  }
+}

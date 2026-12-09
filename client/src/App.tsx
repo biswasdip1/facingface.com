@@ -361,6 +361,7 @@ function Router() {
   // Subscribe here as well as inside each Switch: leaving a public card must
   // select the normal app layout, not stay in the card-only fallback route.
   const [path] = useLocation();
+  const { user, loading } = useAuth();
   const host = window.location.hostname.toLowerCase();
   const isMessengerHost = host === "chat.facingface.com" || (host.startsWith("chat.") && !host.includes("localhost"));
   if (isFreeNativeEdition() && path.startsWith("/subscription")) return <NativePurchasesUnavailable />;
@@ -378,6 +379,11 @@ function Router() {
   if (path === "/child-safety" || path === "/child-safety/") return <ChildSafetyPage />;
   if (path === "/advertising") return <AdvertisingPage />;
   if (path === "/cookies") return <CookiesPage />;
+  // Public Page permalinks bypass the Feed gate; PostDetail requests Page-only
+  // data for visitors and retains the sign-in gate for personal Feed posts.
+  if (path.startsWith("/post/") && !user && !loading) {
+    return <Switch><Route path="/post/:id" component={PostDetail} /><Route component={NotFound} /></Switch>;
+  }
   // Organisation Pages are public — visible to anyone without login
   if (path === "/p" || path.startsWith("/p/")) {
     return (

@@ -1,3 +1,4 @@
+import { withoutPostPermalinkEdits } from "./test-support/post-permalink";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -150,6 +151,6 @@ describe("compatibility and retained behavior", () => {
       "package-lock.json": "0c37bd5e6b85b5c01f60711665775cae061f7f6beb55cf1faa7e116cf1e2992d",
       "render.yaml": "d83ac36aeacd4d3331d578f6b3769c0955630b6d14105f34ea0787779f628887",
     };
-    for (const [path, expected] of Object.entries(frozen)) expect(hash(read(path)), path).toBe(expected);
+    for (const [path, expected] of Object.entries(frozen)) expect(hash(withoutPostPermalinkEdits(path, read(path))), path).toBe(expected);
   });
 });

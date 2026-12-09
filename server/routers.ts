@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { getPostPageId } from "../shared/postPermalink";
 import { z } from "zod";
 import { registrationInputSchema } from "@shared/registration";
 import { parseRssItems } from "./newsFeed";
@@ -593,10 +594,13 @@ const postsRouter = router({
       return getPostsByUser(input.userId, ctx.user.id, input.limit, input.offset, blockedIds);
     }),
   getById: publicProcedure
-    .input(z.object({ postId: z.number() }))
+    .input(z.object({ postId: z.number().int().positive().safe(), pageOnly: z.boolean().optional() }))
     .query(async ({ input, ctx }) => {
       const post = await getPostForViewer(input.postId, ctx.user?.id);
       if (!post) return null;
+      const pageId = getPostPageId(post);
+      if (input.pageOnly && pageId == null) return null;
+      const page = pageId != null ? await getOrgPageById(pageId) : null;
       const author = await getUserById(post.authorId);
       const resharedPost = post.resharedFromId ? await getPostForViewer(post.resharedFromId, ctx.user?.id) : null;
       const resharedAuthor = resharedPost ? await getUserById(resharedPost.authorId) : null;
@@ -606,6 +610,7 @@ const postsRouter = router({
       ]);
       return {
         post,
+        page: page ? { id: page.id, name: page.name, handle: page.handle, logo: page.logo ?? null } : null,
         author: author ? { id: author.id, name: author.name, avatar: author.avatar ?? null, isVerified: author.isVerified ?? false } : null,
         likeCount: likeCounts[post.id] ?? 0,
         commentCount: commentCounts[post.id] ?? 0,

@@ -1,3 +1,4 @@
+import { withoutPostPermalinkEdits } from "./test-support/post-permalink";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -22,7 +23,7 @@ const declarations = (selector: string, mobile = false) => {
 
 describe("Page-only complete banner and mobile identity", () => {
   it("recovers the exact prior Page implementation after removing only approved CSS hooks/import", () => {
-    expect(hash(withoutPageBannerLayout(page))).toBe("3926203e95c89adbc881d26148a0caed73c552c2c1b1fffb8903a8669fe21698");
+    expect(hash(withoutPageBannerLayout(withoutPostPermalinkEdits("client/src/pages/PageView.tsx", page)))).toBe("3926203e95c89adbc881d26148a0caed73c552c2c1b1fffb8903a8669fe21698");
     expect(page.match(/import "@\/components\/page-banner\.css";/g)).toHaveLength(1);
     for (const hook of pageBannerHooks) expect(page.split(`className="${hook} `).length - 1, hook).toBe(1);
   });

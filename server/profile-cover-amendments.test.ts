@@ -1,3 +1,4 @@
+import { withoutPostPermalinkEdits } from "./test-support/post-permalink";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -96,9 +97,9 @@ const normalizeNewsWiring = (source: string) => source
 describe("Profile short clear cover and preserved position amendments", () => {
   it("reuses the existing crop field without changing backend, schema or theme defaults", () => {
     for (const [file, baseline] of Object.entries(unchanged)) {
-      expect(createHash("sha256").update(read(file)).digest("hex"), `${file} changed outside the cover UI scope`).toBe(baseline);
+      expect(createHash("sha256").update(withoutPostPermalinkEdits(file, read(file))).digest("hex"), `${file} changed outside the cover UI scope`).toBe(baseline);
     }
-    expect(createHash("sha256").update(normalizeNewsWiring(read("server/routers.ts"))).digest("hex"))
+    expect(createHash("sha256").update(normalizeNewsWiring(withoutPostPermalinkEdits("server/routers.ts", read("server/routers.ts")))).digest("hex"))
       .toBe("78d5ae6a15d3ce23784054fd448414aee54074ff8c67b65a188d72a766e1f30b");
     expect(read("drizzle/schema.ts")).toMatch(/coverCropY:\s*integer\("coverCropY"\)\.default\(50\)/);
     expect(read("server/routers.ts")).toMatch(/coverCropY:\s*z\.number\(\)\.int\(\)\.min\(0\)\.max\(100\)\.optional\(\)/);

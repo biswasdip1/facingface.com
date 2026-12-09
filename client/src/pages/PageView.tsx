@@ -389,6 +389,7 @@ export default function PageView() {
               <PostCard
                 key={post.id}
                 post={post}
+                authorHref={`/p/${page.handle}`}
                 author={{
                   // Page posts keep the publishing account for permissions while
                   // presenting the Page identity consistently in its own timeline.

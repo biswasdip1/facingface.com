@@ -5,6 +5,8 @@ import PostCard from "@/components/PostCard";
 import CommentSection from "@/components/CommentSection";
 import { ArrowLeft, AlertCircle, ChevronLeft, ChevronRight, RotateCcw, Tag, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import Landing from "./Landing";
+import NavBar from "@/components/NavBar";
 
 type FocusedMediaData = {
   author: Parameters<typeof PostCard>[0]["author"] | null;
@@ -34,12 +36,14 @@ export default function PostDetail() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
   const search = useSearch();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const postId = Number(params.id);
+  const [guestSignIn, setGuestSignIn] = useState(false);
+  const validPostId = /^[1-9]\d*$/.test(params.id ?? "") && Number.isSafeInteger(postId);
 
   const { data, isLoading, error } = trpc.posts.getById.useQuery(
-    { postId },
-    { enabled: !isNaN(postId) && postId > 0 }
+    { postId, pageOnly: !user },
+    { enabled: validPostId && !authLoading }
   );
 
   // A media query is added only when a photo/video on the wall is clicked.
@@ -56,11 +60,13 @@ export default function PostDetail() {
     { enabled: !!user && postIds.length > 0 }
   );
 
-  if (isNaN(postId) || postId <= 0) {
+  if (!user && guestSignIn) return <Landing />;
+
+  if (!validPostId) {
     return <ErrorState message="Invalid post ID." />;
   }
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="min-h-screen pt-16 flex items-center justify-center" style={{ backgroundColor: "var(--its-bg)" }}>
         <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: "var(--its-text-muted)", borderTopColor: "transparent" }} />
@@ -69,10 +75,14 @@ export default function PostDetail() {
   }
 
   if (error || !data) {
-    return <ErrorState message="Post not found or has been deleted." />;
+    if (!user && !error) return <Landing />;
+    return <ErrorState message="This post is unavailable. It may be private, removed or unpublished." />;
   }
 
-  const { post, author, likeCount, commentCount, resharedPost, resharedAuthor } = data;
+  const { post, page, author: accountAuthor, likeCount, commentCount, resharedPost, resharedAuthor } = data;
+  const author = page ? { id: post.authorId, name: page.name, avatar: page.logo, isVerified: false } : accountAuthor;
+  const backPath = page ? `/p/${page.handle}` : "/";
+  const authorHref = page ? backPath : undefined;
   const isLiked = likedIds?.includes(post.id) ?? false;
   const typedPost = post as Parameters<typeof PostCard>[0]["post"];
   const typedResharedPost = resharedPost as Parameters<typeof PostCard>[0]["resharedPost"];
@@ -84,13 +94,16 @@ export default function PostDetail() {
   if (hasFocusedMedia) {
     return (
       <FocusedMediaPostView
-        data={data as FocusedMediaData}
+        data={{ ...data, author } as FocusedMediaData}
+        authorHref={authorHref}
+        readOnly={!user}
+        onRequestSignIn={() => setGuestSignIn(true)}
         post={typedPost}
         resharedPost={typedResharedPost}
         isLiked={isLiked}
         requestedMediaIndex={requestedMediaIndex ?? 0}
         onClose={() => navigate(`/post/${post.id}`)}
-        onDelete={() => navigate("/")}
+        onDelete={() => navigate(backPath)}
         onSelectPhoto={(mediaIndex) => navigate(`/post/${post.id}?media=${mediaIndex}`)}
       />
     );
@@ -98,25 +111,31 @@ export default function PostDetail() {
 
   return (
     <div className="min-h-screen pt-16" style={{ backgroundColor: "var(--its-bg)", color: "var(--its-text-primary)" }}>
+      {!user && <NavBar />}
       <div className="max-w-2xl mx-auto px-4 py-6">
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate(backPath)}
           className="flex items-center gap-2 mb-5 text-sm font-medium transition-colors"
           style={{ color: "var(--its-text-muted)" }}
           onMouseEnter={(event) => (event.currentTarget.style.color = "var(--its-text-primary)")}
           onMouseLeave={(event) => (event.currentTarget.style.color = "var(--its-text-muted)")}
         >
           <ArrowLeft size={18} />
-          Back to Feed
+          {page ? "Back to Page" : "Back to Feed"}
         </button>
 
         <PostCard
+          key={post.id}
           post={typedPost}
+          authorHref={authorHref}
+          readOnly={!user}
+          onRequestSignIn={() => setGuestSignIn(true)}
+          initialExpanded
           author={author ?? undefined}
           likeCount={likeCount}
           commentCount={commentCount}
           isLiked={isLiked}
-          onDelete={() => navigate("/")}
+          onDelete={() => navigate(backPath)}
           initialCommentsOpen
           resharedPost={typedResharedPost}
           resharedAuthor={resharedAuthor}
@@ -128,6 +147,9 @@ export default function PostDetail() {
 }
 
 function FocusedMediaPostView({
+  readOnly,
+  onRequestSignIn,
+  authorHref,
   data,
   post,
   resharedPost,
@@ -138,6 +160,9 @@ function FocusedMediaPostView({
   onSelectPhoto,
 }: {
   data: FocusedMediaData;
+  authorHref?: string;
+  readOnly: boolean;
+  onRequestSignIn: () => void;
   post: Parameters<typeof PostCard>[0]["post"];
   resharedPost: Parameters<typeof PostCard>[0]["resharedPost"];
   isLiked: boolean;
@@ -306,6 +331,10 @@ function FocusedMediaPostView({
           <div className="px-4 py-2 sm:px-5">
             <PostCard
               post={post}
+              authorHref={authorHref}
+              readOnly={readOnly}
+              onRequestSignIn={onRequestSignIn}
+              initialExpanded
               author={author ?? undefined}
               likeCount={likeCount}
               commentCount={commentCount}

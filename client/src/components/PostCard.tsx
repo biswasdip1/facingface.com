@@ -21,6 +21,8 @@ import { getTextPostBackground, getTextPostTextColor, getTextPostSize } from "@/
 import "./text-post-style.css";
 import YouTubePreview from "./YouTubePreview";
 import { parseYouTubeUrl } from "@/lib/youtube";
+import { getPostPath } from "@shared/postPermalink";
+import PostLinkActions from "./PostLinkActions";
 
 // ─── Word-diff utility ───────────────────────────────────────────────────────
 type DiffToken = { text: string; type: "equal" | "removed" | "added" };
@@ -212,6 +214,13 @@ interface PostCardProps {
   hideMedia?: boolean;
   /** Opens the existing complete comment thread immediately in a focused post view. */
   initialCommentsOpen?: boolean;
+  /** Full text on a permalink; timelines retain their existing short excerpts. */
+  initialExpanded?: boolean;
+  /** Page identity links to the Page while authorId retains account permissions. */
+  authorHref?: string;
+  /** Guest permalink: do not mount authenticated widgets or issue their queries. */
+  readOnly?: boolean;
+  onRequestSignIn?: () => void;
 }
 
 // ─── Photo Lightbox ───────────────────────────────────────────────────────────
@@ -1015,7 +1024,7 @@ function LatestCommentPreview({ postId, commentCount, onOpenComments }: { postId
 
 // ─── PostCard ─────────────────────────────────────────────────────────────────────────────
 
-export default function PostCard({ post, author, likeCount, commentCount = 0, isLiked, onDelete, resharedPost, resharedAuthor, authorHasStory, showPinActions, onPinChange, hideMedia = false, initialCommentsOpen = false }: PostCardProps) {
+export default function PostCard({ post, author, likeCount, commentCount = 0, isLiked, onDelete, resharedPost, resharedAuthor, authorHasStory, showPinActions, onPinChange, hideMedia = false, initialCommentsOpen = false, initialExpanded = false, authorHref, readOnly = false, onRequestSignIn }: PostCardProps) {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
@@ -1083,9 +1092,9 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
   );
   const [bookmarked, setBookmarked] = useState(false);
 
-  const { data: shareCountsData } = trpc.shares.getCounts.useQuery({ postIds: [post.id] });
-  const { data: reshareCountsData } = trpc.posts.getReshareCount.useQuery({ postIds: [post.id] });
-  const { data: savedCountsData } = trpc.bookmarks.getCounts.useQuery({ postIds: [post.id] });
+  const { data: shareCountsData } = trpc.shares.getCounts.useQuery({ postIds: [post.id] }, { enabled: !readOnly });
+  const { data: reshareCountsData } = trpc.posts.getReshareCount.useQuery({ postIds: [post.id] }, { enabled: !readOnly });
+  const { data: savedCountsData } = trpc.bookmarks.getCounts.useQuery({ postIds: [post.id] }, { enabled: !readOnly });
   const [savedCount, setSavedCount] = useState(0);
   useEffect(() => { if (bookmarkData !== undefined) setBookmarked(bookmarkData.bookmarked); }, [bookmarkData, post.id]);
   useEffect(() => { if (savedCountsData !== undefined) setSavedCount(savedCountsData[post.id] ?? 0); }, [savedCountsData, post.id]);
@@ -1166,20 +1175,6 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
     },
     onError: (e) => toast.error(e.message),
   });
-  const handleCopyLink = async () => {
-    const url = `${window.location.origin}/post/${post.id}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: post.text?.slice(0, 60) ?? "FacingFace post", url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast.success("Link copied to clipboard!");
-      }
-      recordShare.mutate({ postId: post.id });
-    } catch {
-      // user cancelled share — no error needed
-    }
-  };
 
   const isOwner = user?.id === post.authorId;
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
@@ -1199,7 +1194,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
   const resharedTextWithoutPreviewUrl = resharedHasLinkPreview ? removePreviewUrlFromText(resharedPost?.text ?? "", resharedPost?.linkUrl) : (resharedPost?.text ?? "");
 
   // Text truncation
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const STANDARD_VISIBLE_WORD_LIMIT = 20;
   const BACKGROUND_VISIBLE_WORD_LIMIT = STANDARD_VISIBLE_WORD_LIMIT * 2;
   const truncateText = (text: string, wordLimit: number) => {
@@ -1246,9 +1241,10 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
       <article className="post-card bg-background py-5" aria-label={`Post by ${author?.name ?? "a member"}`}>
         {/* Author row */}
         <div className="ff-post-header flex items-start justify-between mb-4">
-          <Link href={`/profile/${post.authorId}`} className="ff-post-identity flex items-center gap-3 no-underline group">
+          <div className="ff-post-identity flex items-center gap-3 no-underline group">
             {/* Avatar with optional story ring — tap avatar to open lightbox */}
-            <div
+            <Link
+              href={authorHref ?? `/profile/${post.authorId}`}
               className="ff-post-avatar relative flex-shrink-0"
               style={{ width: 40, height: 40 }}
               onClick={(e) => { if (author?.avatar) { e.preventDefault(); e.stopPropagation(); setAvatarLightboxOpen(true); } }}
@@ -1279,14 +1275,14 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   <span className="text-primary-foreground text-sm font-bold">{(author?.name ?? "U").charAt(0).toUpperCase()}</span>
                 </div>
               )}
-            </div>
+            </Link>
             <div>
-              <p className="ff-post-name text-sm font-bold text-foreground group-hover:underline flex items-center gap-1">
+              <Link href={authorHref ?? `/profile/${post.authorId}`} className="ff-post-name text-sm font-bold text-foreground hover:underline flex items-center gap-1">
                 {author?.name ?? "Unknown User"}
                 {author?.isVerified && <BadgeCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />}
-              </p>
+              </Link>
               <p className="ff-post-meta flex items-center gap-1 text-xs text-muted-foreground">
-                <span>{timeAgo}</span>
+                <Link href={getPostPath(post.id)} title="Open this post" aria-label="Open this post" className="hover:underline"><time dateTime={new Date(post.createdAt).toISOString()}>{timeAgo}</time></Link>
                 {!post.pageId && !post.linkSiteName?.startsWith("page:") && (post.audience === "private" ? (
                   <span className="inline-flex items-center gap-0.5" title="Private — accepted friends only"><span>·</span><Lock size={11} /><span>Private</span></span>
                 ) : (
@@ -1294,7 +1290,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                 ))}
               </p>
             </div>
-          </Link>
+          </div>
           {canManage && (
             <div className="flex items-center gap-1">
               {showPinActions && (
@@ -1534,12 +1530,12 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                   >
                     <Languages size={10} /> Show original
                   </button>
-                ) : (
+                ) : !readOnly && (
                   <button
                     type="button"
                     disabled={translatingText}
                     onClick={async () => {
-                      if (!post.text) return;
+                      if (readOnly || !post.text) return;
                       setTranslatingText(true);
                       try {
                         const { translated } = await translateCaption.mutateAsync({ text: post.text, targetLang: userLang });
@@ -1555,7 +1551,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                 )}
               </>
             )}
-            {post.editedAt && (
+            {!readOnly && post.editedAt && (
               <EditHistoryLabel postId={post.id} editedAt={post.editedAt} currentText={post.text ?? null} />
             )}
           </>
@@ -1762,11 +1758,12 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
                         >
                           <Languages size={9} /> Original
                         </button>
-                      ) : (
+                      ) : !readOnly && (
                         <button
                           type="button"
                           disabled={translatingCaptionIdx === idx}
                           onClick={async () => {
+                            if (readOnly) return;
                             setTranslatingCaptionIdx(idx);
                             try {
                               const { translated } = await translateCaption.mutateAsync({ text: cap, targetLang: userLang });
@@ -1824,12 +1821,17 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         )}
 
         {/* Poll */}
-        <PollCard postId={post.id} />
+        {!readOnly && <PollCard postId={post.id} />}
 
-        <div className="ff-post-reaction-summary"><PostReactionSummary postId={post.id} /></div>
+        {!readOnly && <div className="ff-post-reaction-summary"><PostReactionSummary postId={post.id} /></div>}
 
         {/* Community action dock; compact labels expand on larger screens. */}
-        <div className="ff-post-actions flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5">
+        {readOnly ? (
+          <div className="ff-post-actions flex items-center gap-3 border-t border-border/40 pt-3">
+            <button type="button" onClick={onRequestSignIn} className="flex-1 text-sm font-semibold text-foreground hover:underline">Sign in to react or comment</button>
+            <PostLinkActions postId={post.id} text={post.text} shareCount={0} onShared={() => {}} />
+          </div>
+        ) : <div className="ff-post-actions flex items-center gap-0 border-t border-border/40 pt-1 mt-0.5">
           {/* Existing reaction types and server persistence remain unchanged. */}
           <div className="ff-reaction-group flex-1 flex items-center justify-center border-r border-border/30">
             <PostReactButton postId={post.id} initialCount={likes} />
@@ -1862,17 +1864,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
             </button>
           )}
 
-          {/* Copy Link / Share - Icon with Count */}
-          <button
-            onClick={handleCopyLink}
-            className="flex items-center justify-center gap-1 flex-1 py-1.5 text-[10px] sm:text-xs font-normal text-muted-foreground hover:text-foreground transition-colors border-r border-border/30"
-            aria-label="Share or copy link"
-            title="Share"
-          >
-            <Share2 size={18} />
-            <span className="ff-post-action-label">Share</span>
-            {shareCount > 0 && <span className="text-[10px] sm:text-xs font-semibold">{shareCount}</span>}
-          </button>
+          <PostLinkActions postId={post.id} text={post.text} shareCount={shareCount} onShared={() => { if (user) recordShare.mutate({ postId: post.id }); }} />
 
           {/* Bookmark / Save - Icon with Indicator */}
           {user && (
@@ -1891,9 +1883,9 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
               {bookmarked && <span className="text-[10px] sm:text-xs font-semibold">✓</span>}
             </button>
           )}
-        </div>
+        </div>}
 
-        {!showComments && commentCount > 0 && (
+        {!readOnly && !showComments && commentCount > 0 && (
           <LatestCommentPreview
             postId={post.id}
             commentCount={commentCount}
@@ -1950,7 +1942,7 @@ export default function PostCard({ post, author, likeCount, commentCount = 0, is
         )}
 
         {/* Comments */}
-        {showComments && (
+        {!readOnly && showComments && (
           <div className="ff-post-comments mt-4 pt-4 border-t border-border">
             <CommentSection postId={post.id} />
           </div>

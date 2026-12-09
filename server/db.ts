@@ -9,6 +9,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, notInA
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import { assertDirectMessagingAllowed, directMessageRecipient } from "./dmSafety";
 import { toPublicProfile, type PublicProfile } from "./publicProfile";
+import { canViewPostPermalink } from "./postPermalinkAccess";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import {
@@ -1149,18 +1150,8 @@ export async function getViewableWallPostById(id: number, viewerId?: number | nu
  */
 export async function getPostForViewer(id: number, viewerId?: number | null): Promise<Post | undefined> {
   const post = await getPostById(id);
-  if (!post || post.isFlagged) return undefined;
-  if (viewerId != null && viewerId !== post.authorId) {
-    const [blocked, blockedBy] = await Promise.all([
-      isUserBlocked(viewerId, post.authorId), isUserBlocked(post.authorId, viewerId),
-    ]);
-    if (blocked || blockedBy) return undefined;
-  }
-  const isNormalWallPost = post.pageId == null && !post.linkSiteName?.startsWith("page:");
-  if (!isNormalWallPost || post.audience !== "private") return post;
-  if (viewerId == null) return undefined;
-  if (post.authorId === viewerId) return post;
-  return (await areFriends(post.authorId, viewerId)) ? post : undefined;
+  const allowed = await canViewPostPermalink(post, viewerId, { isUserBlocked, areFriends, getOrgPageById, isPageAdmin, isPageFollower });
+  return allowed ? post : undefined;
 }
 
 export async function getBlockedUserIds(userId: number): Promise<number[]> {

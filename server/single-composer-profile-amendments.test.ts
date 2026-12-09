@@ -1,3 +1,4 @@
+import { withoutPostPermalinkEdits } from "./test-support/post-permalink";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -38,7 +39,7 @@ const frozen = {
 describe("Full-width profile and one compact post invitation", () => {
   it("preserves profile handlers, Page/Group implementation, backend/schema, dependencies, Render, themes, landing and stories", () => {
     for (const [file, baseline] of Object.entries(frozen)) {
-      const source = read(file);
+      const source = withoutPostPermalinkEdits(file, read(file));
       const preserved = file === "client/src/pages/PageView.tsx" ? withoutPageBannerLayout(source) : source;
       expect(hash(preserved), file).toBe(baseline);
     }
